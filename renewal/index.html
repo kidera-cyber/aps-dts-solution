@@ -64,14 +64,15 @@ small{font-size:var(--fs-note);color:var(--prm-ink-weak)}
 code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:var(--prm-sub-bg);padding:1px 6px;border-radius:4px}
 
 /* ========================================================================
-   App Shell
+   App Shell — single CSS variable drives sidebar width across media queries
    ======================================================================== */
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-.app.sidebar-collapsed{grid-template-columns:64px 1fr}
+:root{--sidebar-w:248px}
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:100vh}
+.app.sidebar-collapsed{--sidebar-w:64px}
 
 /* Sidebar */
 .sidebar{background:var(--prm-side-bg);border-right:1px solid var(--prm-side-line);
-  display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0}
+  display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;align-self:start;height:100vh}
 .sidebar-head{background:var(--prm-side-bg2);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:10px}
 .sidebar-head .logo{font-weight:900;font-size:16px;letter-spacing:.02em}
 .sidebar-head .logo-sub{font-size:10px;color:#C9D7E6;letter-spacing:.12em;margin-top:2px}
@@ -92,8 +93,9 @@ code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:va
   color:var(--prm-ink-mid);font-size:14px}
 .sidebar-foot{padding:12px 20px;border-top:1px solid var(--prm-side-line);font-size:11px;color:var(--prm-side-weak)}
 
-/* Main */
-.main{display:flex;flex-direction:column;min-width:0}
+/* Main — min-width:0 critical for grid child to shrink properly, max-width prevents horizontal overflow */
+.main{display:flex;flex-direction:column;min-width:0;max-width:100%;overflow-x:hidden}
+.main > *{width:100%;min-width:0}
 .topbar{background:var(--prm-white);border-bottom:1px solid var(--prm-line);padding:14px 24px;
   display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50}
 .topbar .breadcrumb{font-size:12px;color:var(--prm-ink-weak)}
@@ -110,7 +112,7 @@ code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:va
   font-size:12px;font-weight:700;color:var(--prm-ink-mid)}
 .topbar-btn:hover{background:var(--prm-sub-bg)}
 
-.content{padding:24px;flex:1;min-width:0}
+.content{padding:24px 28px;flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .page-head h1{font-size:var(--fs-page);letter-spacing:-.02em;line-height:1.2}
 .page-head .lead{font-size:var(--fs-lead);color:var(--prm-ink-mid);margin-top:6px}
@@ -137,12 +139,16 @@ code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:va
 .card{background:var(--prm-white);border:1px solid var(--prm-line);border-radius:12px;padding:20px}
 .card.pad-tight{padding:14px 16px}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.card-head h3{font-size:var(--fs-sec);letter-spacing:-.01em}
+.card-head h3{font-size:var(--fs-sec);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+.card-head{min-width:0}
+.card-head > *:not(h3){flex-shrink:0}
 .card-head .head-sub{color:var(--prm-ink-weak);font-size:12px;margin-top:2px}
 .card-head-right{display:flex;align-items:center;gap:8px}
 
-/* KPI */
-.kpi-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* KPI — 4-col固定グリッド (PCでは必ず4列、狭い画面で段階的に減る) */
+.kpi-grid{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpi{background:var(--prm-white);border:1px solid var(--prm-line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .kpi .k-label{font-size:12px;color:var(--prm-ink-weak);font-weight:700;letter-spacing:.03em}
 .kpi .k-value{font-size:var(--fs-kpi);font-weight:800;color:var(--prm-ink);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -153,6 +159,24 @@ code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:va
 .kpi.accent-blue{border-top:3px solid var(--prm-blue-accent)}
 .kpi.accent-teal{border-top:3px solid var(--prm-teal-accent)}
 .kpi.accent-navy{border-top:3px solid var(--prm-navy)}
+
+/* Action summary tiles — KPIより小型、優先対応をひと目で */
+.action-summary{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.action-tile{background:var(--prm-white);border:1px solid var(--prm-line);border-radius:10px;padding:12px 14px;
+  display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;min-width:0;cursor:pointer;transition:.1s}
+.action-tile:hover{border-color:var(--prm-navy);box-shadow:0 2px 8px rgba(31,58,95,.08)}
+.action-tile.urgent{border-left:4px solid var(--prm-red);padding-left:11px}
+.action-tile .at-icon{width:36px;height:36px;border-radius:8px;background:var(--prm-sub-bg);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--prm-navy);flex-shrink:0}
+.action-tile.urgent .at-icon{background:var(--prm-red-bg);color:var(--prm-red-ink)}
+.action-tile .at-body{min-width:0;overflow:hidden}
+.action-tile .at-label{font-size:12px;color:var(--prm-ink-weak);font-weight:700;line-height:1.3}
+.action-tile .at-value{font-size:20px;font-weight:800;color:var(--prm-ink);line-height:1.1;font-variant-numeric:tabular-nums;margin-top:2px}
+.action-tile.urgent .at-value{color:var(--prm-red-ink)}
+.action-tile .at-value .at-unit{font-size:12px;color:var(--prm-ink-weak);font-weight:700;margin-left:2px}
+.action-tile .at-sub{font-size:11px;color:var(--prm-ink-weak);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1439px){.action-tile .at-sub{display:none}}
+@media (max-width:1023px){.action-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.action-tile .at-sub{display:block;font-size:11px}}
+@media (max-width:640px){.action-summary{grid-template-columns:1fr}.action-tile .at-sub{display:none}}
 
 /* Status chip */
 .chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}
@@ -233,10 +257,10 @@ table.data .link-ghost:hover{color:var(--prm-blue);text-decoration:none}
 .money-cell{text-align:right}
 
 /* Pipeline / funnel */
-.funnel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.funnel{display:grid;grid-template-columns:repeat(6,minmax(70px,1fr));gap:8px;overflow-x:auto}
 .funnel-step{background:var(--prm-white);border:1px solid var(--prm-line);border-radius:10px;padding:12px 10px;text-align:center;min-width:0}
 .funnel-step .fn-count{font-size:22px;font-weight:800;color:var(--prm-navy);font-variant-numeric:tabular-nums}
-.funnel-step .fn-label{font-size:11px;color:var(--prm-ink-weak);font-weight:700;margin-top:4px}
+.funnel-step .fn-label{font-size:12px;color:var(--prm-ink-weak);font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .funnel-step .fn-unit{font-size:12px;color:var(--prm-ink-weak);margin-left:2px}
 
 /* Kanban */
@@ -249,26 +273,7 @@ table.data .link-ghost:hover{color:var(--prm-blue);text-decoration:none}
 .kanban-card .kc-name{font-weight:700;color:var(--prm-ink);font-size:13px}
 .kanban-card .kc-meta{color:var(--prm-ink-weak);margin-top:4px;display:flex;flex-direction:column;gap:2px}
 
-/* Responsive */
-@media (max-width:1180px){.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
-@media (max-width:900px){
-  .app{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:-240px;width:240px;height:100vh;z-index:90;transition:left .2s}
-  .app.sidebar-open .sidebar{left:0}
-  .topbar{padding:12px 16px}
-  .content{padding:16px}
-  .page-head h1{font-size:22px}
-  .funnel{grid-template-columns:repeat(3,1fr)}
-  .kanban{grid-template-columns:repeat(2,1fr)}
-}
-@media (max-width:640px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .funnel{grid-template-columns:repeat(2,1fr)}
-  .kanban{grid-template-columns:1fr}
-  .drawer{width:100vw}
-  .kv{grid-template-columns:1fr}
-  .kv dt{border-bottom:0;padding-bottom:0}
-}
+/* 旧Responsiveは下方の統合版へ移行（空のまま） */
 
 /* Utility */
 .row{display:flex;gap:12px;align-items:center}
@@ -353,36 +358,56 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
 .chart-legend{display:flex;gap:16px;font-size:12px;color:var(--prm-ink-mid);margin-top:8px;flex-wrap:wrap}
 .chart-legend .sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
 
-/* Responsive breakpoints (1920/1440/1280/1024/768/390) */
-@media (min-width:1920px){ .content{padding:28px 36px;max-width:1800px;margin:0 auto} }
-@media (max-width:1440px){ .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))} }
-@media (max-width:1280px){
-  .app{grid-template-columns:220px 1fr}
-  .funnel{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .kanban{grid-template-columns:repeat(4,minmax(210px,1fr))}
+/* ============================================================================
+   Responsive breakpoints (PCは画面幅を十分に活用、PC→Tablet→Mobileで段階的に減らす)
+   ============================================================================ */
+/* ≥1920: 余白を広げ、サイドバー 260px */
+@media (min-width:1920px){
+  :root{--sidebar-w:260px}
+  .content{padding:32px 40px}
 }
-@media (max-width:1180px){.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
-@media (max-width:1024px){
-  .app{grid-template-columns:200px 1fr}
-  .content{padding:18px}
+/* 1440〜1919: 標準 */
+@media (max-width:1439px){
+  :root{--sidebar-w:240px}
+  .content{padding:24px 28px}
+}
+/* 1280〜1439: サイドバー少し狭く */
+@media (max-width:1279px){
+  :root{--sidebar-w:220px}
+  .content{padding:22px 24px}
+  .kanban{grid-template-columns:repeat(4,minmax(200px,1fr))}
+}
+/* 1024〜1279: 4列KPIを維持（minmax でキープ） */
+@media (max-width:1023px){
+  :root{--sidebar-w:200px}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content{padding:20px}
   .cal .cell{min-height:70px;font-size:11px}
   .modal-body .field-row{grid-template-columns:120px 1fr}
 }
-@media (max-width:900px){
-  .app{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:-240px;width:240px;height:100vh;z-index:90;transition:left .2s}
-  .app.sidebar-open .sidebar{left:0}
-  .topbar{padding:12px 16px;flex-wrap:wrap;gap:8px}
+/* ≤900: サイドバーをドロワー化、ハンバーガーで開閉 */
+@media (max-width:899px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:-260px;width:260px;height:100vh;z-index:90;transition:left .2s;box-shadow:0 0 0 rgba(0,0,0,0)}
+  .app.sidebar-open .sidebar{left:0;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  .app.sidebar-open::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:80;cursor:pointer}
+  .topbar{padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .topbar .breadcrumb{display:none}
+  .topbar .page-title{font-size:15px}
+  .topbar-hamburger{display:inline-flex !important}
+  .topbar .sync-pill{display:none}
   .content{padding:16px}
   .page-head h1{font-size:22px}
-  .funnel{grid-template-columns:repeat(3,1fr)}
+  .funnel{grid-template-columns:repeat(3,minmax(70px,1fr))}
   .kanban{grid-template-columns:repeat(2,1fr)}
   .cal-head>div{font-size:11px;padding:6px 4px}
   .cal .cell{min-height:60px;padding:4px}
   .week-grid{grid-template-columns:50px repeat(7,1fr)}
 }
+/* ≤640: モバイル 2カラム→1カラム */
 @media (max-width:640px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .funnel{grid-template-columns:repeat(2,1fr)}
   .kanban{grid-template-columns:1fr}
   .drawer{width:100vw}
@@ -393,11 +418,16 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
   .preview-badge{font-size:10px;padding:3px 7px}
   .cal .cell .ev{font-size:10px;padding:1px 4px}
 }
+/* ≤420: スマホ縦 */
 @media (max-width:420px){
   .kpi-grid{grid-template-columns:1fr}
   .cal .cell{min-height:52px}
   .topbar-btn{padding:5px 8px;font-size:11px}
 }
+
+/* ハンバーガーは 900px以下で出現 */
+.topbar-hamburger{display:none;width:34px;height:34px;border:1px solid var(--prm-line);border-radius:8px;background:var(--prm-white);align-items:center;justify-content:center;flex-shrink:0;font-size:18px;color:var(--prm-ink-mid)}
+.topbar-hamburger:hover{background:var(--prm-sub-bg)}
 
 /* Print styles (report page etc.) */
 @media print{
@@ -438,7 +468,8 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
   </aside>
   <div class="main">
     <header class="topbar">
-      <div>
+      <button class="topbar-hamburger" id="topbarHamburger" title="メニューを開く" aria-label="メニューを開く">≡</button>
+      <div style="min-width:0">
         <div class="breadcrumb" id="bcText">採用管理APS</div>
         <div class="page-title" id="pgText">ダッシュボード</div>
       </div>
@@ -1237,14 +1268,14 @@ function renderDashboard(){
     <div class="page-head">
       <div>
         <h1>ダッシュボード</h1>
-        <div class="lead">${escapeHTML(nowDateTime().slice(0,10))} 現在。採用状況と、今日の対応をまとめています。</div>
+        <div class="lead">${escapeHTML(nowDateTime().slice(0,10))} 現在 ｜ 対象期間 ${escapeHTML(halfYearMediaTargets.periodStart||'-')} 〜 ${escapeHTML(halfYearMediaTargets.periodEnd||'-')}</div>
       </div>
       <div class="page-actions">
         <button class="btn btn-ghost" onclick="location.hash='#/report'">月次レポートを開く</button>
       </div>
     </div>
 
-    <!-- 1段目: 主要KPI -->
+    <!-- セクション1: 主要KPI（4列固定） -->
     <div class="kpi-grid" style="margin-bottom:16px">
       <div class="kpi accent-navy clickable" data-link="#/candidates">
         <div class="k-label">総応募者数</div>
@@ -1272,31 +1303,27 @@ function renderDashboard(){
       </div>
     </div>
 
-    <!-- 対応必要タイル -->
-    <div class="kpi-grid" style="margin-bottom:16px">
-      <div class="kpi ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
-        <div class="k-label">新規応募・未対応</div>
-        <div class="k-value">${newUnhandled}<span class="k-unit">件</span></div>
-        <div class="k-sub">3日以内応募 × ステータス=応募受付</div>
-        <div class="k-cta">該当者を見る →</div>
+    <!-- セクション2: 対応サマリー（優先対応がひと目で分かる横並び） -->
+    <div class="action-summary" style="margin-bottom:16px">
+      <div class="action-tile ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
+        <div class="at-icon">⚑</div>
+        <div class="at-body"><div class="at-label">新規応募・未対応</div><div class="at-value">${newUnhandled}<span class="at-unit">件</span></div></div>
+        <div class="at-sub">3日以内応募／応募受付</div>
       </div>
-      <div class="kpi ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
-        <div class="k-label">対応期限超過</div>
-        <div class="k-value">${overdue}<span class="k-unit">件</span></div>
-        <div class="k-sub">次回対応日 &lt; 今日</div>
-        <div class="k-cta">該当者を見る →</div>
+      <div class="action-tile ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
+        <div class="at-icon">！</div>
+        <div class="at-body"><div class="at-label">対応期限超過</div><div class="at-value">${overdue}<span class="at-unit">件</span></div></div>
+        <div class="at-sub">次回対応日 &lt; 今日</div>
       </div>
-      <div class="kpi clickable" data-link="#/candidates?preset=todayInterview">
-        <div class="k-label">本日の面接</div>
-        <div class="k-value">${todayInterviews}<span class="k-unit">件</span></div>
-        <div class="k-sub">今週 ${weekInterviews} 件</div>
-        <div class="k-cta">面接対象を見る →</div>
+      <div class="action-tile clickable" data-link="#/candidates?preset=todayInterview">
+        <div class="at-icon">面</div>
+        <div class="at-body"><div class="at-label">本日の面接</div><div class="at-value">${todayInterviews}<span class="at-unit">件</span></div></div>
+        <div class="at-sub">今週 ${weekInterviews} 件</div>
       </div>
-      <div class="kpi ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
-        <div class="k-label">内定承諾待ち</div>
-        <div class="k-value">${awaitingAccept}<span class="k-unit">件</span></div>
-        <div class="k-sub">ステータス=内定</div>
-        <div class="k-cta">該当者を見る →</div>
+      <div class="action-tile ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
+        <div class="at-icon">承</div>
+        <div class="at-body"><div class="at-label">内定承諾待ち</div><div class="at-value">${awaitingAccept}<span class="at-unit">件</span></div></div>
+        <div class="at-sub">ステータス=内定</div>
       </div>
     </div>
 
@@ -3507,11 +3534,34 @@ function init(){
     seedData();
     loadLocal();
   }
-  // Sidebar collapse
-  if(localStorage.getItem(STORAGE.sidebar)==='1') $('app').classList.add('sidebar-collapsed');
+  // Sidebar collapse (PC: 幅縮小 / Mobile: 開閉ドロワー)
+  if(localStorage.getItem(STORAGE.sidebar)==='1' && window.innerWidth>=900) $('app').classList.add('sidebar-collapsed');
   $('btnCollapse').addEventListener('click', ()=>{
-    $('app').classList.toggle('sidebar-collapsed');
-    localStorage.setItem(STORAGE.sidebar, $('app').classList.contains('sidebar-collapsed')?'1':'0');
+    if(window.innerWidth < 900){
+      // モバイル：ドロワー閉じる
+      $('app').classList.remove('sidebar-open');
+    } else {
+      $('app').classList.toggle('sidebar-collapsed');
+      localStorage.setItem(STORAGE.sidebar, $('app').classList.contains('sidebar-collapsed')?'1':'0');
+    }
+  });
+  // ハンバーガー：モバイルでサイドバーを開く
+  $('topbarHamburger').addEventListener('click', ()=>{
+    $('app').classList.toggle('sidebar-open');
+  });
+  // サイドバー項目クリックでモバイル時は閉じる
+  $('sideNav').addEventListener('click', e=>{
+    if(e.target.closest('a[data-nav]') && window.innerWidth<900){
+      setTimeout(()=>$('app').classList.remove('sidebar-open'), 150);
+    }
+  });
+  // 背景クリックで閉じる
+  document.addEventListener('click', e=>{
+    if($('app').classList.contains('sidebar-open') && window.innerWidth<900){
+      if(!e.target.closest('.sidebar') && !e.target.closest('#topbarHamburger')){
+        $('app').classList.remove('sidebar-open');
+      }
+    }
   });
   // Drawer close
   $('drawerClose').addEventListener('click', closeDrawer);
