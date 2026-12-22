@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>採用管理APS（リニューアル版プレビュー）</title>
 <!-- PDF.js (CDN) — プレビューモードで請求書PDFのテキスト抽出に使用。ネット未接続時は手動ペースト運用に切替可 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<!-- PDF.js 3.11.174: バージョン固定 + SRI(SHA-384) + crossorigin で本番ストレージ到達・改竄リスクを遮断 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+        integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"
+        crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
     if (window.pdfjsLib) {
@@ -429,8 +432,8 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
     </div>
     <nav class="sidebar-nav" id="sideNav"></nav>
     <div class="sidebar-foot">
-      <div>リニューアル版プレビュー</div>
-      <div style="margin-top:4px">main は無変更です</div>
+      <div>APS リニューアル版</div>
+      <div style="margin-top:4px">プレビュー（検証用）</div>
     </div>
   </aside>
   <div class="main">
@@ -440,13 +443,13 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
         <div class="page-title" id="pgText">ダッシュボード</div>
       </div>
       <div class="spacer"></div>
-      <span class="preview-badge">🔒 プレビューモード · 本番データ隔離</span>
-      <span class="sync-pill off" id="syncPill" title="プレビューモードではクラウド同期を行いません">
+      <span class="preview-badge" title="検証用環境です。入力・編集したデータは本番システムには反映されません">検証モード</span>
+      <span class="sync-pill off" id="syncPill" title="検証モードではクラウド同期を行いません">
         <span class="dot"></span>
         <span id="syncText">クラウド同期：停止中</span>
       </span>
-      <button class="topbar-btn" id="btnSeed" title="サンプルデータを再投入">サンプル投入</button>
-      <button class="topbar-btn" id="btnClear" title="プレビューデータを全消去（本番には影響しません）">クリア</button>
+      <button class="topbar-btn" id="btnSeed" title="サンプルデータを投入">サンプル投入</button>
+      <button class="topbar-btn" id="btnClear" title="検証データを全消去">データクリア</button>
     </header>
     <section class="content" id="pageRoot"></section>
   </div>
@@ -505,6 +508,40 @@ const STORAGE = {
   interviewView: PREVIEW_PREFIX + 'interviewView'
 };
 // production keys deliberately NOT referenced
+
+/* ---------------- Cloud bridge（本番切替用スタブ）
+   PREVIEW_MODE では必ずモック（ネットワーク呼び出し一切なし）。
+   本番モード（PREVIEW_MODE=false, PREVIEW_PREFIX='apsLocal.'）で初めて
+   実 GAS を呼ぶ gasCall() に差し替え可能にする adapter 契約を提供する。
+   action 名は本番 index.html と完全互換：'save' / 'load' / 'diagnose' / 'ping' / 'uploadResume'
+----------------------------------------------------------------- */
+const CLOUD_ADAPTER = {
+  async callCloud(action, payload){
+    if(PREVIEW_MODE){
+      // プレビューモックのみ：外部 I/O ゼロ・apsLocal.* 参照ゼロ
+      return mockGasCall(action, payload);
+    }
+    // 本番モード切替時のみ有効になる差し替えポイント（以下は未使用のスケルトン）
+    throw new Error('[APS] 本番 Cloud Adapter は未設定です（本番切替時に差し込んでください）');
+  },
+  isConfigured(){ return false; } // 検証モードでは常に未設定扱い
+};
+function mockGasCall(action, payload){
+  const t0 = Date.now();
+  const delay = ms => new Promise(r=>setTimeout(r,ms));
+  return delay(120).then(()=>{
+    const log = (window.__APS_MOCK_LOG__ = window.__APS_MOCK_LOG__||[]);
+    log.push({ts:nowDateTime(), action, size: JSON.stringify(payload||{}).length, ms:Date.now()-t0});
+    if(log.length>50) log.shift();
+    if(action==='ping') return {ok:true, mode:'mock', version:'preview-mock-v1'};
+    if(action==='diagnose') return {ok:true, env:'preview', candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length};
+    if(action==='save') return {ok:true, saved:{candidates:(payload.candidates||[]).length, plans:(payload.plans||[]).length}, mode:'mock-noop'};
+    if(action==='load') return {ok:true, mode:'mock', data:{candidates,plans,mediaCosts,mediaCommitPlans,halfYearMediaTargets}};
+    if(action==='uploadResume') return {ok:true, mode:'mock', resume:{fileName:(payload&&payload.originalName)||'(unnamed)', url:'about:blank#mock', fileId:'mock-'+Date.now(), uploadedAt:nowDateTime()}};
+    return {ok:false, error:'unknown action: '+action};
+  });
+}
+// nowDateTime は後述の共通ユーティリティを使用
 
 /* ---------------- Constants (ported from production, unchanged) ---------------- */
 const HIRED_STATUSES = ['内定','内定承諾','入社決定'];
@@ -597,6 +634,43 @@ function normalizeMediaName(text){
 function normalizeCandidateNameForPlex(v){ return String(v||'').normalize('NFKC').replace(/様/g,'').replace(/\s+/g,'').trim().toLowerCase(); }
 
 function isHiredCandidate(c){ return HIRED_STATUSES.includes(c&&c.status); }
+
+/* 生年月日→年齢（基準日:今日） */
+function ageFromBirthDate(ymd){
+  if(!ymd) return '';
+  const m=String(ymd).match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return '';
+  const b=new Date(+m[1], +m[2]-1, +m[3]); const n=new Date();
+  let a=n.getFullYear()-b.getFullYear();
+  const mm=n.getMonth()-b.getMonth();
+  if(mm<0 || (mm===0 && n.getDate()<b.getDate())) a--;
+  return a;
+}
+
+/* 採用枠4区分分類（本番 normalizeEmploymentCategory と同等） */
+const EMPLOYMENT_SLOTS = ['中型正社員','大型正社員','ドライバーAL','事務AL','その他'];
+function classifyEmploymentSlot(c){
+  const job=String(c&&c.job||'').normalize('NFKC');
+  const wt=String(c&&c.workType||'').normalize('NFKC');
+  const isAL=/アルバイト|パート|バイト/.test(wt);
+  if(job==='中型ドライバー' && wt==='正社員') return '中型正社員';
+  if(job==='大型ドライバー' && wt==='正社員') return '大型正社員';
+  if((job==='中型ドライバー'||job==='大型ドライバー') && isAL) return 'ドライバーAL';
+  if(job==='事務スタッフ' && isAL) return '事務AL';
+  if(job==='事務スタッフ' && (wt==='事務'||wt==='未設定'||wt==='未確認')) return '事務AL';
+  return 'その他';
+}
+function getSlotStats(){
+  const result={};
+  EMPLOYMENT_SLOTS.forEach(s=>result[s]={applied:0, accepted:0, interview:0});
+  candidates.forEach(c=>{
+    const slot=classifyEmploymentSlot(c);
+    if(!result[slot]) return;
+    result[slot].applied++;
+    if(['内定承諾','入社決定'].includes(c.status)) result[slot].accepted++;
+    if(['一次面接','職場見学','二次面接','最終面接','内定','内定承諾','入社決定'].includes(c.status)) result[slot].interview++;
+  });
+  return result;
+}
 
 function normalizeCandidate(c){
   c = c||{};
@@ -779,6 +853,15 @@ function seedData(){
       costType:'media', memo:'サンプル' })
   ];
   halfYearMediaTargets = JSON.parse(JSON.stringify(HALFYEAR_DEFAULT));
+  mediaCommitPlans = [
+    { id:'cmt_demo_1', media:'Indeed', target:6 },
+    { id:'cmt_demo_2', media:'PLEX', target:4 },
+    { id:'cmt_demo_3', media:'Guidable', target:2 },
+    { id:'cmt_demo_4', media:'ドラピタ', target:2 }
+  ];
+  // サンプル応募者に生年月日を付与（検証モード）
+  const sampleBirths = ['1988-05-14','1992-09-02','1979-12-20','1985-03-07','1990-07-11','1995-01-23','1982-11-30','1998-06-18','1986-04-05','1991-08-28'];
+  candidates = candidates.map((c,i)=>({...c, birthDate: sampleBirths[i]||''}));
   saveLocal();
   toast('サンプルデータを投入しました（本番データ非使用）', 'success');
 }
@@ -1276,6 +1359,24 @@ function renderDashboard(){
       </div>
     </div>
 
+    <!-- 採用枠別（中型正社員・大型正社員・ドライバーAL・事務AL） -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>採用枠別 採用状況</h3>
+        <small class="muted">中型正社員・大型正社員・ドライバーAL・事務AL の4枠比較</small></div>
+      <div class="kpi-grid">
+        ${(function(){const s=getSlotStats(); return ['中型正社員','大型正社員','ドライバーAL','事務AL'].map(k=>`
+          <div class="kpi accent-navy clickable" data-link="#/candidates?preset=slot&slot=${encodeURIComponent(k)}">
+            <div class="k-label">${escapeHTML(k)}</div>
+            <div class="k-value">${s[k].accepted}<span class="k-unit">/${s[k].applied}名</span></div>
+            <div class="k-sub">面接 ${s[k].interview} / 応募 ${s[k].applied}</div>
+            <div class="k-cta">該当者を見る →</div>
+          </div>`).join('')})()}
+      </div>
+      ${(function(){const s=getSlotStats(); const other=s['その他'].applied;
+        return other>0 ? `<div class="notice info" style="margin-top:10px;font-size:12px">上記4枠に分類されない応募者：<strong>${other}名</strong>（職種／雇用形態の設定をご確認ください）</div>` : '';
+      })()}
+    </div>
+
     <!-- 4段目: 応募経路別 -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>応募経路別パフォーマンス</h3>
@@ -1351,9 +1452,11 @@ function renderDashboard(){
 /* ============================================================================
    PAGE: 応募者管理
    ============================================================================ */
-const LIST_FILTER_DEFAULT = { q:'', job:'', source:'', status:'', owner:'',
+const LIST_FILTER_DEFAULT = { q:'', job:'', source:'', status:'', owner:'', slot:'',
   showRejected:false, overdue:false, appliedFrom:'', appliedTo:'', interviewFrom:'', interviewTo:'',
   sortKey:'appliedAt', sortDir:'desc', page:1, pageSize:25, scrollY:0 };
+let bulkSelected = new Set(); // IDs of selected candidates
+let bulkFilterSnapshot = null;
 let listFilter = loadListFilter();
 function loadListFilter(){
   try{ const s=sessionStorage.getItem(STORAGE.listFilter); if(s) return {...LIST_FILTER_DEFAULT, ...JSON.parse(s)}; }catch{}
@@ -1378,6 +1481,7 @@ function applyCandidateDeepLink(){
   else if(p.preset==='inProgress'){ listFilter={...LIST_FILTER_DEFAULT}; }
   else if(p.preset==='scheduledInterview'){ listFilter={...LIST_FILTER_DEFAULT, interviewFrom:today}; }
   else if(p.preset==='acceptedTotal'){ listFilter={...LIST_FILTER_DEFAULT, status:'内定承諾'}; }
+  else if(p.preset==='slot' && p.slot){ listFilter={...LIST_FILTER_DEFAULT, slot:p.slot}; }
   else{
     // free params
     if(p.status) listFilter={...listFilter, status:p.status};
@@ -1397,6 +1501,7 @@ function filterCandidates(){
     if(listFilter.source && c.source!==listFilter.source) return false;
     if(listFilter.status && c.status!==listFilter.status) return false;
     if(listFilter.owner && c.owner!==listFilter.owner) return false;
+    if(listFilter.slot && classifyEmploymentSlot(c)!==listFilter.slot) return false;
     if(listFilter.overdue){
       if(!(c.nextDate && c.nextDate<today && !['不採用','辞退','入社決定'].includes(c.status))) return false;
     }
@@ -1437,6 +1542,7 @@ function renderCandidates(){
       <div class="field"><label>応募経路</label><select id="fSource"><option value="">すべて</option>${sources.map(s=>`<option ${listFilter.source===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
       <div class="field"><label>ステータス</label><select id="fStatus"><option value="">すべて</option>${STATUSES.map(s=>`<option ${listFilter.status===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
       <div class="field"><label>担当者</label><select id="fOwner"><option value="">すべて</option>${owners.map(o=>`<option ${listFilter.owner===o?'selected':''} value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select></div>
+      <div class="field"><label>採用枠</label><select id="fSlot"><option value="">すべて</option>${EMPLOYMENT_SLOTS.map(s=>`<option ${listFilter.slot===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
       <div class="field"><label>応募日 From</label><input type="date" id="fAF" value="${escapeHTML(listFilter.appliedFrom)}"></div>
       <div class="field"><label>応募日 To</label><input type="date" id="fAT" value="${escapeHTML(listFilter.appliedTo)}"></div>
       <div class="field"><label>面接日 From</label><input type="date" id="fIF" value="${escapeHTML(listFilter.interviewFrom)}"></div>
@@ -1470,6 +1576,8 @@ function renderCandidates(){
     const slice=filtered.slice((pageIdx-1)*pageSize, pageIdx*pageSize);
     saveListFilter();
 
+    const selCount = slice.filter(c=>bulkSelected.has(c.id)).length;
+    const allSelected = slice.length>0 && selCount===slice.length;
     $('listBody').innerHTML = `
       <div class="row-sb" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <div class="muted">表示中：<strong>${slice.length}</strong> 名 / 絞込 <strong>${total}</strong> 名 / 全 <strong>${candidates.length}</strong> 名${filterActive?'<span class="chip chip-amber" style="margin-left:8px">フィルター適用中</span>':''}</div>
@@ -1478,9 +1586,29 @@ function renderCandidates(){
           <select class="pg-size" id="pgSize">${[10,25,50,100,200].map(n=>`<option ${pageSize===n?'selected':''} value="${n}">${n}</option>`).join('')}</select>
         </div>
       </div>
+      ${bulkSelected.size>0 ? `
+        <div class="bulk-bar">
+          <div><strong>${bulkSelected.size}</strong> 名を選択中</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <select id="bulkStatus" style="padding:6px 8px;border:1px solid var(--prm-line);border-radius:6px">
+              <option value="">ステータス変更…</option>
+              ${STATUSES.map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}
+            </select>
+            <select id="bulkOwner" style="padding:6px 8px;border:1px solid var(--prm-line);border-radius:6px">
+              <option value="">担当者変更…</option>
+              ${[...new Set(candidates.map(c=>c.owner).filter(Boolean))].map(o=>`<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}
+            </select>
+            <input id="bulkOwnerCustom" type="text" placeholder="担当者を直接入力" style="padding:6px 8px;border:1px solid var(--prm-line);border-radius:6px;font-size:12px">
+            <button class="btn btn-primary btn-small" id="btnBulkApply">一括更新を実行</button>
+            <button class="btn btn-danger btn-small" id="btnBulkDelete">一括削除</button>
+            <button class="btn btn-ghost btn-small" id="btnBulkClear">選択解除</button>
+          </div>
+        </div>
+      ` : ''}
       <div class="table-wrap">
         <table class="data">
           <thead><tr>
+            <th class="center" style="width:34px"><input type="checkbox" id="chkAll" ${allSelected?'checked':''}></th>
             ${sortableHead('appliedAt','応募日')}
             ${sortableHead('name','氏名')}
             ${sortableHead('job','希望職種')}
@@ -1493,19 +1621,20 @@ function renderCandidates(){
             <th class="center">履歴書</th>
           </tr></thead>
           <tbody>
-            ${slice.length===0 ? '<tr><td colspan="10"><div class="empty">該当する応募者がいません</div></td></tr>' :
+            ${slice.length===0 ? '<tr><td colspan="11"><div class="empty">該当する応募者がいません</div></td></tr>' :
               slice.map(c=>`
-                <tr data-candidate-id="${escapeHTML(c.id)}" style="cursor:pointer">
-                  <td class="nowrap">${escapeHTML(c.appliedAt||'-')}</td>
-                  <td class="strong">${escapeHTML(c.name)}</td>
-                  <td>${escapeHTML(c.job)}</td>
-                  <td>${escapeHTML(c.source)}</td>
-                  <td><span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span></td>
-                  <td class="nowrap">${escapeHTML((c.interviewAt||'-').replace('T',' '))}</td>
-                  <td class="nowrap">${c.nextDate && c.nextDate<todayISO()?'<span class="chip chip-red">'+escapeHTML(c.nextDate)+'</span>':escapeHTML(c.nextDate||'-')}</td>
-                  <td>${escapeHTML(c.owner||'-')}</td>
-                  <td>${escapeHTML(c.rating||'-')}</td>
-                  <td class="center">${c.resumeUrl?'<span class="chip chip-green">あり</span>':'<span class="chip chip-gray">-</span>'}</td>
+                <tr data-candidate-id="${escapeHTML(c.id)}" ${bulkSelected.has(c.id)?'style="background:var(--prm-sel)"':''}>
+                  <td class="center" style="cursor:default" onclick="event.stopPropagation()"><input type="checkbox" data-chk="${escapeHTML(c.id)}" ${bulkSelected.has(c.id)?'checked':''}></td>
+                  <td class="nowrap" style="cursor:pointer">${escapeHTML(c.appliedAt||'-')}</td>
+                  <td class="strong" style="cursor:pointer">${escapeHTML(c.name)}</td>
+                  <td style="cursor:pointer">${escapeHTML(c.job)}</td>
+                  <td style="cursor:pointer">${escapeHTML(c.source)}</td>
+                  <td style="cursor:pointer"><span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span></td>
+                  <td class="nowrap" style="cursor:pointer">${escapeHTML((c.interviewAt||'-').replace('T',' '))}</td>
+                  <td class="nowrap" style="cursor:pointer">${c.nextDate && c.nextDate<todayISO()?'<span class="chip chip-red">'+escapeHTML(c.nextDate)+'</span>':escapeHTML(c.nextDate||'-')}</td>
+                  <td style="cursor:pointer">${escapeHTML(c.owner||'-')}</td>
+                  <td style="cursor:pointer">${escapeHTML(c.rating||'-')}</td>
+                  <td class="center" style="cursor:pointer">${c.resumeUrl?'<span class="chip chip-green">あり</span>':'<span class="chip chip-gray">-</span>'}</td>
                 </tr>`).join('')}
           </tbody>
         </table>
@@ -1523,11 +1652,28 @@ function renderCandidates(){
       `}
     `;
     document.querySelectorAll('[data-candidate-id]').forEach(tr=>{
-      tr.addEventListener('click', ()=>{
+      tr.addEventListener('click', e=>{
+        // skip if click originated from checkbox cell
+        if(e.target && (e.target.tagName==='INPUT' || e.target.closest('[onclick]'))) return;
         listFilter.scrollY=window.scrollY; saveListFilter();
         openCandidateDrawer(tr.getAttribute('data-candidate-id'));
       });
     });
+    // Checkboxes
+    document.querySelectorAll('[data-chk]').forEach(cb=>{
+      cb.addEventListener('change', e=>{
+        const id=cb.dataset.chk;
+        if(cb.checked) bulkSelected.add(id); else bulkSelected.delete(id);
+        refresh();
+      });
+    });
+    const chkAll=$('chkAll'); if(chkAll) chkAll.addEventListener('change', ()=>{
+      slice.forEach(c=>{ if(chkAll.checked) bulkSelected.add(c.id); else bulkSelected.delete(c.id); });
+      refresh();
+    });
+    const bb=$('btnBulkApply'); if(bb) bb.addEventListener('click', ()=>applyBulkUpdate());
+    const bd=$('btnBulkDelete'); if(bd) bd.addEventListener('click', ()=>applyBulkDelete());
+    const bc=$('btnBulkClear'); if(bc) bc.addEventListener('click', ()=>{ bulkSelected.clear(); refresh(); });
     document.querySelectorAll('[data-sort]').forEach(th=>{
       th.addEventListener('click', ()=>{
         const k=th.dataset.sort;
@@ -1557,13 +1703,46 @@ function renderCandidates(){
     el.addEventListener('input', debounced(()=>{ listFilter[k]=el.value; listFilter.page=1; refresh(); })); };
   const bindSel = (id, k)=>{ const el=$(id); if(!el) return;
     el.addEventListener('change', ()=>{ listFilter[k]=el.value; listFilter.page=1; refresh(); }); };
-  bindText('fQ','q'); bindSel('fJob','job'); bindSel('fSource','source'); bindSel('fStatus','status'); bindSel('fOwner','owner');
+  bindText('fQ','q'); bindSel('fJob','job'); bindSel('fSource','source'); bindSel('fStatus','status'); bindSel('fOwner','owner'); bindSel('fSlot','slot');
   bindSel('fAF','appliedFrom'); bindSel('fAT','appliedTo'); bindSel('fIF','interviewFrom'); bindSel('fIT','interviewTo');
   const fr=$('fRej'); if(fr) fr.addEventListener('change',()=>{ listFilter.showRejected=fr.checked; listFilter.page=1; refresh(); });
   const ov=$('fOverdue'); if(ov) ov.addEventListener('change',()=>{ listFilter.overdue=ov.checked; listFilter.page=1; refresh(); });
   const cb=$('btnClearFilter'); if(cb) cb.addEventListener('click',()=>{ listFilter={...LIST_FILTER_DEFAULT}; saveListFilter(); renderCandidates(); });
   $('btnExportCands').addEventListener('click', exportCandidatesCSV);
   $('btnNewCand').addEventListener('click', ()=>openCandidateDrawer(null));
+}
+function applyBulkUpdate(){
+  const ids=[...bulkSelected];
+  if(ids.length===0){ toast('対象が選択されていません','warn'); return; }
+  const status = $('bulkStatus') && $('bulkStatus').value;
+  const owner = $('bulkOwner') && $('bulkOwner').value;
+  const ownerCustom = ($('bulkOwnerCustom') && $('bulkOwnerCustom').value || '').trim();
+  const newOwner = ownerCustom || owner || '';
+  if(!status && !newOwner){ toast('変更内容を指定してください（ステータスまたは担当者）','warn'); return; }
+  const parts=[];
+  if(status) parts.push(`ステータス → 「${status}」`);
+  if(newOwner) parts.push(`担当者 → 「${newOwner}」`);
+  if(!confirm(`${ids.length}名を一括更新します：\n${parts.join('\n')}\n実行しますか？`)) return;
+  let count=0;
+  candidates = candidates.map(c=>{
+    if(!bulkSelected.has(c.id)) return c;
+    const next={...c};
+    if(status) next.status = status;
+    if(newOwner) next.owner = newOwner;
+    next.updatedAt = nowDateTime();
+    count++;
+    return normalizeCandidate(next);
+  });
+  saveLocal(); bulkSelected.clear(); handleRoute();
+  toast(`${count}名を一括更新しました`, 'success');
+}
+function applyBulkDelete(){
+  const ids=[...bulkSelected];
+  if(ids.length===0){ toast('対象が選択されていません','warn'); return; }
+  if(!confirmDangerous(`${ids.length}名を一括削除`, '選択した応募者を検証データから削除します。本番データには影響しません。', '削除する')) return;
+  candidates = candidates.filter(c=>!bulkSelected.has(c.id));
+  saveLocal(); bulkSelected.clear(); handleRoute();
+  toast(`${ids.length}名を削除しました`, 'warn');
 }
 
 function openCandidateDrawer(id){
@@ -1588,9 +1767,10 @@ function openCandidateDrawer(id){
           ${fld('雇用形態', sel('workType', ['正社員','アルバイト','事務','未設定','未確認']))}
           ${fld('免許区分', inp('license'))}
           ${fld('希望勤務地', inp('area'))}
-          ${fld('生年月日', inp('birthDate','date'))}
+          ${fld('生年月日', `<div style="display:flex;gap:6px;align-items:center">${inp('birthDate','date').replace('data-k=','id="fldBirthDate" data-k=')}<span id="ageDisplay" class="chip chip-gray" style="white-space:nowrap">${c.birthDate ? ageFromBirthDate(c.birthDate)+'歳' : '-'}</span></div><small class="muted" style="font-size:11px">生年月日から自動計算</small>`)}
           ${fld('応募日', inp('appliedAt','date'))}
-        </div>`;
+        </div>
+        <div class="notice info" style="font-size:12px;margin-top:8px"><strong>採用枠分類：</strong>${classifyEmploymentSlot(c)}（職種「${escapeHTML(c.job||'未設定')}」× 雇用形態「${escapeHTML(c.workType||'未設定')}」）</div>`;
     }
     if(idx===1){
       return `
@@ -1608,7 +1788,15 @@ function openCandidateDrawer(id){
       return `${fld('面接日時', inp('interviewAt','datetime-local'))}`;
     }
     if(idx===3){
-      return `${fld('履歴書ファイル名', inp('resumeName'))}${fld('履歴書URL（Google Drive等）', inp('resumeUrl','url'))}
+      return `
+        <div class="notice info" style="font-size:12px;margin-bottom:10px">
+          PDF／Word／画像（JPG, PNG）に対応。最大10MBまで。<br>
+          <strong>検証モードでは、選択したファイルはブラウザ内のみに一時保存されます</strong>（本番モードでは Google Drive へアップロードされます）。
+        </div>
+        ${fld('履歴書ファイルを選択', `<input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" style="width:100%;padding:8px 10px;border:1px dashed var(--prm-line);border-radius:6px;background:#fff">
+          <div id="resumeFileStatus" class="muted" style="font-size:12px;margin-top:6px">${c.resumeName ? '現在の履歴書：'+escapeHTML(c.resumeName) : 'ファイルが選択されていません'}</div>`)}
+        ${fld('履歴書ファイル名', inp('resumeName'))}
+        ${fld('履歴書URL（Google Drive等 / 任意）', inp('resumeUrl','url'))}
         ${c.resumeUrl?`<a class="btn btn-ghost btn-small" href="${escapeHTML(c.resumeUrl)}" target="_blank" rel="noopener">履歴書を開く</a>`:'<div class="muted" style="font-size:12px">URL未登録</div>'}`;
     }
     if(idx===4){
@@ -1618,6 +1806,46 @@ function openCandidateDrawer(id){
     return '';
   });
 
+  // 生年月日→年齢の自動表示
+  setTimeout(()=>{
+    const bd=document.getElementById('fldBirthDate');
+    const ageEl=document.getElementById('ageDisplay');
+    if(bd && ageEl){
+      bd.addEventListener('change', ()=>{
+        const a=ageFromBirthDate(bd.value);
+        ageEl.textContent = a!=='' ? a+'歳' : '-';
+      });
+    }
+    // 履歴書ファイル取込（検証モード：Base64で一時保存）
+    const fi=document.getElementById('resumeFileInput');
+    const fs=document.getElementById('resumeFileStatus');
+    if(fi && fs){
+      fi.addEventListener('change', async (ev)=>{
+        const f=ev.target.files && ev.target.files[0];
+        if(!f) return;
+        if(f.size > 10*1024*1024){ fs.textContent='エラー：ファイルが10MBを超えています'; fs.style.color='var(--prm-red-ink)'; fi.value=''; return; }
+        const okExt = /\.(pdf|docx?|jpe?g|png)$/i.test(f.name);
+        if(!okExt){ fs.textContent='エラー：PDF / Word / 画像のみ対応しています'; fs.style.color='var(--prm-red-ink)'; fi.value=''; return; }
+        fs.textContent='読み込み中…'; fs.style.color='var(--prm-ink-weak)';
+        try{
+          const b64 = await new Promise((res, rej)=>{
+            const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(f);
+          });
+          // 検証モード：apsPreview.resumes.v1 へ保存
+          try{
+            const bag = JSON.parse(localStorage.getItem('apsPreview.resumes.v1')||'{}');
+            bag[c.id] = { name:f.name, size:f.size, type:f.type, uploadedAt:nowDateTime(), dataBase64:b64 };
+            localStorage.setItem('apsPreview.resumes.v1', JSON.stringify(bag));
+          }catch(e){ console.warn('resume save failed', e); }
+          const nameEl=document.querySelector('[data-k="resumeName"]');
+          if(nameEl){ nameEl.value=f.name; }
+          c.resumeName=f.name;
+          fs.innerHTML=`✓ 取込完了：${escapeHTML(f.name)}（${(f.size/1024).toFixed(1)} KB）<br><small>検証モードのため、ブラウザ内のみに一時保存されました</small>`;
+          fs.style.color='var(--prm-green-ink)';
+        }catch(e){ fs.textContent='エラー：'+e.message; fs.style.color='var(--prm-red-ink)'; }
+      });
+    }
+  },0);
   $('drawerSave').classList.remove('hidden');
   $('drawerSave').onclick = () => {
     const errors=[];
@@ -2063,6 +2291,16 @@ function renderMedia(){
     if(isFee) s.success+=total; else s.listing+=total;
   });
   const summary=[...sumMap.values()].sort((a,b)=>b.total-a.total);
+  // 媒体別採用コミット進捗（半期目標 vs 実績）
+  const commitRows = mediaCommitPlans.map(p=>{
+    const actual = candidates.filter(c=>{
+      if(!['入社決定','内定承諾'].includes(c.status)) return false;
+      const key = normalizeMediaKey(c.source||'', '');
+      return key === p.media || c.source === p.media;
+    }).length;
+    const pct = p.target>0 ? Math.min(100, Math.round(actual*100/p.target)) : 0;
+    return {...p, actual, pct};
+  });
   $('pageRoot').innerHTML = `
     <div class="page-head">
       <div><h1>求人媒体・紹介会社管理</h1><div class="lead">媒体・紹介会社ごとの費用と採用成果を一覧で管理します</div></div>
@@ -2073,6 +2311,31 @@ function renderMedia(){
         <button class="btn btn-primary" id="btnNewMedia">＋ 費用を追加</button>
       </div>
     </div>
+    <!-- 媒体別採用コミット進捗 -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>媒体別 採用コミット進捗（半期目標）</h3>
+        <small class="muted">半期目標期間：${escapeHTML(halfYearMediaTargets.periodStart||'-')} 〜 ${escapeHTML(halfYearMediaTargets.periodEnd||'-')}</small></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>媒体</th><th class="num">目標</th><th class="num">実績</th><th>達成率</th><th class="center">編集</th></tr></thead>
+        <tbody>${commitRows.length===0?'<tr><td colspan="5"><div class="empty">コミット計画が未登録です（半期目標で設定してください）</div></td></tr>':
+          commitRows.map(p=>{
+            const chipClass = p.pct>=100?'chip-green':(p.pct>=50?'chip-blue':'chip-amber');
+            return `<tr>
+              <td class="strong">${escapeHTML(p.media)}</td>
+              <td class="num">${p.target}名</td>
+              <td class="num"><strong>${p.actual}名</strong></td>
+              <td><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;background:var(--prm-line);border-radius:4px;height:10px;overflow:hidden"><div style="height:100%;width:${p.pct}%;background:${p.pct>=100?'#3fb57a':(p.pct>=50?'#2d7fd9':'#e49c2b')}"></div></div><span class="chip ${chipClass}">${p.pct}%</span></div></td>
+              <td class="center"><button class="btn btn-ghost btn-small" data-commit-edit="${escapeHTML(p.id)}">編集</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn btn-ghost btn-small" id="btnAddCommit">＋ コミット計画を追加</button>
+        <a class="btn-link" href="#/plans">半期目標の設定を開く →</a>
+      </div>
+    </div>
+
     ${mediaListMode==='summary' ? `
       <div class="card">
         <div class="card-head"><h3>媒体別集計（${summary.length}媒体）</h3></div>
@@ -2115,6 +2378,37 @@ function renderMedia(){
   $('btnNewMedia').addEventListener('click',()=>openMediaEdit(null));
   $('btnExportMediaPage').addEventListener('click', exportMediaCSV);
   document.querySelectorAll('[data-media-edit]').forEach(b=>b.addEventListener('click',()=>openMediaEdit(b.dataset.mediaEdit)));
+  document.querySelectorAll('[data-commit-edit]').forEach(b=>b.addEventListener('click',()=>openCommitEdit(b.dataset.commitEdit)));
+  const bac=$('btnAddCommit'); if(bac) bac.addEventListener('click',()=>openCommitEdit(null));
+}
+function openCommitEdit(id){
+  const isNew = !id;
+  const p = isNew ? { id:'cmt_'+Date.now().toString(36), media:'', target:1 }
+                  : mediaCommitPlans.find(x=>x.id===id);
+  if(!p){ toast('計画が見つかりません','danger'); return; }
+  const body = `
+    <div class="field-row"><label>媒体名</label><input type="text" data-k="media" value="${escapeHTML(p.media||'')}" placeholder="例: Indeed / PLEX / Guidable"></div>
+    <div class="field-row"><label>目標採用数（名）</label><input type="number" data-k="target" min="0" step="1" value="${p.target||0}"></div>
+    <div class="muted" style="font-size:12px">期間：${escapeHTML(halfYearMediaTargets.periodStart||'-')} 〜 ${escapeHTML(halfYearMediaTargets.periodEnd||'-')}（半期目標設定に従います）</div>`;
+  openDrawer(isNew?'コミット計画を追加':`${p.media||'(無名)'}の編集`, null, ()=>body);
+  $('drawerSave').classList.remove('hidden');
+  $('drawerSave').onclick = () => {
+    document.querySelectorAll('[data-k]').forEach(el=>{ p[el.dataset.k] = el.type==='number' ? Number(el.value||0) : el.value; });
+    if(!p.media.trim()){ toast('媒体名は必須です','danger'); return; }
+    if(isNew) mediaCommitPlans.push(p);
+    else { const i=mediaCommitPlans.findIndex(x=>x.id===p.id); if(i>=0) mediaCommitPlans[i]=p; }
+    saveLocal(); closeDrawer(); handleRoute(); toast('保存しました','success');
+  };
+  if(!isNew){
+    const del=document.createElement('button');
+    del.className='btn btn-ghost btn-small'; del.style.color='var(--prm-red-ink)'; del.textContent='削除';
+    del.onclick=()=>{
+      if(!confirm(`${p.media}のコミット計画を削除します。実行しますか？`)) return;
+      mediaCommitPlans = mediaCommitPlans.filter(x=>x.id!==p.id);
+      saveLocal(); closeDrawer(); handleRoute(); toast('削除しました','warn');
+    };
+    $('drawerFoot').insertBefore(del, $('drawerCancel'));
+  }
 }
 function openMediaEdit(id){
   const isNew=!id;
@@ -2992,6 +3286,21 @@ function renderSettings(){
         <div id="regressionResult"></div>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>クラウド接続診断（モック）</h3>
+        <small class="muted">本番切替時の互換性を事前に確認します</small></div>
+      <div class="stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-small" data-cloud-test="ping">ping</button>
+          <button class="btn btn-ghost btn-small" data-cloud-test="diagnose">diagnose</button>
+          <button class="btn btn-ghost btn-small" data-cloud-test="load">load</button>
+          <button class="btn btn-ghost btn-small" data-cloud-test="save">save</button>
+          <button class="btn btn-ghost btn-small" data-cloud-test="uploadResume">uploadResume</button>
+        </div>
+        <pre id="cloudDiagResult" class="mono" style="padding:10px;background:var(--prm-bg-alt);border-radius:6px;font-size:11px;min-height:40px;max-height:200px;overflow:auto"> </pre>
+        <small class="muted">※ 検証モードでは全てモック応答（実際のGAS通信なし）。本番モードに切り替えると同じaction名で実GASが呼ばれます。</small>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><h3>本番との差分</h3></div>
       <div class="kv">
@@ -2999,11 +3308,25 @@ function renderSettings(){
         <dt>プレビューURL</dt><dd>${location.href}</dd>
         <dt>PREVIEW_MODE</dt><dd><code>true</code></dd>
         <dt>本番ストレージ参照</dt><dd>なし（apsLocal.* は読まない）</dd>
-        <dt>本番GAS呼出</dt><dd>なし</dd>
+        <dt>本番GAS呼出</dt><dd>なし（action契約のみ互換保持）</dd>
         <dt>本番API Key参照</dt><dd>なし</dd>
+        <dt>対応アクション</dt><dd><code>ping</code> / <code>diagnose</code> / <code>load</code> / <code>save</code> / <code>uploadResume</code>（本番と同じ契約）</dd>
       </div>
     </div>
   `;
+  document.querySelectorAll('[data-cloud-test]').forEach(b=>b.addEventListener('click', async ()=>{
+    const action = b.dataset.cloudTest;
+    const out = $('cloudDiagResult');
+    out.textContent = `→ ${action}（モック呼出中）…`;
+    try{
+      const payload = action==='uploadResume' ? {originalName:'sample.pdf',mimeType:'application/pdf',size:1024,dataBase64:'data:,'}
+                    : (action==='save' ? {candidates,plans,mediaCosts,mediaCommitPlans,halfYearMediaTargets} : {});
+      const res = await CLOUD_ADAPTER.callCloud(action, payload);
+      out.textContent = `✓ ${action} 応答：\n`+JSON.stringify(res, null, 2).slice(0,2000);
+    }catch(e){
+      out.textContent = `✗ ${action} エラー：\n`+e.message;
+    }
+  }));
   $('btnRunRegression').addEventListener('click', ()=>{
     const r = runRegressionChecks();
     $('regressionResult').innerHTML = `
