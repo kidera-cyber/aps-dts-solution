@@ -1,58 +1,48 @@
-# 開発ステータス
+# 開発ステータス（M1〜M10）
 
-- 現在ブランチ: `ui-renewal`（main `adb5125` から分岐、push 未）
-- 本番 `index.html`: **無変更**
-- 本番 API/GAS/スプレッドシート: **無変更**
+最終更新: 2026-12-22 / ブランチ: `ui-renewal`
 
-## 完了
+## 概要
+APS リニューアル版（`renewal/index.html`）の開発状態。
+PRM デザイン準拠・既存データ互換・プレビュー隔離を維持しながら、11画面＋設定を実装。
 
-- [x] Phase 1 現状調査（PRM 発見・デザイントークン把握）
-- [x] `ui-renewal` ブランチ作成（ローカルのみ）
-- [x] docs/MASTER_PLAN.md
-- [x] docs/DESIGN_SYSTEM.md
-- [x] docs/FUNCTION_MAPPING.md
-- [x] docs/DEVELOPMENT_STATUS.md
-- [x] docs/REGRESSION_TEST_REPORT.md（骨格）
-- [x] docs/HANDOVER.md
-- [ ] M2 renewal/index.html 共通基盤
-- [ ] M3-M8 各画面
-- [ ] M9 回帰テスト
-- [ ] M10 公開候補報告（**承認待ち**）
+## 進捗
 
-## 進行中
+| フェーズ | 内容 | 状態 |
+|---------|------|------|
+| M1 | 基盤（PRMトークン・シェル・ルーティング・ドロワー） | ✅ 完了 |
+| M2 | ダッシュボード 6段構成（KPI/対応必要/ファネル/タスク/面接/経路別/計画/費用/最近） | ✅ 完了 |
+| M3 | 11画面の最小実装＋データ接続＋サンプル投入 | ✅ 完了 |
+| M4 | 応募者管理（期間フィルタ・ソート・ページネーション・状態保持・ディープリンク・バリデーション・削除） | ✅ 完了 |
+| M5 | 選考進捗フィルタ／面接スケジュール（月間カレンダー＋週間＋リスト、JST基準） | ✅ 完了 |
+| M6 | 採用計画・媒体費用の編集UI（モーダル）・半期目標の編集・月別費用推移 | ✅ 完了 |
+| M7 | 採用分析（SVGトレンドチャート・バーチャート・媒体KPI・ステータス内訳）／月次レポート（印刷対応・職種別・媒体別・推移） | ✅ 完了 |
+| M8 | データ管理（CSV取込拡充: 計画・媒体・取込モード merge/overwrite／PDF解析: PDF.js＋ベンダー自動判定＋確認モーダル／検証用データ 0/1/10/100/1000/edge／危険操作二段階確認） | ✅ 完了 |
+| M9 | 回帰テスト（`APS_PREVIEW.runRegressionChecks()` でPart I 21項目をブラウザ内実行） | ✅ 完了 |
+| M10 | 本番運用接続設計書 `docs/PRODUCTION_BRIDGE.md`・ロールバック手順 | ✅ 完了 |
 
-M2 共通基盤実装中（`renewal/index.html` の初版）
+## ファイル状態
 
-## 次セッション開始時の手順
+| パス | 行数 | 状態 |
+|------|------|------|
+| `renewal/index.html` | 約3,300行 | 単一HTML、プレビュー隔離維持 |
+| `index.html` (本番) | 8,816行 | **変更禁止・変更なし** |
+| `docs/MASTER_PLAN.md` | 初回作成 | — |
+| `docs/DESIGN_SYSTEM.md` | 初回作成 | — |
+| `docs/FUNCTION_MAPPING.md` | 初回作成 | — |
+| `docs/REGRESSION_TEST_REPORT.md` | 更新 | 回帰テスト結果記載 |
+| `docs/HANDOVER.md` | 更新 | 再開手順更新 |
+| `docs/PRODUCTION_BRIDGE.md` | 新規 | 本番接続設計 |
 
-1. `cd /Users/2ka3kidera/Documents/GitHub/aps-dts-solution`
-2. `git checkout ui-renewal`
-3. 本ドキュメントを読み直す
-4. `renewal/index.html` の最新状態を確認
-5. 未完了の M を順番に消化
-6. コミットメッセージは `feat(renewal): M<n> <概要>` 形式
+## 本番無影響の証跡
 
-## 既存コード参照ポイント
+- `main` (adb5125) は無変更 → `git log main` で確認
+- 本番 `/index.html` は無変更 → `git diff main -- index.html` が空
+- 本番 GAS WebApp URL / API Key は参照なし → `grep -n "apsLocal\." renewal/index.html` でヒットするのはシステム設定ページの**表示用参照（読み書きなし）**のみ
+- `apsPreview.*` 名前空間に完全隔離
 
-- `index.html`（本番、無変更）: 既存ロジックの参照元として読む
-- `/Users/2ka3kidera/Desktop/pal-recruit-manager/app/src/app/globals.css`: デザイントークン原本（PRM、無変更）
-- `/Users/2ka3kidera/Desktop/pal-recruit-manager/docs/screenshots/dashboard_v3/改修後_1440px.jpg`: PRM ダッシュボード参考画像
+## 未完事項（意図的）
 
-## プレビュー運用
-
-- ローカル確認: `cd aps-dts-solution && python3 -m http.server 8000` → `http://localhost:8000/renewal/`
-- **本番GASは呼ばない設定** (`PREVIEW_MODE = true`)
-- ストレージは `apsPreview.*` namespace
-- プレビュー用サンプルデータを bundle（初回ロード時にゼロ件なら seed、以後は手動操作）
-
-## 停止条件に該当した場合の連絡
-
-いずれかに該当したらその時点で停止し、ユーザーに確認:
-- 本番データへの書込/削除/上書きが必要
-- 既存API仕様変更が不可避
-- スプレッドシート構造変更
-- 既存機能廃止が不可避
-- 本番公開への反映
-- PRM 側の変更
-- 重大データ消失/セキュリティリスク
-- 課金/認証が必要な外部サービス
+- 本番モード（`PREVIEW_MODE = false`）配線は設計のみ（`docs/PRODUCTION_BRIDGE.md` 参照）。実配線はユーザー承認後。
+- 本番 GAS 接続の動作確認は、モックAPIで代替（本物の接続はしない）
+- 本番 main へのマージは **ユーザー承認後の M10 ステップ** で実施

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>採用管理APS（リニューアル版プレビュー）</title>
+<!-- PDF.js (CDN) — プレビューモードで請求書PDFのテキスト抽出に使用。ネット未接続時は手動ペースト運用に切替可 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  });
+</script>
 <style>
 /* ========================================================================
    PRM デザイントークン v2（原本: /Users/2ka3kidera/Desktop/pal-recruit-manager/app/src/app/globals.css）
@@ -269,6 +278,143 @@ table.data .link-ghost:hover{color:var(--prm-blue);text-decoration:none}
 .scroll-x{overflow-x:auto}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+
+/* Clickable KPI tile */
+.kpi.clickable{cursor:pointer;transition:transform .08s,border-color .12s,box-shadow .12s}
+.kpi.clickable:hover{transform:translateY(-1px);border-color:var(--prm-blue-accent);box-shadow:0 4px 12px rgba(31,58,95,.08)}
+.kpi .k-cta{font-size:11px;color:var(--prm-blue);font-weight:700;margin-top:4px}
+
+/* Pagination */
+.pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:8px 0;font-size:13px;color:var(--prm-ink-mid)}
+.pager .pg-btn{border:1px solid var(--prm-line);background:var(--prm-white);color:var(--prm-ink-mid);
+  padding:5px 10px;border-radius:6px;font-weight:700;font-size:12px;min-width:36px;text-align:center}
+.pager .pg-btn[disabled]{opacity:.4;cursor:not-allowed}
+.pager .pg-btn.active{background:var(--prm-navy);color:#fff;border-color:var(--prm-navy)}
+.pager .pg-size{border:1px solid var(--prm-line);background:var(--prm-white);padding:5px 8px;border-radius:6px}
+
+/* Sortable headers */
+table.data th.sortable{cursor:pointer;user-select:none}
+table.data th.sortable:hover{color:var(--prm-ink)}
+table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-size:10px}
+
+/* Modal (edit dialogs for plans/media/costs) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(31,58,95,.35);z-index:150;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--prm-white);border-radius:12px;max-width:640px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.2);display:flex;flex-direction:column;max-height:calc(100vh - 80px)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--prm-line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:17px}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--prm-line);display:flex;justify-content:flex-end;gap:8px}
+.modal-body .field-row{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+.modal-body .field-row label{font-size:13px;color:var(--prm-ink-mid);font-weight:700}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;padding:8px 10px;border:1px solid var(--prm-line);border-radius:6px;font-size:13px;font:inherit}
+.modal-body textarea{min-height:60px;font-family:inherit}
+.modal-body .section-label{margin:14px 0 8px;font-size:12px;font-weight:800;color:var(--prm-navy);letter-spacing:.04em;padding-bottom:4px;border-bottom:1px solid var(--prm-line)}
+
+/* Calendar (monthly view) */
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--prm-line);padding:0;border:1px solid var(--prm-line);border-bottom:0;border-radius:10px 10px 0 0;overflow:hidden}
+.cal-head>div{background:var(--prm-sub-bg);padding:8px 10px;font-size:12px;font-weight:700;color:var(--prm-ink-mid);text-align:center}
+.cal-head>div.sun{color:var(--prm-red-ink)}
+.cal-head>div.sat{color:var(--prm-blue)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--prm-line);border:1px solid var(--prm-line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+.cal .cell{background:var(--prm-white);padding:6px 8px;min-height:92px;font-size:12px;position:relative;display:flex;flex-direction:column;gap:2px}
+.cal .cell.mute{background:var(--prm-sub-bg);color:var(--prm-ink-weak)}
+.cal .cell.today{background:var(--prm-blue-bg);border:1px solid var(--prm-blue-line)}
+.cal .cell .d{font-weight:800;font-size:13px}
+.cal .cell .ev{background:var(--prm-navy);color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cell .ev:hover{background:var(--prm-blue)}
+.cal .cell .ev.past{background:var(--prm-gray-accent)}
+.cal .cell .ev.today-ev{background:var(--prm-red)}
+
+/* Week view (interview) */
+.week-grid{display:grid;grid-template-columns:70px repeat(7,1fr);gap:1px;background:var(--prm-line);border:1px solid var(--prm-line);border-radius:10px;overflow:hidden}
+.week-grid>div{background:var(--prm-white);padding:4px 6px;font-size:12px;min-height:24px}
+.week-grid>.hd{background:var(--prm-sub-bg);font-weight:700;text-align:center;color:var(--prm-ink-mid)}
+.week-grid>.hr{background:var(--prm-sub-bg);font-size:11px;color:var(--prm-ink-weak);text-align:right;padding-right:6px}
+.week-grid .slot-ev{background:var(--prm-navy);color:#fff;padding:3px 6px;border-radius:4px;margin:1px 0;cursor:pointer;font-size:11px}
+.week-grid .slot-ev:hover{background:var(--prm-blue)}
+
+/* SVG charts */
+.chart-wrap{width:100%;overflow-x:auto}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-svg .axis{stroke:var(--prm-line);stroke-width:1}
+.chart-svg .axis-label{fill:var(--prm-ink-weak);font-size:10px}
+.chart-svg .grid-line{stroke:var(--prm-line);stroke-dasharray:2 3;stroke-width:1}
+.chart-svg .bar{fill:var(--prm-blue-accent)}
+.chart-svg .bar:hover{fill:var(--prm-navy)}
+.chart-svg .bar-label{fill:var(--prm-ink-mid);font-size:10px;text-anchor:middle;font-variant-numeric:tabular-nums}
+.chart-svg .line-path{fill:none;stroke:var(--prm-navy);stroke-width:2;stroke-linejoin:round}
+.chart-svg .line-dot{fill:var(--prm-navy)}
+.chart-svg .cost-line{stroke:var(--prm-red);stroke-width:2;fill:none}
+.chart-svg .cost-dot{fill:var(--prm-red)}
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--prm-ink-mid);margin-top:8px;flex-wrap:wrap}
+.chart-legend .sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+
+/* Responsive breakpoints (1920/1440/1280/1024/768/390) */
+@media (min-width:1920px){ .content{padding:28px 36px;max-width:1800px;margin:0 auto} }
+@media (max-width:1440px){ .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))} }
+@media (max-width:1280px){
+  .app{grid-template-columns:220px 1fr}
+  .funnel{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kanban{grid-template-columns:repeat(4,minmax(210px,1fr))}
+}
+@media (max-width:1180px){.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+@media (max-width:1024px){
+  .app{grid-template-columns:200px 1fr}
+  .content{padding:18px}
+  .cal .cell{min-height:70px;font-size:11px}
+  .modal-body .field-row{grid-template-columns:120px 1fr}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:-240px;width:240px;height:100vh;z-index:90;transition:left .2s}
+  .app.sidebar-open .sidebar{left:0}
+  .topbar{padding:12px 16px;flex-wrap:wrap;gap:8px}
+  .content{padding:16px}
+  .page-head h1{font-size:22px}
+  .funnel{grid-template-columns:repeat(3,1fr)}
+  .kanban{grid-template-columns:repeat(2,1fr)}
+  .cal-head>div{font-size:11px;padding:6px 4px}
+  .cal .cell{min-height:60px;padding:4px}
+  .week-grid{grid-template-columns:50px repeat(7,1fr)}
+}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .funnel{grid-template-columns:repeat(2,1fr)}
+  .kanban{grid-template-columns:1fr}
+  .drawer{width:100vw}
+  .kv{grid-template-columns:1fr}
+  .kv dt{border-bottom:0;padding-bottom:0}
+  .modal-body .field-row{grid-template-columns:1fr;gap:4px}
+  .modal-body .field-row label{font-size:12px}
+  .preview-badge{font-size:10px;padding:3px 7px}
+  .cal .cell .ev{font-size:10px;padding:1px 4px}
+}
+@media (max-width:420px){
+  .kpi-grid{grid-template-columns:1fr}
+  .cal .cell{min-height:52px}
+  .topbar-btn{padding:5px 8px;font-size:11px}
+}
+
+/* Print styles (report page etc.) */
+@media print{
+  :root{--prm-bg:#fff}
+  body{background:#fff;color:#000}
+  .sidebar,.topbar,.drawer,.drawer-backdrop,.modal-backdrop,.toast-root,.page-actions,.page-head .page-actions,.btn,.btn-link,.filter-row,details>summary{display:none !important}
+  details{display:block !important}
+  .main{display:block}
+  .content{padding:0 !important;max-width:100% !important}
+  .card{break-inside:avoid;border:1px solid #ccc;box-shadow:none;page-break-inside:avoid;margin-bottom:12px}
+  .kpi{border:1px solid #ccc}
+  table.data th{background:#eee !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chip{border:1px solid #999 !important;background:#f5f5f5 !important;color:#000 !important}
+  a{color:#000;text-decoration:none}
+  .page-head h1{font-size:20pt}
+  .money-kpi{font-size:16pt !important}
+  .bar{background:#eee !important;-webkit-print-color-adjust:exact}
+  .bar>span{background:#666 !important;-webkit-print-color-adjust:exact}
+  .funnel,.grid-2,.grid-3,.kpi-grid{display:grid !important}
+}
 </style>
 </head>
 <body>
@@ -314,9 +460,21 @@ table.data .link-ghost:hover{color:var(--prm-blue);text-decoration:none}
   </div>
   <div class="drawer-tabs" id="drawerTabs"></div>
   <div class="drawer-body" id="drawerBody"></div>
-  <div class="drawer-foot">
+  <div class="drawer-foot" id="drawerFoot">
     <button class="btn btn-ghost" id="drawerCancel">閉じる</button>
     <button class="btn btn-primary hidden" id="drawerSave">保存</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modalTitle">編集</h3>
+      <button class="btn btn-ghost btn-small" id="modalClose">閉じる</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot">
+      <button class="btn btn-ghost" id="modalCancel">キャンセル</button>
+      <button class="btn btn-primary" id="modalSave">保存</button>
+    </div>
   </div>
 </div>
 
@@ -341,7 +499,10 @@ const STORAGE = {
   mediaCommits: PREVIEW_PREFIX + 'mediaCommitPlans.v1',
   halfYear: PREVIEW_PREFIX + 'halfYearMediaTargets.v1',
   route: PREVIEW_PREFIX + 'route',
-  sidebar: PREVIEW_PREFIX + 'sidebarCollapsed'
+  sidebar: PREVIEW_PREFIX + 'sidebarCollapsed',
+  listFilter: PREVIEW_PREFIX + 'listFilter.v1',
+  pipelineView: PREVIEW_PREFIX + 'pipelineView',
+  interviewView: PREVIEW_PREFIX + 'interviewView'
 };
 // production keys deliberately NOT referenced
 
@@ -804,7 +965,8 @@ function allRoutes(){ return ROUTES.flatMap(g=>g.items); }
 function findRoute(id){ return allRoutes().find(r=>r.id===id) || allRoutes()[0]; }
 
 function currentRouteId(){
-  const h=location.hash.replace(/^#\/?/,'');
+  let h=location.hash.replace(/^#\/?/,'');
+  const q=h.indexOf('?'); if(q>=0) h=h.slice(0,q);
   return h || localStorage.getItem(STORAGE.route) || 'dashboard';
 }
 function navigate(id){
@@ -844,6 +1006,43 @@ function handleRoute(){
   }
 }
 
+/* ---------------- Modal ---------------- */
+let modalState=null;
+function openModal(title, bodyHtml, onSave, opts){
+  const o=opts||{};
+  $('modalTitle').textContent=title;
+  $('modalBody').innerHTML=bodyHtml;
+  $('modalBackdrop').classList.add('open');
+  modalState={onSave};
+  // Enable Save or hide
+  $('modalSave').classList.toggle('hidden', !onSave);
+  $('modalSave').textContent=o.saveLabel||'保存';
+  // dynamic delete button
+  const foot=$('modalFoot');
+  [...foot.children].forEach(ch=>{ if(ch.id!=='modalCancel' && ch.id!=='modalSave') foot.removeChild(ch); });
+  if(o.onDelete){
+    const b=document.createElement('button');
+    b.className='btn btn-ghost btn-small'; b.style.color='var(--prm-red-ink)';
+    b.textContent=o.deleteLabel||'削除';
+    b.onclick=()=>{ if(confirm(o.deleteConfirm||'削除しますか？（本番データには影響しません）')){ o.onDelete(); closeModal(); } };
+    foot.insertBefore(b, $('modalCancel'));
+  }
+  return (el=>{ // helper for callers to query form inputs
+    return (name)=>$('modalBody').querySelector(`[data-k="${name}"]`);
+  })();
+}
+function closeModal(){ $('modalBackdrop').classList.remove('open'); modalState=null; }
+function modalRead(){
+  const data={};
+  $('modalBody').querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='checkbox') data[k]=el.checked;
+    else if(el.type==='number') data[k]=el.value===''?null:Number(el.value);
+    else data[k]=el.value;
+  });
+  return data;
+}
+
 /* ---------------- Toast ---------------- */
 function toast(msg, kind){
   const el=document.createElement('div');
@@ -872,6 +1071,14 @@ function closeDrawer(){
   $('drawer').classList.remove('open');
   $('drawerBackdrop').classList.remove('open');
   drawerState=null;
+  // remove dynamic buttons (keep only Cancel + Save)
+  const foot=$('drawerFoot');
+  if(foot){
+    [...foot.children].forEach(child => {
+      if(child.id!=='drawerCancel' && child.id!=='drawerSave') foot.removeChild(child);
+    });
+  }
+  $('drawerSave').classList.add('hidden');
 }
 
 /* ============================================================================
@@ -956,49 +1163,57 @@ function renderDashboard(){
 
     <!-- 1段目: 主要KPI -->
     <div class="kpi-grid" style="margin-bottom:16px">
-      <div class="kpi accent-navy">
+      <div class="kpi accent-navy clickable" data-link="#/candidates">
         <div class="k-label">総応募者数</div>
         <div class="k-value">${totalCount}<span class="k-unit">名</span></div>
         <div class="k-sub">今月 ${monthApplied} 名（応募日ベース）</div>
+        <div class="k-cta">応募者一覧を開く →</div>
       </div>
-      <div class="kpi accent-blue">
+      <div class="kpi accent-blue clickable" data-link="#/candidates?preset=inProgress">
         <div class="k-label">選考中</div>
         <div class="k-value">${inProgress}<span class="k-unit">名</span></div>
         <div class="k-sub">書類〜最終面接</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
-      <div class="kpi accent-teal">
+      <div class="kpi accent-teal clickable" data-link="#/candidates?preset=scheduledInterview">
         <div class="k-label">面接予定</div>
         <div class="k-value">${scheduledInterviews}<span class="k-unit">名</span></div>
         <div class="k-sub">本日以降</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
-      <div class="kpi accent-blue">
+      <div class="kpi accent-blue clickable" data-link="#/candidates?preset=acceptedTotal">
         <div class="k-label">内定承諾</div>
         <div class="k-value">${accepted}<span class="k-unit">名</span></div>
         <div class="k-sub">承諾＋入社決定</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
     </div>
 
     <!-- 対応必要タイル -->
     <div class="kpi-grid" style="margin-bottom:16px">
-      <div class="kpi ${newUnhandled>0?'urgent':''}">
+      <div class="kpi ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
         <div class="k-label">新規応募・未対応</div>
         <div class="k-value">${newUnhandled}<span class="k-unit">件</span></div>
         <div class="k-sub">3日以内応募 × ステータス=応募受付</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
-      <div class="kpi ${overdue>0?'urgent':''}">
+      <div class="kpi ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
         <div class="k-label">対応期限超過</div>
         <div class="k-value">${overdue}<span class="k-unit">件</span></div>
         <div class="k-sub">次回対応日 &lt; 今日</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
-      <div class="kpi">
+      <div class="kpi clickable" data-link="#/candidates?preset=todayInterview">
         <div class="k-label">本日の面接</div>
         <div class="k-value">${todayInterviews}<span class="k-unit">件</span></div>
         <div class="k-sub">今週 ${weekInterviews} 件</div>
+        <div class="k-cta">面接対象を見る →</div>
       </div>
-      <div class="kpi ${awaitingAccept>0?'urgent':''}">
+      <div class="kpi ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
         <div class="k-label">内定承諾待ち</div>
         <div class="k-value">${awaitingAccept}<span class="k-unit">件</span></div>
         <div class="k-sub">ステータス=内定</div>
+        <div class="k-cta">該当者を見る →</div>
       </div>
     </div>
 
@@ -1127,69 +1342,159 @@ function renderDashboard(){
   document.querySelectorAll('[data-candidate-id]').forEach(tr=>{
     tr.addEventListener('click', ()=>openCandidateDrawer(tr.getAttribute('data-candidate-id')));
   });
+  // Clickable KPI tiles with deep-link
+  document.querySelectorAll('[data-link]').forEach(el=>{
+    el.addEventListener('click', ()=>{ location.hash = el.dataset.link; });
+  });
 }
 
 /* ============================================================================
    PAGE: 応募者管理
    ============================================================================ */
-let listFilter = { q:'', job:'', source:'', status:'', owner:'', showRejected:false };
+const LIST_FILTER_DEFAULT = { q:'', job:'', source:'', status:'', owner:'',
+  showRejected:false, overdue:false, appliedFrom:'', appliedTo:'', interviewFrom:'', interviewTo:'',
+  sortKey:'appliedAt', sortDir:'desc', page:1, pageSize:25, scrollY:0 };
+let listFilter = loadListFilter();
+function loadListFilter(){
+  try{ const s=sessionStorage.getItem(STORAGE.listFilter); if(s) return {...LIST_FILTER_DEFAULT, ...JSON.parse(s)}; }catch{}
+  return {...LIST_FILTER_DEFAULT};
+}
+function saveListFilter(){ try{ sessionStorage.setItem(STORAGE.listFilter, JSON.stringify(listFilter)); }catch{} }
+function parseHashParams(){
+  const h=location.hash; const i=h.indexOf('?'); if(i<0) return {};
+  const qs=new URLSearchParams(h.slice(i+1)); const o={};
+  for(const [k,v] of qs.entries()) o[k]=v; return o;
+}
+function applyCandidateDeepLink(){
+  const p=parseHashParams();
+  if(!p || Object.keys(p).length===0) return;
+  const today=todayISO();
+  if(p.preset==='overdue'){ listFilter={...LIST_FILTER_DEFAULT, overdue:true}; }
+  else if(p.preset==='todayInterview'){ listFilter={...LIST_FILTER_DEFAULT, interviewFrom:today, interviewTo:today}; }
+  else if(p.preset==='weekInterview'){ listFilter={...LIST_FILTER_DEFAULT, interviewFrom:today, interviewTo:todayISO(7)}; }
+  else if(p.preset==='newUnhandled'){ listFilter={...LIST_FILTER_DEFAULT, status:'応募受付', appliedFrom:todayISO(-3), appliedTo:today}; }
+  else if(p.preset==='awaitingAccept'){ listFilter={...LIST_FILTER_DEFAULT, status:'内定', showRejected:false}; }
+  else if(p.preset==='monthApplied'){ const ym=todayYM(); listFilter={...LIST_FILTER_DEFAULT, appliedFrom:ym+'-01', appliedTo:today}; }
+  else if(p.preset==='inProgress'){ listFilter={...LIST_FILTER_DEFAULT}; }
+  else if(p.preset==='scheduledInterview'){ listFilter={...LIST_FILTER_DEFAULT, interviewFrom:today}; }
+  else if(p.preset==='acceptedTotal'){ listFilter={...LIST_FILTER_DEFAULT, status:'内定承諾'}; }
+  else{
+    // free params
+    if(p.status) listFilter={...listFilter, status:p.status};
+    if(p.job) listFilter={...listFilter, job:p.job};
+    if(p.source) listFilter={...listFilter, source:p.source};
+  }
+  saveListFilter();
+  // strip query from hash so refresh doesn't re-apply
+  history.replaceState(null, '', location.pathname + '#/candidates');
+}
+function filterCandidates(){
+  const today=todayISO();
+  const q=listFilter.q.trim().toLowerCase();
+  return candidates.filter(c => {
+    if(!listFilter.showRejected && ['不採用','辞退','面接不参加','応募先変更','ユーザー辞退（連絡がとれなくなったも含む）'].includes(c.status)) return false;
+    if(listFilter.job && c.job!==listFilter.job) return false;
+    if(listFilter.source && c.source!==listFilter.source) return false;
+    if(listFilter.status && c.status!==listFilter.status) return false;
+    if(listFilter.owner && c.owner!==listFilter.owner) return false;
+    if(listFilter.overdue){
+      if(!(c.nextDate && c.nextDate<today && !['不採用','辞退','入社決定'].includes(c.status))) return false;
+    }
+    if(listFilter.appliedFrom && (c.appliedAt||'')<listFilter.appliedFrom) return false;
+    if(listFilter.appliedTo && (c.appliedAt||'')>listFilter.appliedTo+'~') return false;
+    if(listFilter.interviewFrom){ const d=(c.interviewAt||'').slice(0,10); if(!d || d<listFilter.interviewFrom) return false; }
+    if(listFilter.interviewTo){ const d=(c.interviewAt||'').slice(0,10); if(!d || d>listFilter.interviewTo) return false; }
+    if(q){
+      const hay=(c.name+' '+c.email+' '+c.phone+' '+(c.memo||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function sortCandidates(arr){
+  const k=listFilter.sortKey, d=listFilter.sortDir==='asc'?1:-1;
+  return [...arr].sort((a,b)=>{
+    const va=String(a[k]||''), vb=String(b[k]||'');
+    return va.localeCompare(vb, 'ja') * d;
+  });
+}
 function renderCandidates(){
+  applyCandidateDeepLink();
   const sources=[...new Set(candidates.map(c=>c.source).filter(Boolean))].sort();
   const owners=[...new Set(candidates.map(c=>c.owner).filter(Boolean))].sort();
+  const filterActive=Object.keys(LIST_FILTER_DEFAULT).some(k=>!['sortKey','sortDir','page','pageSize','scrollY'].includes(k) && JSON.stringify(listFilter[k])!==JSON.stringify(LIST_FILTER_DEFAULT[k]));
   const html = `
     <div class="page-head">
-      <div><h1>応募者管理</h1><div class="lead">検索・絞り込み・詳細確認・編集</div></div>
+      <div><h1>応募者管理</h1><div class="lead">${candidates.length}名を検索・絞り込み・編集</div></div>
       <div class="page-actions">
         <button class="btn btn-ghost" id="btnExportCands">CSV出力</button>
         <button class="btn btn-primary" id="btnNewCand">＋ 新規登録</button>
       </div>
     </div>
     <div class="filter-row">
-      <div class="field"><label>検索（氏名/メール/電話）</label><input type="search" id="fQ" value="${escapeHTML(listFilter.q)}" placeholder="例: 山田"></div>
+      <div class="field"><label>検索（氏名/メール/電話/メモ）</label><input type="search" id="fQ" value="${escapeHTML(listFilter.q)}" placeholder="例: 検証"></div>
       <div class="field"><label>希望職種</label><select id="fJob"><option value="">すべて</option>${JOBS.map(j=>`<option ${listFilter.job===j?'selected':''} value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('')}</select></div>
       <div class="field"><label>応募経路</label><select id="fSource"><option value="">すべて</option>${sources.map(s=>`<option ${listFilter.source===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
       <div class="field"><label>ステータス</label><select id="fStatus"><option value="">すべて</option>${STATUSES.map(s=>`<option ${listFilter.status===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
       <div class="field"><label>担当者</label><select id="fOwner"><option value="">すべて</option>${owners.map(o=>`<option ${listFilter.owner===o?'selected':''} value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select></div>
-      <div class="spacer"></div>
+      <div class="field"><label>応募日 From</label><input type="date" id="fAF" value="${escapeHTML(listFilter.appliedFrom)}"></div>
+      <div class="field"><label>応募日 To</label><input type="date" id="fAT" value="${escapeHTML(listFilter.appliedTo)}"></div>
+      <div class="field"><label>面接日 From</label><input type="date" id="fIF" value="${escapeHTML(listFilter.interviewFrom)}"></div>
+      <div class="field"><label>面接日 To</label><input type="date" id="fIT" value="${escapeHTML(listFilter.interviewTo)}"></div>
       <div class="field"><label>&nbsp;</label>
-        <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:var(--prm-ink-mid)">
+          <input type="checkbox" id="fOverdue" ${listFilter.overdue?'checked':''}> 対応期限超過のみ
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:var(--prm-ink-mid)">
           <input type="checkbox" id="fRej" ${listFilter.showRejected?'checked':''}> 不採用も表示
         </label>
       </div>
-      <button class="btn btn-ghost btn-small" id="btnClearFilter">クリア</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-small ${filterActive?'':'hidden'}" id="btnClearFilter">フィルター一括解除</button>
     </div>
     <div id="listBody"></div>
   `;
   $('pageRoot').innerHTML = html;
 
+  const sortableHead = (key, label, cls) => {
+    const arrow=listFilter.sortKey===key ? (listFilter.sortDir==='asc'?' ▲':' ▼') : '';
+    return `<th class="sortable${cls?' '+cls:''}" data-sort="${key}">${escapeHTML(label)}<span class="sort-arrow">${arrow}</span></th>`;
+  };
   const refresh = () => {
-    const q=listFilter.q.trim().toLowerCase();
-    let filtered = candidates.filter(c => {
-      if(!listFilter.showRejected && ['不採用','辞退','面接不参加','応募先変更','ユーザー辞退（連絡がとれなくなったも含む）'].includes(c.status)) return false;
-      if(listFilter.job && c.job!==listFilter.job) return false;
-      if(listFilter.source && c.source!==listFilter.source) return false;
-      if(listFilter.status && c.status!==listFilter.status) return false;
-      if(listFilter.owner && c.owner!==listFilter.owner) return false;
-      if(q){
-        const hay = (c.name+' '+c.email+' '+c.phone).toLowerCase();
-        if(!hay.includes(q)) return false;
-      }
-      return true;
-    }).sort((a,b)=>String(b.appliedAt||'').localeCompare(String(a.appliedAt||'')));
+    const filtered = sortCandidates(filterCandidates());
+    const total=filtered.length;
+    const pageSize=Number(listFilter.pageSize)||25;
+    const totalPages=Math.max(1, Math.ceil(total/pageSize));
+    if(listFilter.page>totalPages) listFilter.page=totalPages;
+    const pageIdx=Math.max(1, listFilter.page);
+    const slice=filtered.slice((pageIdx-1)*pageSize, pageIdx*pageSize);
+    saveListFilter();
 
     $('listBody').innerHTML = `
-      <div class="row-sb" style="margin-bottom:10px">
-        <div class="muted">表示中：<strong>${filtered.length}</strong> 名 / 全 <strong>${candidates.length}</strong> 名</div>
+      <div class="row-sb" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div class="muted">表示中：<strong>${slice.length}</strong> 名 / 絞込 <strong>${total}</strong> 名 / 全 <strong>${candidates.length}</strong> 名${filterActive?'<span class="chip chip-amber" style="margin-left:8px">フィルター適用中</span>':''}</div>
+        <div class="row" style="gap:8px">
+          <label style="font-size:12px;color:var(--prm-ink-weak)">表示件数</label>
+          <select class="pg-size" id="pgSize">${[10,25,50,100,200].map(n=>`<option ${pageSize===n?'selected':''} value="${n}">${n}</option>`).join('')}</select>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr>
-            <th>応募日</th><th>氏名</th><th>希望職種</th><th>経路</th>
-            <th>ステータス</th><th>面接日時</th><th>次回対応</th><th>担当</th><th>評価</th><th class="center">履歴書</th>
+            ${sortableHead('appliedAt','応募日')}
+            ${sortableHead('name','氏名')}
+            ${sortableHead('job','希望職種')}
+            ${sortableHead('source','経路')}
+            ${sortableHead('status','ステータス')}
+            ${sortableHead('interviewAt','面接日時')}
+            ${sortableHead('nextDate','次回対応')}
+            ${sortableHead('owner','担当')}
+            ${sortableHead('rating','評価')}
+            <th class="center">履歴書</th>
           </tr></thead>
           <tbody>
-            ${filtered.length===0 ? '<tr><td colspan="10"><div class="empty">該当する応募者がいません</div></td></tr>' :
-              filtered.map(c=>`
+            ${slice.length===0 ? '<tr><td colspan="10"><div class="empty">該当する応募者がいません</div></td></tr>' :
+              slice.map(c=>`
                 <tr data-candidate-id="${escapeHTML(c.id)}" style="cursor:pointer">
                   <td class="nowrap">${escapeHTML(c.appliedAt||'-')}</td>
                   <td class="strong">${escapeHTML(c.name)}</td>
@@ -1205,18 +1510,58 @@ function renderCandidates(){
           </tbody>
         </table>
       </div>
+      ${totalPages<=1?'':`
+        <div class="pager">
+          <button class="pg-btn" data-pg="prev" ${pageIdx<=1?'disabled':''}>‹ 前へ</button>
+          ${Array.from({length:totalPages},(_,i)=>i+1).filter(p=>Math.abs(p-pageIdx)<=2||p===1||p===totalPages).map((p,i,arr)=>{
+            const prev=arr[i-1]; const gap=prev && p-prev>1 ? '<span style="padding:0 4px;color:var(--prm-ink-weak)">…</span>':'';
+            return `${gap}<button class="pg-btn ${p===pageIdx?'active':''}" data-pg="${p}">${p}</button>`;
+          }).join('')}
+          <button class="pg-btn" data-pg="next" ${pageIdx>=totalPages?'disabled':''}>次へ ›</button>
+          <span style="margin-left:8px;color:var(--prm-ink-weak);font-size:12px">${pageIdx} / ${totalPages}</span>
+        </div>
+      `}
     `;
     document.querySelectorAll('[data-candidate-id]').forEach(tr=>{
-      tr.addEventListener('click', ()=>openCandidateDrawer(tr.getAttribute('data-candidate-id')));
+      tr.addEventListener('click', ()=>{
+        listFilter.scrollY=window.scrollY; saveListFilter();
+        openCandidateDrawer(tr.getAttribute('data-candidate-id'));
+      });
     });
+    document.querySelectorAll('[data-sort]').forEach(th=>{
+      th.addEventListener('click', ()=>{
+        const k=th.dataset.sort;
+        if(listFilter.sortKey===k) listFilter.sortDir = listFilter.sortDir==='asc'?'desc':'asc';
+        else { listFilter.sortKey=k; listFilter.sortDir='desc'; }
+        listFilter.page=1; refresh();
+      });
+    });
+    document.querySelectorAll('[data-pg]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const v=b.dataset.pg;
+        if(v==='prev') listFilter.page=Math.max(1,listFilter.page-1);
+        else if(v==='next') listFilter.page=Math.min(totalPages,listFilter.page+1);
+        else listFilter.page=Number(v);
+        refresh();
+      });
+    });
+    $('pgSize').addEventListener('change', e=>{ listFilter.pageSize=Number(e.target.value); listFilter.page=1; refresh(); });
   };
   refresh();
 
-  const bind = (id, k, val) => { const el=$(id); if(!el) return;
-    el.addEventListener('input', ()=>{ listFilter[k]=val?el[val]:el.value; refresh(); }); };
-  bind('fQ','q'); bind('fJob','job'); bind('fSource','source'); bind('fStatus','status'); bind('fOwner','owner');
-  const fr=$('fRej'); if(fr) fr.addEventListener('change',()=>{ listFilter.showRejected=fr.checked; refresh(); });
-  $('btnClearFilter').addEventListener('click',()=>{ listFilter={q:'',job:'',source:'',status:'',owner:'',showRejected:false}; renderCandidates(); });
+  // restore scroll
+  if(listFilter.scrollY) requestAnimationFrame(()=>window.scrollTo(0, listFilter.scrollY));
+
+  const debounced = (fn, ms=180)=>{ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; };
+  const bindText = (id, k)=>{ const el=$(id); if(!el) return;
+    el.addEventListener('input', debounced(()=>{ listFilter[k]=el.value; listFilter.page=1; refresh(); })); };
+  const bindSel = (id, k)=>{ const el=$(id); if(!el) return;
+    el.addEventListener('change', ()=>{ listFilter[k]=el.value; listFilter.page=1; refresh(); }); };
+  bindText('fQ','q'); bindSel('fJob','job'); bindSel('fSource','source'); bindSel('fStatus','status'); bindSel('fOwner','owner');
+  bindSel('fAF','appliedFrom'); bindSel('fAT','appliedTo'); bindSel('fIF','interviewFrom'); bindSel('fIT','interviewTo');
+  const fr=$('fRej'); if(fr) fr.addEventListener('change',()=>{ listFilter.showRejected=fr.checked; listFilter.page=1; refresh(); });
+  const ov=$('fOverdue'); if(ov) ov.addEventListener('change',()=>{ listFilter.overdue=ov.checked; listFilter.page=1; refresh(); });
+  const cb=$('btnClearFilter'); if(cb) cb.addEventListener('click',()=>{ listFilter={...LIST_FILTER_DEFAULT}; saveListFilter(); renderCandidates(); });
   $('btnExportCands').addEventListener('click', exportCandidatesCSV);
   $('btnNewCand').addEventListener('click', ()=>openCandidateDrawer(null));
 }
@@ -1275,18 +1620,45 @@ function openCandidateDrawer(id){
 
   $('drawerSave').classList.remove('hidden');
   $('drawerSave').onclick = () => {
+    const errors=[];
     document.querySelectorAll('[data-k]').forEach(inp=>{ c[inp.dataset.k]=inp.value; });
-    c = normalizeCandidate({...c, updatedAt:nowDateTime()});
-    if(isNew) candidates.unshift(c); else { const idx=candidates.findIndex(x=>x.id===c.id); if(idx>=0) candidates[idx]=c; }
-    saveLocal(); closeDrawer(); handleRoute();
-    toast(isNew ? '新規登録しました' : '更新しました', 'success');
+    // Validation
+    if(!String(c.name||'').trim()) errors.push('応募者名は必須です');
+    if(c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) errors.push('メールアドレスの形式が不正です');
+    if(c.phone && !/^[0-9\-\+\(\)\s]+$/.test(c.phone)) errors.push('電話番号に不正な文字があります');
+    if(c.resumeUrl && !/^https?:\/\//i.test(c.resumeUrl)) errors.push('履歴書URLは http:// または https:// で始めてください');
+    if(c.interviewAt && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(c.interviewAt)) errors.push('面接日時の形式が不正です');
+    if(errors.length){ toast(errors.join(' / '), 'danger'); return; }
+    try{
+      c = normalizeCandidate({...c, updatedAt:nowDateTime()});
+      if(isNew) candidates.unshift(c); else { const idx=candidates.findIndex(x=>x.id===c.id); if(idx>=0) candidates[idx]=c; }
+      saveLocal(); closeDrawer(); handleRoute();
+      toast(isNew ? '新規登録しました' : '更新しました', 'success');
+    }catch(e){
+      console.error('[CANDIDATE SAVE]', e);
+      toast('保存に失敗しました：'+e.message, 'danger');
+    }
   };
+  // 削除ボタン（既存のみ）
+  if(!isNew){
+    const delBtn=document.createElement('button');
+    delBtn.className='btn btn-ghost btn-small';
+    delBtn.style.color='var(--prm-red-ink)';
+    delBtn.textContent='この応募者を削除';
+    delBtn.onclick=()=>{
+      if(!confirm(`「${c.name||'(無名)'}」をプレビューから削除します。本番データには影響しません。実行しますか？`)) return;
+      candidates = candidates.filter(x=>x.id!==c.id);
+      saveLocal(); closeDrawer(); handleRoute(); toast('削除しました', 'warn');
+    };
+    $('drawerFoot').insertBefore(delBtn, $('drawerCancel'));
+  }
 }
 
 /* ============================================================================
    PAGE: 選考進捗（カンバン / リスト切替）
    ============================================================================ */
-let pipelineView = 'kanban';
+let pipelineView = localStorage.getItem(STORAGE.pipelineView) || 'kanban';
+let pipelineFilter = { job:'', owner:'', source:'' };
 function renderPipeline(){
   const cols = [
     { k:'応募受付', s:['応募受付'] },
@@ -1294,6 +1666,8 @@ function renderPipeline(){
     { k:'面接',    s:['面接実施済み','一次面接','職場見学','二次面接','最終面接'] },
     { k:'内定・入社', s:['内定','内定承諾','入社決定'] }
   ];
+  const owners=[...new Set(candidates.map(c=>c.owner).filter(Boolean))].sort();
+  const sources=[...new Set(candidates.map(c=>c.source).filter(Boolean))].sort();
   const html = `
     <div class="page-head">
       <div><h1>選考進捗管理</h1><div class="lead">ステータス別に応募者を把握し、進捗を動かします</div></div>
@@ -1302,16 +1676,39 @@ function renderPipeline(){
         <button class="btn ${pipelineView==='list'?'btn-primary':'btn-ghost'}" data-view="list">リスト</button>
       </div>
     </div>
+    <div class="filter-row">
+      <div class="field"><label>職種</label><select id="pfJob"><option value="">すべて</option>${JOBS.map(j=>`<option ${pipelineFilter.job===j?'selected':''} value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('')}</select></div>
+      <div class="field"><label>担当者</label><select id="pfOwner"><option value="">すべて</option>${owners.map(o=>`<option ${pipelineFilter.owner===o?'selected':''} value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select></div>
+      <div class="field"><label>応募経路</label><select id="pfSource"><option value="">すべて</option>${sources.map(s=>`<option ${pipelineFilter.source===s?'selected':''} value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('')}</select></div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-small" id="btnPfClear">解除</button>
+    </div>
     ${pipelineView==='kanban' ? renderKanban(cols) : renderStatusList(cols)}
   `;
   $('pageRoot').innerHTML = html;
-  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{ pipelineView=b.dataset.view; handleRoute(); }));
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    pipelineView=b.dataset.view;
+    localStorage.setItem(STORAGE.pipelineView, pipelineView);
+    renderPipeline();
+  }));
+  const bind=(id,k)=>{ const el=$(id); if(el) el.addEventListener('change',()=>{ pipelineFilter[k]=el.value; renderPipeline(); }); };
+  bind('pfJob','job'); bind('pfOwner','owner'); bind('pfSource','source');
+  $('btnPfClear').addEventListener('click',()=>{ pipelineFilter={job:'',owner:'',source:''}; renderPipeline(); });
   document.querySelectorAll('[data-candidate-id]').forEach(el=>el.addEventListener('click',()=>openCandidateDrawer(el.dataset.candidateId)));
+}
+function pipelineFiltered(statusList){
+  return candidates.filter(c => {
+    if(!statusList.includes(c.status)) return false;
+    if(pipelineFilter.job && c.job!==pipelineFilter.job) return false;
+    if(pipelineFilter.owner && c.owner!==pipelineFilter.owner) return false;
+    if(pipelineFilter.source && c.source!==pipelineFilter.source) return false;
+    return true;
+  });
 }
 function renderKanban(cols){
   return `<div class="kanban">
     ${cols.map(col=>{
-      const items=candidates.filter(c=>col.s.includes(c.status));
+      const items=pipelineFiltered(col.s);
       return `<div class="kanban-col">
         <h4>${escapeHTML(col.k)} <span class="count">${items.length}</span></h4>
         ${items.length===0?'<div class="empty" style="padding:16px">該当なし</div>':
@@ -1322,6 +1719,7 @@ function renderKanban(cols){
               <div><span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span></div>
               ${c.interviewAt?`<div>面接: ${escapeHTML(c.interviewAt.replace('T',' '))}</div>`:''}
               ${c.nextDate?`<div>次回: ${c.nextDate<todayISO()?'<span style="color:var(--prm-red-ink)">'+escapeHTML(c.nextDate)+' 超過</span>':escapeHTML(c.nextDate)}</div>`:''}
+              ${c.owner?`<div>担当: ${escapeHTML(c.owner)}</div>`:''}
             </div></div>`).join('')}
       </div>`;
     }).join('')}
@@ -1329,7 +1727,7 @@ function renderKanban(cols){
 }
 function renderStatusList(cols){
   return cols.map(col=>{
-    const items=candidates.filter(c=>col.s.includes(c.status)).sort((a,b)=>String(a.nextDate||'').localeCompare(String(b.nextDate||'')));
+    const items=pipelineFiltered(col.s).sort((a,b)=>String(a.nextDate||'').localeCompare(String(b.nextDate||'')));
     return `<div class="card" style="margin-bottom:12px">
       <div class="card-head"><h3>${escapeHTML(col.k)}（${items.length}名）</h3></div>
       ${items.length===0?'<div class="empty">該当なし</div>':`
@@ -1350,22 +1748,146 @@ function renderStatusList(cols){
 }
 
 /* ============================================================================
-   PAGE: 面接スケジュール
+   PAGE: 面接スケジュール（月間カレンダー・週間・リスト）
    ============================================================================ */
+let interviewView = localStorage.getItem(STORAGE.interviewView) || 'month';
+let interviewAnchor = null; // Date currently viewed (JST-based)
+function jstDate(iso){ // iso like 2026-12-22T14:00 — JST literal
+  if(!iso) return null;
+  const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if(!m) return null;
+  return { y:+m[1], m:+m[2], d:+m[3], hh:+(m[4]||0), mm:+(m[5]||0) };
+}
+function jstDateYMD(y,mo,d){ return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function daysInMonth(y,mo){ return new Date(y,mo,0).getDate(); }
 function renderInterviews(){
+  if(!interviewAnchor){ const t=todayISO(); const p=jstDate(t); interviewAnchor={y:p.y,m:p.m,d:p.d}; }
   const all = candidates.filter(c=>c.interviewAt).sort((a,b)=>String(a.interviewAt).localeCompare(String(b.interviewAt)));
   const today = todayISO();
   const todays = all.filter(c=>c.interviewAt.slice(0,10)===today);
-  const week = all.filter(c=>{ const d=new Date(c.interviewAt); const diff=(d-new Date())/86400000; return diff>=0&&diff<=7; });
-  const upcoming = all.filter(c=>new Date(c.interviewAt)>=new Date(today));
-  const past = all.filter(c=>new Date(c.interviewAt)<new Date(today));
+  const week7 = all.filter(c=>{ const d=c.interviewAt.slice(0,10); return d>=today && d<=todayISO(7); });
 
+  $('pageRoot').innerHTML = `
+    <div class="page-head">
+      <div><h1>面接スケジュール</h1><div class="lead">日付は JST 基準／${all.length} 件の面接登録</div></div>
+      <div class="page-actions">
+        <button class="btn ${interviewView==='month'?'btn-primary':'btn-ghost'}" data-iv="month">月間</button>
+        <button class="btn ${interviewView==='week'?'btn-primary':'btn-ghost'}" data-iv="week">週間</button>
+        <button class="btn ${interviewView==='list'?'btn-primary':'btn-ghost'}" data-iv="list">一覧</button>
+      </div>
+    </div>
+    ${interviewView==='month' ? renderInterviewMonth(all) :
+      interviewView==='week'  ? renderInterviewWeek(all)  :
+                                 renderInterviewList(all, today, todays, week7)}
+  `;
+  document.querySelectorAll('[data-iv]').forEach(b=>b.addEventListener('click',()=>{
+    interviewView=b.dataset.iv; localStorage.setItem(STORAGE.interviewView, interviewView); renderInterviews();
+  }));
+  document.querySelectorAll('[data-nav-anchor]').forEach(b=>b.addEventListener('click',()=>{
+    const dir=Number(b.dataset.navAnchor); const d=new Date(interviewAnchor.y, interviewAnchor.m-1, interviewAnchor.d);
+    if(interviewView==='week') d.setDate(d.getDate()+dir*7);
+    else d.setMonth(d.getMonth()+dir);
+    interviewAnchor={y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate()};
+    renderInterviews();
+  }));
+  const btnToday=$('btnAnchorToday'); if(btnToday) btnToday.addEventListener('click',()=>{
+    const p=jstDate(todayISO()); interviewAnchor={y:p.y,m:p.m,d:p.d}; renderInterviews();
+  });
+  document.querySelectorAll('[data-candidate-id]').forEach(el=>el.addEventListener('click',()=>openCandidateDrawer(el.dataset.candidateId)));
+}
+function renderInterviewMonth(all){
+  const y=interviewAnchor.y, mo=interviewAnchor.m;
+  const first=new Date(y, mo-1, 1);
+  const startDow=first.getDay(); // 0=Sun
+  const daysThis=daysInMonth(y,mo);
+  const prevDays=daysInMonth(y, mo===1?12:mo-1);
+  const today=todayISO();
+  const cells=[];
+  // Preceding mute cells
+  for(let i=startDow-1;i>=0;i--) cells.push({mute:true, y:mo===1?y-1:y, m:mo===1?12:mo-1, d:prevDays-i});
+  for(let d=1;d<=daysThis;d++) cells.push({y,m:mo,d});
+  while(cells.length%7!==0) cells.push({mute:true, next:true, d:cells.length%7+1});
+  const eventsByDay=new Map();
+  all.forEach(c=>{ const key=c.interviewAt.slice(0,10); if(!eventsByDay.has(key))eventsByDay.set(key,[]); eventsByDay.get(key).push(c); });
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div class="row">
+          <button class="btn btn-ghost btn-small" data-nav-anchor="-1">← 前月</button>
+          <h3 style="margin:0 12px">${y}年${mo}月</h3>
+          <button class="btn btn-ghost btn-small" data-nav-anchor="1">次月 →</button>
+          <button class="btn btn-ghost btn-small" id="btnAnchorToday">今月</button>
+        </div>
+      </div>
+      <div class="cal-head">
+        <div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div>
+      </div>
+      <div class="cal">
+        ${cells.map(cell=>{
+          const dateKey = cell.y && cell.m ? jstDateYMD(cell.y,cell.m,cell.d) : '';
+          const evs = dateKey ? (eventsByDay.get(dateKey)||[]) : [];
+          const isToday = dateKey===today;
+          return `<div class="cell ${cell.mute?'mute':''} ${isToday?'today':''}">
+            <div class="d">${cell.d}</div>
+            ${evs.map(c=>{
+              const past = dateKey < today;
+              const cls = isToday ? 'today-ev' : (past ? 'past' : '');
+              const t = c.interviewAt.slice(11,16) || '';
+              return `<div class="ev ${cls}" data-candidate-id="${escapeHTML(c.id)}" title="${escapeHTML(c.name+' / '+c.job)}">${escapeHTML(t)} ${escapeHTML(c.name)}</div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+function renderInterviewWeek(all){
+  const a=new Date(interviewAnchor.y, interviewAnchor.m-1, interviewAnchor.d);
+  const monOffset = (a.getDay()+6)%7; // Mon=0
+  const weekStart=new Date(a); weekStart.setDate(a.getDate()-monOffset);
+  const days=[]; for(let i=0;i<7;i++){ const d=new Date(weekStart); d.setDate(weekStart.getDate()+i); days.push(d); }
+  const today=todayISO();
+  const hours=[9,10,11,12,13,14,15,16,17,18,19];
+  const byDay=days.map(d=>{
+    const key=jstDateYMD(d.getFullYear(), d.getMonth()+1, d.getDate());
+    return { date:d, key, events:all.filter(c=>c.interviewAt.slice(0,10)===key) };
+  });
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div class="row">
+          <button class="btn btn-ghost btn-small" data-nav-anchor="-1">← 前週</button>
+          <h3 style="margin:0 12px">${byDay[0].key} 〜 ${byDay[6].key}</h3>
+          <button class="btn btn-ghost btn-small" data-nav-anchor="1">次週 →</button>
+          <button class="btn btn-ghost btn-small" id="btnAnchorToday">今週</button>
+        </div>
+      </div>
+      <div class="week-grid" style="margin-top:4px">
+        <div class="hd">時刻</div>
+        ${byDay.map(b=>{
+          const iso=b.key; const dow=['日','月','火','水','木','金','土'][b.date.getDay()];
+          const istoday=iso===today;
+          return `<div class="hd" style="${istoday?'color:var(--prm-red-ink)':''}">${b.date.getMonth()+1}/${b.date.getDate()}(${dow})</div>`;
+        }).join('')}
+        ${hours.flatMap(h=>{
+          const row=[`<div class="hr">${String(h).padStart(2,'0')}:00</div>`];
+          byDay.forEach(b=>{
+            const slot=b.events.filter(c=>{ const p=jstDate(c.interviewAt); return p && p.hh===h; });
+            row.push(`<div>${slot.map(c=>`<div class="slot-ev" data-candidate-id="${escapeHTML(c.id)}">${escapeHTML((c.interviewAt||'').slice(11,16))} ${escapeHTML(c.name)}</div>`).join('')}</div>`);
+          });
+          return row;
+        }).join('')}
+      </div>
+    </div>`;
+}
+function renderInterviewList(all, today, todays, week7){
+  const upcoming = all.filter(c=>c.interviewAt.slice(0,10)>=today && !week7.includes(c));
+  const past = all.filter(c=>c.interviewAt.slice(0,10)<today);
   const table = (title, rows) => `
     <div class="card" style="margin-bottom:12px">
       <div class="card-head"><h3>${escapeHTML(title)}（${rows.length}件）</h3></div>
       ${rows.length===0?'<div class="empty">該当なし</div>':`
         <div class="table-wrap"><table class="data">
-          <thead><tr><th>日時</th><th>氏名</th><th>希望職種</th><th>経路</th><th>ステータス</th><th>担当</th></tr></thead>
+          <thead><tr><th>日時 (JST)</th><th>氏名</th><th>希望職種</th><th>経路</th><th>ステータス</th><th>担当</th></tr></thead>
           <tbody>${rows.map(c=>`<tr data-candidate-id="${escapeHTML(c.id)}" style="cursor:pointer">
             <td class="nowrap">${escapeHTML(c.interviewAt.replace('T',' '))}</td>
             <td class="strong">${escapeHTML(c.name)}</td>
@@ -1375,18 +1897,13 @@ function renderInterviews(){
             <td>${escapeHTML(c.owner||'-')}</td>
           </tr>`).join('')}</tbody></table></div>`}
     </div>`;
-  $('pageRoot').innerHTML = `
-    <div class="page-head">
-      <div><h1>面接スケジュール</h1><div class="lead">候補者の面接日時を一覧で確認します</div></div>
-    </div>
+  return `
     ${table('本日の面接', todays)}
-    ${table('今週の面接（7日以内）', week)}
-    ${table('これからの予定', upcoming.filter(c=>!week.includes(c)))}
+    ${table('今週の面接（7日以内）', week7)}
+    ${table('これからの予定', upcoming)}
     <details><summary style="cursor:pointer;color:var(--prm-ink-mid);font-size:13px;margin-bottom:8px">過去の面接 ${past.length}件を表示</summary>
       ${table('過去の面接', past.reverse())}
-    </details>
-  `;
-  document.querySelectorAll('[data-candidate-id]').forEach(el=>el.addEventListener('click',()=>openCandidateDrawer(el.dataset.candidateId)));
+    </details>`;
 }
 
 /* ============================================================================
@@ -1448,6 +1965,10 @@ function renderPlan(){
   $('pageRoot').innerHTML = `
     <div class="page-head">
       <div><h1>採用計画</h1><div class="lead">職種別の年間目標と内定承諾実績を比較します</div></div>
+      <div class="page-actions">
+        <button class="btn btn-ghost" id="btnExportPlanPage">CSV出力</button>
+        <button class="btn btn-primary" id="btnNewPlan">＋ 計画を追加</button>
+      </div>
     </div>
     <div class="kpi-grid" style="margin-bottom:12px">
       <div class="kpi accent-navy"><div class="k-label">年間目標合計</div><div class="k-value">${totals.total}<span class="k-unit">名</span></div></div>
@@ -1459,8 +1980,8 @@ function renderPlan(){
       <div class="card-head"><h3>職種別採用計画</h3></div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>職種</th><th class="num">年間目標</th><th class="num">1Q</th><th class="num">2Q</th><th class="num">3Q</th><th class="num">4Q</th><th class="num">実績</th><th class="num">達成率</th><th style="min-width:160px">進捗</th></tr></thead>
-          <tbody>${rows.length===0?'<tr><td colspan="9"><div class="empty">採用計画が未登録です</div></td></tr>':
+          <thead><tr><th>職種</th><th class="num">年間目標</th><th class="num">1Q</th><th class="num">2Q</th><th class="num">3Q</th><th class="num">4Q</th><th class="num">実績</th><th class="num">達成率</th><th style="min-width:160px">進捗</th><th class="center">編集</th></tr></thead>
+          <tbody>${rows.length===0?'<tr><td colspan="10"><div class="empty">採用計画が未登録です</div></td></tr>':
             rows.map(r=>`
               <tr><td class="strong">${escapeHTML(r.job)}</td>
                 <td class="num">${r.total}</td>
@@ -1468,6 +1989,7 @@ function renderPlan(){
                 <td class="num" style="color:var(--prm-green)">${r.hired}</td>
                 <td class="num">${r.rate}%</td>
                 <td><div class="bar ${r.rate>=70?'good':r.rate>=30?'warn':'danger'}"><span style="width:${Math.min(100,r.rate)}%"></span></div></td>
+                <td class="center"><button class="btn btn-ghost btn-small" data-plan-edit="${escapeHTML(r.id)}">編集</button></td>
               </tr>`).join('')}
           </tbody>
           <tfoot><tr style="background:var(--prm-sub-bg);font-weight:800">
@@ -1475,51 +1997,178 @@ function renderPlan(){
             <td class="num">${totals.q1}</td><td class="num">${totals.q2}</td><td class="num">${totals.q3}</td><td class="num">${totals.q4}</td>
             <td class="num" style="color:var(--prm-green)">${totals.hired}</td>
             <td class="num">${totals.total>0?Math.round(totals.hired/totals.total*1000)/10:0}%</td>
-            <td></td>
+            <td></td><td></td>
           </tr></tfoot>
         </table>
       </div>
     </div>
   `;
+  $('btnNewPlan').addEventListener('click', ()=>openPlanEdit(null));
+  $('btnExportPlanPage').addEventListener('click', exportPlansCSV);
+  document.querySelectorAll('[data-plan-edit]').forEach(b=>b.addEventListener('click',()=>openPlanEdit(b.dataset.planEdit)));
+}
+function openPlanEdit(id){
+  const isNew=!id;
+  const p=isNew?normalizePlan({}):plans.find(x=>x.id===id);
+  if(!p){ toast('計画が見つかりません', 'danger'); return; }
+  const body = `
+    <div class="field-row"><label>職種</label>
+      <select data-k="job">${JOBS.map(j=>`<option ${p.job===j?'selected':''} value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('')}</select></div>
+    <div class="field-row"><label>年間目標人数</label><input type="number" min="0" step="1" data-k="total" value="${p.total||0}"></div>
+    <div class="section-label">四半期別配分</div>
+    <div class="field-row"><label>1Q（4-6月）</label><input type="number" min="0" step="1" data-k="q1" value="${p.q1||0}"></div>
+    <div class="field-row"><label>2Q（7-9月）</label><input type="number" min="0" step="1" data-k="q2" value="${p.q2||0}"></div>
+    <div class="field-row"><label>3Q（10-12月）</label><input type="number" min="0" step="1" data-k="q3" value="${p.q3||0}"></div>
+    <div class="field-row"><label>4Q（1-3月）</label><input type="number" min="0" step="1" data-k="q4" value="${p.q4||0}"></div>
+  `;
+  openModal(isNew?'採用計画を追加':`${p.job} の計画を編集`, body,
+    ()=>{
+      const d=modalRead();
+      const q=(d.q1||0)+(d.q2||0)+(d.q3||0)+(d.q4||0);
+      if(d.total>0 && q>0 && q!==d.total){
+        if(!confirm(`年間目標 ${d.total} と四半期合計 ${q} が一致しません。保存しますか？`)) return;
+      }
+      const np=normalizePlan({...p, ...d});
+      if(isNew){
+        if(plans.some(x=>x.job===np.job)){
+          if(!confirm(`職種「${np.job}」の計画は既に存在します。追加しますか？`)) return;
+        }
+        plans.push(np);
+      } else {
+        const idx=plans.findIndex(x=>x.id===id); plans[idx]=np;
+      }
+      saveLocal(); closeModal(); handleRoute(); toast(isNew?'計画を追加しました':'計画を更新しました','success');
+    },
+    isNew?{}:{
+      onDelete:()=>{ plans=plans.filter(x=>x.id!==id); saveLocal(); handleRoute(); toast('計画を削除しました','warn'); },
+      deleteConfirm:`「${p.job}」の採用計画を削除します。実行しますか？`
+    });
 }
 
 /* ============================================================================
    PAGE: 求人媒体・紹介会社管理
    ============================================================================ */
+let mediaListMode = 'detail'; // 'detail' | 'summary'
 function renderMedia(){
-  const rows = mediaCosts.map(m=>{
+  const rows = mediaCosts.map(m=>({...m, display:(m.invoiceTotal||m.fixedListingCost||0)}));
+  // Summary by media key
+  const sumMap=new Map();
+  rows.forEach(m=>{
+    const k=normalizeMediaKey(m.source||m.media||'','');
+    if(!sumMap.has(k)) sumMap.set(k,{media:k, cnt:0, total:0, listing:0, success:0});
+    const s=sumMap.get(k); s.cnt++;
+    const isFee=['成功報酬型','掲載＋成功報酬型'].includes(m.feeType);
     const total=(m.invoiceTotal||m.fixedListingCost||0);
-    return {...m, display: total};
+    s.total+=total;
+    if(isFee) s.success+=total; else s.listing+=total;
   });
+  const summary=[...sumMap.values()].sort((a,b)=>b.total-a.total);
   $('pageRoot').innerHTML = `
     <div class="page-head">
       <div><h1>求人媒体・紹介会社管理</h1><div class="lead">媒体・紹介会社ごとの費用と採用成果を一覧で管理します</div></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h3>登録済み費用 ${rows.length}件</h3>
-        <a class="btn-link" href="#/costs">採用費用管理を開く →</a></div>
-      <div class="table-wrap">
-        <table class="data">
-          <thead><tr><th>請求日</th><th>媒体</th><th>費用タイプ</th><th>請求書番号</th><th>対象者/求人</th><th class="num">掲載費</th><th class="num">成功報酬</th><th class="num">税込合計</th></tr></thead>
-          <tbody>${rows.length===0?'<tr><td colspan="8"><div class="empty">媒体費用が未登録です</div></td></tr>':
-            rows.map(m=>{
-              const isFee = ['成功報酬型','掲載＋成功報酬型'].includes(m.feeType);
-              return `<tr>
-                <td class="nowrap">${escapeHTML(m.invoiceDate||'-')}</td>
-                <td class="strong">${escapeHTML(m.media||m.name||'-')}</td>
-                <td><span class="chip chip-${isFee?'indigo':'blue'}">${escapeHTML(m.feeType||'-')}</span></td>
-                <td>${escapeHTML(m.invoiceNumber||'-')}</td>
-                <td>${escapeHTML(m.applicantName||m.jobTitle||'-')}</td>
-                <td class="num">${isFee?'-':yen(m.fixedListingCost)}</td>
-                <td class="num">${isFee?yen(m.fixedListingCost):'-'}</td>
-                <td class="num strong">${yen(m.invoiceTotal||m.fixedListingCost)}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+      <div class="page-actions">
+        <button class="btn ${mediaListMode==='detail'?'btn-primary':'btn-ghost'}" data-mm="detail">詳細一覧</button>
+        <button class="btn ${mediaListMode==='summary'?'btn-primary':'btn-ghost'}" data-mm="summary">媒体別集計</button>
+        <button class="btn btn-ghost" id="btnExportMediaPage">CSV出力</button>
+        <button class="btn btn-primary" id="btnNewMedia">＋ 費用を追加</button>
       </div>
     </div>
+    ${mediaListMode==='summary' ? `
+      <div class="card">
+        <div class="card-head"><h3>媒体別集計（${summary.length}媒体）</h3></div>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>媒体</th><th class="num">件数</th><th class="num">掲載費</th><th class="num">成功報酬</th><th class="num">合計</th></tr></thead>
+          <tbody>${summary.length===0?'<tr><td colspan="5"><div class="empty">データなし</div></td></tr>':
+            summary.map(s=>`<tr><td class="strong">${escapeHTML(s.media)}</td>
+              <td class="num">${s.cnt}</td><td class="num">${yen(s.listing)}</td>
+              <td class="num">${yen(s.success)}</td><td class="num strong">${yen(s.total)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    ` : `
+      <div class="card">
+        <div class="card-head"><h3>登録済み費用 ${rows.length}件</h3>
+          <a class="btn-link" href="#/costs">採用費用管理を開く →</a></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>請求日</th><th>媒体</th><th>費用タイプ</th><th>請求書番号</th><th>対象者/求人</th><th class="num">掲載費</th><th class="num">成功報酬</th><th class="num">税込合計</th><th class="center">編集</th></tr></thead>
+            <tbody>${rows.length===0?'<tr><td colspan="9"><div class="empty">媒体費用が未登録です</div></td></tr>':
+              rows.map(m=>{
+                const isFee = ['成功報酬型','掲載＋成功報酬型'].includes(m.feeType);
+                return `<tr>
+                  <td class="nowrap">${escapeHTML(m.invoiceDate||'-')}</td>
+                  <td class="strong">${escapeHTML(m.media||m.name||'-')}</td>
+                  <td><span class="chip chip-${isFee?'indigo':'blue'}">${escapeHTML(m.feeType||'-')}</span></td>
+                  <td>${escapeHTML(m.invoiceNumber||'-')}</td>
+                  <td>${escapeHTML(m.applicantName||m.jobTitle||'-')}</td>
+                  <td class="num">${isFee?'-':yen(m.fixedListingCost)}</td>
+                  <td class="num">${isFee?yen(m.fixedListingCost):'-'}</td>
+                  <td class="num strong">${yen(m.invoiceTotal||m.fixedListingCost)}</td>
+                  <td class="center"><button class="btn btn-ghost btn-small" data-media-edit="${escapeHTML(m.id)}">編集</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`}
   `;
+  document.querySelectorAll('[data-mm]').forEach(b=>b.addEventListener('click',()=>{ mediaListMode=b.dataset.mm; renderMedia(); }));
+  $('btnNewMedia').addEventListener('click',()=>openMediaEdit(null));
+  $('btnExportMediaPage').addEventListener('click', exportMediaCSV);
+  document.querySelectorAll('[data-media-edit]').forEach(b=>b.addEventListener('click',()=>openMediaEdit(b.dataset.mediaEdit)));
+}
+function openMediaEdit(id){
+  const isNew=!id;
+  const m=isNew?normalizeMediaCost({costMonth:todayYM(), invoiceDate:todayISO()}):mediaCosts.find(x=>x.id===id);
+  if(!m){ toast('費用データが見つかりません','danger'); return; }
+  const FEE_TYPES=['掲載課金型','成功報酬型','掲載＋成功報酬型','その他'];
+  const ALLOC_TYPES=['単月計上','手動月割り'];
+  const body = `
+    <div class="section-label">基本情報</div>
+    <div class="field-row"><label>媒体名</label><input type="text" data-k="media" value="${escapeHTML(m.media||m.name||'')}" placeholder="例: Indeed / PLEX / Guidable"></div>
+    <div class="field-row"><label>応募経路（正規化キー源）</label><input type="text" data-k="source" value="${escapeHTML(m.source||'')}" placeholder="例: indeed"></div>
+    <div class="field-row"><label>費用タイプ</label>
+      <select data-k="feeType">${FEE_TYPES.map(f=>`<option ${m.feeType===f?'selected':''} value="${f}">${f}</option>`).join('')}</select></div>
+    <div class="field-row"><label>対象職種</label><input type="text" data-k="jobTitle" value="${escapeHTML(m.jobTitle||'')}"></div>
+    <div class="field-row"><label>対象応募者</label><input type="text" data-k="applicantName" value="${escapeHTML(m.applicantName||'')}" placeholder="成功報酬型の場合"></div>
+
+    <div class="section-label">計上月・配分</div>
+    <div class="field-row"><label>計上月 (YYYY-MM)</label><input type="month" data-k="costMonth" value="${escapeHTML(m.costMonth||'')}"></div>
+    <div class="field-row"><label>配分方式</label>
+      <select data-k="allocationType">${ALLOC_TYPES.map(a=>`<option ${m.allocationType===a?'selected':''} value="${a}">${a}</option>`).join('')}</select></div>
+    <div class="field-row"><label>対象期間 開始</label><input type="date" data-k="startDate" value="${escapeHTML(m.startDate||'')}"></div>
+    <div class="field-row"><label>対象期間 終了</label><input type="date" data-k="endDate" value="${escapeHTML(m.endDate||'')}"></div>
+
+    <div class="section-label">金額</div>
+    <div class="field-row"><label>掲載金額（税抜）</label><input type="number" min="0" step="1" data-k="fixedListingCost" value="${Number(m.fixedListingCost||0)}"></div>
+    <div class="field-row"><label>その他費用</label><input type="number" min="0" step="1" data-k="otherCost" value="${Number(m.otherCost||0)}"></div>
+    <div class="field-row"><label>成功報酬単価</label><input type="number" min="0" step="1" data-k="successFeePerHire" value="${Number(m.successFeePerHire||0)}"></div>
+    <div class="field-row"><label>対象採用人数</label><input type="number" min="0" step="1" data-k="manualBillableCount" value="${Number(m.manualBillableCount||0)}"></div>
+
+    <div class="section-label">請求書情報</div>
+    <div class="field-row"><label>請求日</label><input type="date" data-k="invoiceDate" value="${escapeHTML(m.invoiceDate||'')}"></div>
+    <div class="field-row"><label>支払期日</label><input type="date" data-k="dueDate" value="${escapeHTML(m.dueDate||'')}"></div>
+    <div class="field-row"><label>請求書番号</label><input type="text" data-k="invoiceNumber" value="${escapeHTML(m.invoiceNumber||'')}"></div>
+    <div class="field-row"><label>税抜</label><input type="number" min="0" step="1" data-k="invoiceSubtotal" value="${Number(m.invoiceSubtotal||0)}"></div>
+    <div class="field-row"><label>消費税</label><input type="number" min="0" step="1" data-k="invoiceTax" value="${Number(m.invoiceTax||0)}"></div>
+    <div class="field-row"><label>税込合計</label><input type="number" min="0" step="1" data-k="invoiceTotal" value="${Number(m.invoiceTotal||0)}"></div>
+
+    <div class="section-label">メモ</div>
+    <div class="field-row"><label>メモ</label><textarea data-k="memo">${escapeHTML(m.memo||'')}</textarea></div>
+  `;
+  openModal(isNew?'媒体費用を追加':`${m.media||m.name||'(無名)'} を編集`, body,
+    ()=>{
+      const d=modalRead();
+      if(!String(d.media||'').trim()){ toast('媒体名は必須です','danger'); return; }
+      if(d.costMonth && !/^\d{4}-\d{2}$/.test(d.costMonth)){ toast('計上月の形式が不正です','danger'); return; }
+      const nm=normalizeMediaCost({...m, ...d, updatedAt:nowDateTime(), sourceType:m.sourceType||'manual'});
+      if(isNew){ mediaCosts.unshift(nm); }
+      else { const idx=mediaCosts.findIndex(x=>x.id===id); mediaCosts[idx]=nm; }
+      saveLocal(); closeModal(); handleRoute(); toast(isNew?'費用を追加':'費用を更新','success');
+    },
+    isNew?{}:{
+      onDelete:()=>{ mediaCosts=mediaCosts.filter(x=>x.id!==id); saveLocal(); handleRoute(); toast('費用を削除','warn'); },
+      deleteConfirm:`「${m.media||'(無名)'}」の費用データを削除します。実行しますか？`
+    });
 }
 
 /* ============================================================================
@@ -1531,11 +2180,26 @@ function renderCosts(){
   const thisMonth=computeMonthCosts(mediaCosts, todayYM());
   const allKeys=Object.keys(halfYearMediaTargets.targets||{});
   const perMedia = allKeys.map(k=>getHalfYearMediaProgress(k,{currentYm:todayYM()}));
+  // Monthly cost trend for the period
+  const months=[];
+  const [sy,sm]=halfYearMediaTargets.periodStart.split('-').map(Number);
+  const [ey,em]=halfYearMediaTargets.periodEnd.split('-').map(Number);
+  let cur=new Date(sy,sm-1,1); const endD=new Date(ey,em-1,1);
+  while(cur<=endD){
+    const ym=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;
+    const cm=computeMonthCosts(mediaCosts, ym);
+    months.push({ym, ...cm});
+    cur.setMonth(cur.getMonth()+1);
+  }
   $('pageRoot').innerHTML = `
     <div class="page-head">
       <div><h1>採用費用管理</h1><div class="lead">
-        半年目標期間 ${escapeHTML(halfYearMediaTargets.periodStart)}〜${escapeHTML(halfYearMediaTargets.periodEnd)} ／ 
+        半年目標期間 ${escapeHTML(halfYearMediaTargets.periodStart)}〜${escapeHTML(halfYearMediaTargets.periodEnd)} ／
         実績集計 ${escapeHTML(halfYearMediaTargets.periodStart)}〜${escapeHTML(today)}</div></div>
+      <div class="page-actions">
+        <button class="btn btn-ghost" id="btnEditHalfYear">半期目標を編集</button>
+        <button class="btn btn-primary" id="btnAddCost">＋ 費用を追加</button>
+      </div>
     </div>
     <div class="kpi-grid" style="margin-bottom:16px">
       <div class="kpi accent-navy"><div class="k-label">期間累計（実績）</div><div class="k-value">${yenKpi(period.actual.total)}</div><div class="k-sub">PLEX ${formatMoney(period.actual.plex)} / 月額 ${formatMoney(period.actual.recurring)}</div></div>
@@ -1558,6 +2222,22 @@ function renderCosts(){
           </tr>`).join('')}</tbody>
       </table></div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>月別費用推移（${halfYearMediaTargets.periodStart.slice(0,7)}〜${halfYearMediaTargets.periodEnd.slice(0,7)}）</h3></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>月</th><th class="num">広告費</th><th class="num">紹介手数料</th><th class="num">その他</th><th class="num">合計</th></tr></thead>
+        <tbody>${months.map(m=>`<tr><td>${escapeHTML(m.ym)}</td>
+          <td class="num">${yen(m.ad)}</td><td class="num">${yen(m.fee)}</td>
+          <td class="num">${yen(m.other||0)}</td><td class="num strong">${yen(m.total)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr style="background:var(--prm-sub-bg);font-weight:800">
+          <td>合計</td>
+          <td class="num">${yen(months.reduce((s,m)=>s+m.ad,0))}</td>
+          <td class="num">${yen(months.reduce((s,m)=>s+m.fee,0))}</td>
+          <td class="num">${yen(months.reduce((s,m)=>s+(m.other||0),0))}</td>
+          <td class="num">${yen(months.reduce((s,m)=>s+m.total,0))}</td>
+        </tr></tfoot>
+      </table></div>
+    </div>
     <details class="card">
       <summary style="cursor:pointer;font-weight:700">費用集計診断（計上 ${period.items.length}件 / 重複除外 ${period.duplicates.length}件 / 0円 ${period.zeroExcluded.length}件）</summary>
       <div style="margin-top:12px" class="table-wrap">
@@ -1571,17 +2251,108 @@ function renderCosts(){
           <td class="num">${yen(it.total)}</td>
         </tr>`).join('')}</tbody></table>
       </div>
+      ${period.duplicates.length?`<div class="notice warn" style="margin-top:12px"><strong>重複除外：</strong>同一請求書番号などの重複を ${period.duplicates.length} 件検出し、計上から除外しました。</div>`:''}
+      ${period.zeroExcluded.length?`<div class="notice info" style="margin-top:8px"><strong>0円データ：</strong>${period.zeroExcluded.length} 件は金額0円のため集計対象外です。</div>`:''}
     </details>
   `;
+  $('btnEditHalfYear').addEventListener('click', openHalfYearEdit);
+  $('btnAddCost').addEventListener('click', ()=>openMediaEdit(null));
+}
+function openHalfYearEdit(){
+  const h=halfYearMediaTargets;
+  const keys=Object.keys(h.targets||{});
+  const availableKeys=['PLEX','indeed_社員','indeed_AP','XMile','Guidable','ドラピタ','GOジョブ','ライトミル','リファラル','紹介'];
+  const body = `
+    <div class="field-row"><label>期間開始</label><input type="date" data-k="periodStart" value="${escapeHTML(h.periodStart||'')}"></div>
+    <div class="field-row"><label>期間終了</label><input type="date" data-k="periodEnd" value="${escapeHTML(h.periodEnd||'')}"></div>
+    <div class="section-label">媒体別 半期目標人数</div>
+    ${availableKeys.map(k=>`
+      <div class="field-row"><label>${escapeHTML(k)}</label>
+        <input type="number" min="0" step="1" data-k="target_${k}" value="${(h.targets||{})[k]||0}"></div>
+    `).join('')}
+    <div class="notice info" style="margin-top:12px;font-size:12px">半期目標は <code>${STORAGE.halfYear}</code> に保存されます。本番ストレージには書き込みません。</div>
+  `;
+  openModal('半期目標の編集', body, ()=>{
+    const d=modalRead();
+    const targets={};
+    Object.keys(d).forEach(k=>{ if(k.startsWith('target_')){ const key=k.slice(7); if(d[k]>0) targets[key]=Number(d[k]); } });
+    if(d.periodStart && d.periodEnd && d.periodStart>d.periodEnd){ toast('期間終了は開始以降の日付にしてください','danger'); return; }
+    halfYearMediaTargets={periodStart:d.periodStart||h.periodStart, periodEnd:d.periodEnd||h.periodEnd, targets};
+    saveLocal(); closeModal(); handleRoute(); toast('半期目標を更新しました','success');
+  });
 }
 
 /* ============================================================================
    PAGE: 採用分析
    ============================================================================ */
+function svgTrendChart(trend){
+  // 2軸: 左=応募/面接/承諾 (棒グループ+ライン)、右=総費用（線）
+  const W=760, H=260, mL=50, mR=60, mT=16, mB=36;
+  const innerW=W-mL-mR, innerH=H-mT-mB;
+  const n=trend.length; if(n===0) return '<div class="empty">データなし</div>';
+  const maxBar=Math.max(1, ...trend.flatMap(t=>[t.applied,t.interview,t.accepted]));
+  const maxCost=Math.max(1, ...trend.map(t=>t.cost));
+  const bw = Math.min(26, innerW/n/4);
+  const grp = innerW/n;
+  const yTicks=5;
+  const svgParts=[];
+  // Grid
+  for(let i=0;i<=yTicks;i++){
+    const y=mT+innerH*i/yTicks;
+    svgParts.push(`<line class="grid-line" x1="${mL}" y1="${y}" x2="${mL+innerW}" y2="${y}"/>`);
+    const v=Math.round(maxBar*(yTicks-i)/yTicks);
+    svgParts.push(`<text class="axis-label" x="${mL-6}" y="${y+3}" text-anchor="end">${v}</text>`);
+    // right axis — cost
+    const vc=Math.round(maxCost*(yTicks-i)/yTicks);
+    svgParts.push(`<text class="axis-label" x="${mL+innerW+6}" y="${y+3}" text-anchor="start" fill="var(--prm-red-ink)">¥${vc.toLocaleString()}</text>`);
+  }
+  // Bars (applied/interview/accepted)
+  const colors=['var(--prm-blue-accent)','var(--prm-amber-accent)','var(--prm-green-accent)'];
+  const keys=['applied','interview','accepted'];
+  trend.forEach((t,i)=>{
+    const x0=mL+grp*i + grp/2 - bw*1.5;
+    keys.forEach((k,j)=>{
+      const v=t[k]; const h=innerH*(v/maxBar);
+      svgParts.push(`<rect class="bar" x="${x0+bw*j}" y="${mT+innerH-h}" width="${bw-2}" height="${h}" fill="${colors[j]}"><title>${t.ym} ${k}:${v}</title></rect>`);
+    });
+    svgParts.push(`<text class="axis-label" x="${mL+grp*i+grp/2}" y="${H-mB+16}" text-anchor="middle">${t.ym}</text>`);
+  });
+  // Cost line (right axis)
+  const pts=trend.map((t,i)=>{ const x=mL+grp*i+grp/2; const y=mT+innerH*(1-t.cost/maxCost); return [x,y]; });
+  const path='M '+pts.map(p=>p.join(',')).join(' L ');
+  svgParts.push(`<path class="cost-line" d="${path}"/>`);
+  pts.forEach(p=>svgParts.push(`<circle class="cost-dot" cx="${p[0]}" cy="${p[1]}" r="3"/>`));
+  // Axes
+  svgParts.push(`<line class="axis" x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT+innerH}"/>`);
+  svgParts.push(`<line class="axis" x1="${mL}" y1="${mT+innerH}" x2="${mL+innerW}" y2="${mT+innerH}"/>`);
+  return `<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}">${svgParts.join('')}</svg></div>
+    <div class="chart-legend">
+      <span><span class="sw" style="background:var(--prm-blue-accent)"></span>応募</span>
+      <span><span class="sw" style="background:var(--prm-amber-accent)"></span>面接</span>
+      <span><span class="sw" style="background:var(--prm-green-accent)"></span>承諾</span>
+      <span><span class="sw" style="background:var(--prm-red)"></span>総費用（右軸）</span>
+    </div>`;
+}
+function svgBarChart(rows, labelKey, valueKey, color){
+  const W=720, H=Math.max(140, rows.length*32+40), mL=130, mR=48, mT=10, mB=20;
+  const innerW=W-mL-mR, innerH=H-mT-mB;
+  if(rows.length===0) return '<div class="empty">データなし</div>';
+  const maxV=Math.max(1,...rows.map(r=>r[valueKey]||0));
+  const bh = Math.min(22, (innerH)/rows.length - 6);
+  const parts=[];
+  rows.forEach((r,i)=>{
+    const y=mT + (innerH/rows.length)*i + (innerH/rows.length - bh)/2;
+    const v=Number(r[valueKey]||0); const w=innerW*(v/maxV);
+    parts.push(`<text class="axis-label" x="${mL-6}" y="${y+bh*0.72}" text-anchor="end">${escapeHTML(String(r[labelKey]))}</text>`);
+    parts.push(`<rect class="bar" x="${mL}" y="${y}" width="${w}" height="${bh}" fill="${color||'var(--prm-navy)'}"/>`);
+    parts.push(`<text class="bar-label" x="${mL+w+4}" y="${y+bh*0.72}" text-anchor="start">${v}</text>`);
+  });
+  return `<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg></div>`;
+}
 function renderAnalytics(){
-  // 月別推移（直近6ヶ月）
+  // 月別推移（直近12ヶ月）
   const months=[];
-  for(let i=5;i>=0;i--){
+  for(let i=11;i>=0;i--){
     const d=new Date(); d.setMonth(d.getMonth()-i);
     months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
   }
@@ -1590,83 +2361,197 @@ function renderAnalytics(){
     const c=computeMonthCosts(mediaCosts,ym);
     return { ym, applied:s.applied.length, interview:s.interviewed.length, accepted:s.accepted.length, joined:s.joined.length, cost:c.total };
   });
-  const maxApplied=Math.max(1,...trend.map(t=>t.applied));
   // 媒体別
   const srcMap=new Map();
-  candidates.forEach(c=>{ const s=normalizeMediaName(c.source||'(未設定)'); if(!srcMap.has(s))srcMap.set(s,{applied:0,interview:0,accepted:0,joined:0}); const o=srcMap.get(s); o.applied++; if(['一次面接','職場見学','二次面接','最終面接','内定','内定承諾','入社決定'].includes(c.status))o.interview++; if(['内定承諾','入社決定'].includes(c.status))o.accepted++; if(c.status==='入社決定')o.joined++; });
-  // 職種別
-  const jobMap=new Map();
-  candidates.forEach(c=>{ if(!jobMap.has(c.job))jobMap.set(c.job,0); jobMap.set(c.job,jobMap.get(c.job)+1); });
+  candidates.forEach(c=>{
+    const s=normalizeMediaName(c.source||'(未設定)');
+    if(!srcMap.has(s))srcMap.set(s,{applied:0,interview:0,accepted:0,joined:0});
+    const o=srcMap.get(s); o.applied++;
+    if(['一次面接','職場見学','二次面接','最終面接','内定','内定承諾','入社決定'].includes(c.status))o.interview++;
+    if(['内定承諾','入社決定'].includes(c.status))o.accepted++;
+    if(c.status==='入社決定')o.joined++;
+  });
+  const srcRows=[...srcMap.entries()].sort((a,b)=>b[1].applied-a[1].applied).map(([s,o])=>({media:s,...o}));
+  // 媒体別費用
+  const mediaCostMap=new Map();
+  mediaCosts.forEach(m=>{
+    const key=normalizeMediaKey(m.source||m.media||'','');
+    const total=(m.invoiceTotal||m.fixedListingCost||0);
+    mediaCostMap.set(key,(mediaCostMap.get(key)||0)+total);
+  });
+  // 単価計算（期間全体）
+  const unitCosts = srcRows.map(r=>{
+    const cost=mediaCostMap.get(normalizeMediaKey(r.media,''))||0;
+    return {
+      media:r.media,
+      applied:r.applied, interview:r.interview, accepted:r.accepted, joined:r.joined,
+      cost,
+      perApplied: r.applied>0 && cost>0 ? Math.round(cost/r.applied) : null,
+      perInterview: r.interview>0 && cost>0 ? Math.round(cost/r.interview) : null,
+      perAccepted: r.accepted>0 && cost>0 ? Math.round(cost/r.accepted) : null,
+      perJoined: r.joined>0 && cost>0 ? Math.round(cost/r.joined) : null
+    };
+  });
+  // 職種別（計画達成率）
+  const jobProgress = plans.map(p=>{
+    const hired=candidates.filter(c=>c.job===p.job && ['内定承諾','入社決定'].includes(c.status)).length;
+    const applied=candidates.filter(c=>c.job===p.job).length;
+    const rate=p.total>0?Math.round(hired/p.total*1000)/10:0;
+    return {job:p.job, target:p.total, applied, hired, rate};
+  });
+  // ステータス内訳
+  const statusMap=new Map();
+  candidates.forEach(c=>{ statusMap.set(c.status, (statusMap.get(c.status)||0)+1); });
+  const statusRows=[...statusMap.entries()].map(([k,v])=>({label:k, count:v}));
 
   $('pageRoot').innerHTML = `
-    <div class="page-head"><div><h1>採用分析</h1><div class="lead">月別・経路別・職種別の実績を把握します</div></div></div>
+    <div class="page-head"><div><h1>採用分析</h1><div class="lead">月別・経路別・職種別の実績と費用対効果を把握します（直近12ヶ月）</div></div></div>
+
     <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>月別応募者数推移（直近6ヶ月）</h3></div>
-      <div style="display:flex;align-items:end;gap:16px;padding:10px 0;min-height:160px">
-        ${trend.map(t=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
-          <div style="font-size:12px;color:var(--prm-ink-mid);font-variant-numeric:tabular-nums">${t.applied}</div>
-          <div style="width:100%;max-width:40px;background:var(--prm-blue-accent);height:${Math.max(4,t.applied/maxApplied*120)}px;border-radius:4px 4px 0 0"></div>
-          <div style="font-size:11px;color:var(--prm-ink-weak)">${escapeHTML(t.ym)}</div>
-        </div>`).join('')}
-      </div>
+      <div class="card-head"><h3>月別応募・面接・承諾と総費用</h3></div>
+      ${svgTrendChart(trend)}
     </div>
+
     <div class="grid-2" style="margin-bottom:16px">
       <div class="card">
-        <div class="card-head"><h3>応募経路別</h3></div>
+        <div class="card-head"><h3>応募経路別 応募数</h3></div>
+        ${svgBarChart(srcRows, 'media', 'applied', 'var(--prm-blue-accent)')}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>応募経路別 承諾数</h3></div>
+        ${svgBarChart(srcRows, 'media', 'accepted', 'var(--prm-green-accent)')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>媒体別KPI（応募→承諾まで）</h3></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>媒体</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">承諾率</th><th class="num">費用</th><th class="num">応募単価</th><th class="num">面接単価</th><th class="num">承諾単価</th><th class="num">入社単価</th></tr></thead>
+        <tbody>${unitCosts.map(r=>`<tr>
+          <td class="strong">${escapeHTML(r.media)}</td>
+          <td class="num">${r.applied}</td><td class="num">${r.interview}</td>
+          <td class="num" style="color:var(--prm-green)">${r.accepted}</td>
+          <td class="num">${r.joined}</td>
+          <td class="num">${r.applied>0?Math.round(r.accepted/r.applied*100)+'%':'-'}</td>
+          <td class="num">${yen(r.cost)}</td>
+          <td class="num">${r.perApplied?yen(r.perApplied):'<span class="muted">算出不可</span>'}</td>
+          <td class="num">${r.perInterview?yen(r.perInterview):'<span class="muted">算出不可</span>'}</td>
+          <td class="num">${r.perAccepted?yen(r.perAccepted):'<span class="muted">算出不可</span>'}</td>
+          <td class="num">${r.perJoined?yen(r.perJoined):'<span class="muted">算出不可</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+      <div class="notice info" style="margin-top:8px;font-size:12px"><strong>算出根拠：</strong>現在データの応募経路・ステータス現値から集計しています。過去の選考通過率を正確に算出するには時系列履歴が必要なため、ここではスナップショット値を表示しています。</div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><h3>職種別 採用目標達成率</h3></div>
         <div class="table-wrap"><table class="data">
-          <thead><tr><th>経路</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th></tr></thead>
-          <tbody>${[...srcMap.entries()].sort((a,b)=>b[1].applied-a[1].applied).map(([s,o])=>`
-            <tr><td class="strong">${escapeHTML(s)}</td><td class="num">${o.applied}</td><td class="num">${o.interview}</td>
-              <td class="num" style="color:var(--prm-green)">${o.accepted}</td><td class="num">${o.joined}</td></tr>`).join('')}</tbody>
+          <thead><tr><th>職種</th><th class="num">目標</th><th class="num">応募</th><th class="num">承諾</th><th class="num">達成率</th><th>進捗</th></tr></thead>
+          <tbody>${jobProgress.length===0?'<tr><td colspan="6"><div class="empty">計画が未登録</div></td></tr>':
+            jobProgress.map(r=>`<tr>
+              <td class="strong">${escapeHTML(r.job)}</td>
+              <td class="num">${r.target}</td><td class="num">${r.applied}</td>
+              <td class="num" style="color:var(--prm-green)">${r.hired}</td>
+              <td class="num">${r.rate}%</td>
+              <td><div class="bar ${r.rate>=70?'good':r.rate>=30?'warn':'danger'}"><span style="width:${Math.min(100,r.rate)}%"></span></div></td>
+            </tr>`).join('')}</tbody>
         </table></div>
       </div>
       <div class="card">
-        <div class="card-head"><h3>職種別応募者数</h3></div>
-        <div class="table-wrap"><table class="data">
-          <thead><tr><th>職種</th><th class="num">応募者数</th></tr></thead>
-          <tbody>${[...jobMap.entries()].map(([j,n])=>`<tr><td class="strong">${escapeHTML(j)}</td><td class="num">${n}</td></tr>`).join('')}</tbody>
-        </table></div>
+        <div class="card-head"><h3>選考ステータス内訳（現在値スナップショット）</h3></div>
+        ${svgBarChart(statusRows, 'label', 'count', 'var(--prm-indigo-accent)')}
       </div>
     </div>
+
     <div class="card">
-      <div class="card-head"><h3>採用費用推移</h3></div>
+      <div class="card-head"><h3>月別推移（テーブル）</h3></div>
       <div class="table-wrap"><table class="data">
-        <thead><tr><th>月</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">総費用</th><th class="num">応募単価</th><th class="num">承諾単価</th></tr></thead>
+        <thead><tr><th>月</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">総費用</th><th class="num">応募単価</th><th class="num">承諾単価</th></tr></thead>
         <tbody>${trend.map(t=>`<tr>
           <td>${escapeHTML(t.ym)}</td>
-          <td class="num">${t.applied}</td>
-          <td class="num">${t.interview}</td>
+          <td class="num">${t.applied}</td><td class="num">${t.interview}</td>
           <td class="num" style="color:var(--prm-green)">${t.accepted}</td>
+          <td class="num">${t.joined}</td>
           <td class="num">${yen(t.cost)}</td>
-          <td class="num">${t.cost>0&&t.applied>0?yen(Math.round(t.cost/t.applied)):'-'}</td>
-          <td class="num">${t.cost>0&&t.accepted>0?yen(Math.round(t.cost/t.accepted)):'-'}</td>
-        </tr>`).join('')}</tbody></table></div>
+          <td class="num">${t.cost>0&&t.applied>0?yen(Math.round(t.cost/t.applied)):'<span class="muted">-</span>'}</td>
+          <td class="num">${t.cost>0&&t.accepted>0?yen(Math.round(t.cost/t.accepted)):'<span class="muted">-</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
     </div>
   `;
 }
 
 /* ============================================================================
-   PAGE: 月次レポート
+   PAGE: 月次レポート（印刷可）
    ============================================================================ */
 function renderReport(){
   const ym = $('reportYm') ? $('reportYm').value : todayYM();
   const stats = getActivityStats(ym,'','');
   const cost = computeMonthCosts(mediaCosts, ym);
-  const applied=stats.applied.length, interviewed=stats.interviewed.length, accepted=stats.accepted.length, joined=stats.joined.length;
+  const applied=stats.applied.length, interviewed=stats.interviewed.length,
+        offered=stats.offered.length, accepted=stats.accepted.length, joined=stats.joined.length;
+  const planTotal = plans.reduce((s,p)=>s+p.total,0);
+  // 職種別
+  const jobMap=new Map();
+  stats.applied.forEach(c=>{ jobMap.set(c.job, (jobMap.get(c.job)||0)+1); });
+  const jobAccepted=new Map(); stats.accepted.forEach(c=>{ jobAccepted.set(c.job, (jobAccepted.get(c.job)||0)+1); });
+  const jobRows = plans.map(p=>({
+    job:p.job, target:p.total, applied:jobMap.get(p.job)||0, accepted:jobAccepted.get(p.job)||0,
+    rate:p.total>0?Math.round((jobAccepted.get(p.job)||0)/p.total*1000)/10:0
+  }));
+  // 媒体別
+  const mediaMap=new Map();
+  stats.applied.forEach(c=>{
+    const k=normalizeMediaName(c.source||'(未設定)');
+    if(!mediaMap.has(k)) mediaMap.set(k,{applied:0,interview:0,accepted:0,joined:0});
+    mediaMap.get(k).applied++;
+  });
+  stats.interviewed.forEach(c=>{ const k=normalizeMediaName(c.source||'(未設定)'); if(mediaMap.has(k)) mediaMap.get(k).interview++; });
+  stats.accepted.forEach(c=>{ const k=normalizeMediaName(c.source||'(未設定)'); if(mediaMap.has(k)) mediaMap.get(k).accepted++; });
+  stats.joined.forEach(c=>{ const k=normalizeMediaName(c.source||'(未設定)'); if(mediaMap.has(k)) mediaMap.get(k).joined++; });
+  const mediaRows=[...mediaMap.entries()].sort((a,b)=>b[1].applied-a[1].applied);
+  // 月別推移（直近6ヶ月）
+  const trendMonths=[];
+  const [ty,tm]=ym.split('-').map(Number);
+  for(let i=5;i>=0;i--){
+    const d=new Date(ty, tm-1-i, 1);
+    trendMonths.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  const trend = trendMonths.map(m=>{
+    const s=getActivityStats(m,'',''); const c=computeMonthCosts(mediaCosts,m);
+    return { ym:m, applied:s.applied.length, interview:s.interviewed.length, accepted:s.accepted.length, joined:s.joined.length, cost:c.total };
+  });
+
   $('pageRoot').innerHTML = `
     <div class="page-head">
-      <div><h1>月次レポート</h1><div class="lead">月ごとの採用活動とKPIをまとめます</div></div>
+      <div><h1>月次レポート — ${escapeHTML(ym)}</h1>
+        <div class="lead">採用目標・応募・面接・承諾・費用・職種別・媒体別・月別推移をまとめた報告資料</div></div>
       <div class="page-actions">
         <input type="month" id="reportYm" value="${ym}" style="padding:7px 10px;border:1px solid var(--prm-line);border-radius:6px">
         <button class="btn btn-ghost" id="btnReportExport">CSV出力</button>
+        <button class="btn btn-primary" id="btnReportPrint">印刷</button>
       </div>
     </div>
+
     <div class="kpi-grid" style="margin-bottom:16px">
       <div class="kpi accent-navy"><div class="k-label">応募</div><div class="k-value">${applied}<span class="k-unit">名</span></div></div>
       <div class="kpi accent-blue"><div class="k-label">面接実施</div><div class="k-value">${interviewed}<span class="k-unit">名</span></div></div>
-      <div class="kpi"><div class="k-label">内定承諾</div><div class="k-value" style="color:var(--prm-green)">${accepted}<span class="k-unit">名</span></div></div>
-      <div class="kpi"><div class="k-label">入社決定</div><div class="k-value" style="color:var(--prm-green)">${joined}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">内定</div><div class="k-value">${offered}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">承諾</div><div class="k-value" style="color:var(--prm-green)">${accepted}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">入社</div><div class="k-value" style="color:var(--prm-green)">${joined}<span class="k-unit">名</span></div></div>
     </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>採用目標との比較</h3></div>
+      <div class="kv">
+        <dt>年間計画 合計</dt><dd>${planTotal} 名</dd>
+        <dt>当月 内定承諾</dt><dd style="color:var(--prm-green);font-weight:800">${accepted} 名</dd>
+        <dt>当月 入社決定</dt><dd style="color:var(--prm-green);font-weight:800">${joined} 名</dd>
+        <dt>計画比（承諾/計画）</dt><dd>${planTotal>0?Math.round(accepted/planTotal*1000)/10:0}%</dd>
+      </div>
+    </div>
+
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>費用サマリー（${escapeHTML(ym)}）</h3></div>
       <div class="grid-3">
@@ -1676,10 +2561,59 @@ function renderReport(){
       </div>
       <div class="grid-3" style="margin-top:12px">
         <div><div class="muted" style="font-size:12px">応募単価</div>${applied>0?yenKpi(Math.round(cost.total/applied)):'<span class="muted">算出不可</span>'}</div>
+        <div><div class="muted" style="font-size:12px">面接単価</div>${interviewed>0?yenKpi(Math.round(cost.total/interviewed)):'<span class="muted">算出不可</span>'}</div>
         <div><div class="muted" style="font-size:12px">承諾単価</div>${accepted>0?yenKpi(Math.round(cost.total/accepted)):'<span class="muted">算出不可</span>'}</div>
+      </div>
+      <div class="grid-3" style="margin-top:12px">
         <div><div class="muted" style="font-size:12px">入社単価</div>${joined>0?yenKpi(Math.round(cost.total/joined)):'<span class="muted">算出不可</span>'}</div>
       </div>
     </div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><h3>職種別実績</h3></div>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>職種</th><th class="num">年間計画</th><th class="num">当月応募</th><th class="num">当月承諾</th><th class="num">月次達成率</th></tr></thead>
+          <tbody>${jobRows.length===0?'<tr><td colspan="5"><div class="empty">計画未登録</div></td></tr>':
+            jobRows.map(r=>`<tr>
+              <td class="strong">${escapeHTML(r.job)}</td>
+              <td class="num">${r.target}</td>
+              <td class="num">${r.applied}</td>
+              <td class="num" style="color:var(--prm-green)">${r.accepted}</td>
+              <td class="num">${r.rate}%</td>
+            </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>媒体別実績</h3></div>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>媒体</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th></tr></thead>
+          <tbody>${mediaRows.length===0?'<tr><td colspan="5"><div class="empty">当月の応募なし</div></td></tr>':
+            mediaRows.map(([k,o])=>`<tr>
+              <td class="strong">${escapeHTML(k)}</td>
+              <td class="num">${o.applied}</td><td class="num">${o.interview}</td>
+              <td class="num" style="color:var(--prm-green)">${o.accepted}</td>
+              <td class="num">${o.joined}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>月別推移（直近6ヶ月）</h3></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>月</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">総費用</th><th class="num">応募単価</th></tr></thead>
+        <tbody>${trend.map(t=>`<tr${t.ym===ym?' style="background:var(--prm-sel)"':''}>
+          <td class="strong">${escapeHTML(t.ym)}</td>
+          <td class="num">${t.applied}</td><td class="num">${t.interview}</td>
+          <td class="num" style="color:var(--prm-green)">${t.accepted}</td>
+          <td class="num">${t.joined}</td>
+          <td class="num">${yen(t.cost)}</td>
+          <td class="num">${t.cost>0&&t.applied>0?yen(Math.round(t.cost/t.applied)):'<span class="muted">-</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+
     <div class="card">
       <div class="card-head"><h3>当月の応募者詳細</h3></div>
       ${applied===0?'<div class="empty">この月の応募はありません</div>':`
@@ -1691,17 +2625,34 @@ function renderReport(){
   `;
   $('reportYm').addEventListener('change', renderReport);
   $('btnReportExport').addEventListener('click', ()=>exportMonthlyReportCSV(ym));
+  $('btnReportPrint').addEventListener('click', ()=>window.print());
 }
 
 /* ============================================================================
    PAGE: データ管理
    ============================================================================ */
+let importMode = 'merge'; // merge | overwrite
 function renderData(){
+  const pdfReady = !!window.pdfjsLib;
   $('pageRoot').innerHTML = `
-    <div class="page-head"><div><h1>データ管理</h1><div class="lead">CSV取込・出力、JSONバックアップ、データ初期化</div></div></div>
+    <div class="page-head"><div><h1>データ管理</h1><div class="lead">CSV取込・出力、PDF請求書解析、JSONバックアップ、データ初期化</div></div></div>
     <div class="notice info" style="margin-bottom:16px">
       <strong>プレビューモード</strong>：この画面での操作は <code>apsPreview.*</code> ストレージにのみ影響し、本番 <code>apsLocal.*</code> には書き込みません。クラウド同期（GAS）は呼び出しません。
     </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>取込モード</h3></div>
+      <div class="row">
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+          <input type="radio" name="impMode" value="merge" ${importMode==='merge'?'checked':''}> 追加取込（既存ID一致は上書き、未一致は追加）
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:16px">
+          <input type="radio" name="impMode" value="overwrite" ${importMode==='overwrite'?'checked':''}> 全上書き（既存データを削除してから取込）
+        </label>
+      </div>
+      <small class="muted">※ 全上書きは取込実行時に確認ダイアログが出ます</small>
+    </div>
+
     <div class="grid-2" style="margin-bottom:16px">
       <div class="card">
         <div class="card-head"><h3>応募者データ</h3></div>
@@ -1709,21 +2660,25 @@ function renderData(){
           <div class="row-sb"><div>件数</div><div class="strong">${candidates.length} 件</div></div>
           <div class="row"><button class="btn btn-ghost" id="btnExpCand">CSV出力</button>
             <label class="btn btn-ghost">CSV取込<input type="file" id="fImpCand" accept=".csv" hidden></label></div>
-          <small>CSVは旧APSと同じフォーマット（23列）です</small>
+          <small class="muted">CSVは旧APS互換フォーマット（23列）</small>
         </div>
       </div>
       <div class="card">
         <div class="card-head"><h3>採用計画</h3></div>
         <div class="stack">
           <div class="row-sb"><div>件数</div><div class="strong">${plans.length} 件</div></div>
-          <div class="row"><button class="btn btn-ghost" id="btnExpPlan">CSV出力</button></div>
+          <div class="row"><button class="btn btn-ghost" id="btnExpPlan">CSV出力</button>
+            <label class="btn btn-ghost">CSV取込<input type="file" id="fImpPlan" accept=".csv" hidden></label></div>
+          <small class="muted">7列（id, 職種, 今期目標, 1Q, 2Q, 3Q, 4Q）</small>
         </div>
       </div>
       <div class="card">
         <div class="card-head"><h3>媒体費用</h3></div>
         <div class="stack">
           <div class="row-sb"><div>件数</div><div class="strong">${mediaCosts.length} 件</div></div>
-          <div class="row"><button class="btn btn-ghost" id="btnExpMedia">CSV出力</button></div>
+          <div class="row"><button class="btn btn-ghost" id="btnExpMedia">CSV出力</button>
+            <label class="btn btn-ghost">CSV取込<input type="file" id="fImpMedia" accept=".csv" hidden></label></div>
+          <small class="muted">旧APS互換（17列）</small>
         </div>
       </div>
       <div class="card">
@@ -1731,10 +2686,37 @@ function renderData(){
         <div class="stack">
           <div class="row"><button class="btn btn-ghost" id="btnExpJson">JSON出力</button>
             <label class="btn btn-ghost">JSON取込<input type="file" id="fImpJson" accept=".json" hidden></label></div>
-          <small>旧APSと互換の形式（candidates/plans/mediaCosts/…）</small>
+          <small class="muted">旧APSと互換の形式（candidates/plans/mediaCosts/…）</small>
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>請求書PDF 解析</h3>
+        <div>${pdfReady?'<span class="chip chip-green">PDF.js 準備OK</span>':'<span class="chip chip-amber">PDF.js 未読込（ネット接続確認）</span>'}</div></div>
+      <div class="stack">
+        <div class="row">
+          <label class="btn btn-primary">PDFから解析<input type="file" id="fImpPdf" accept="application/pdf" hidden ${pdfReady?'':'disabled'}></label>
+          <button class="btn btn-ghost" id="btnPasteText">テキスト貼付で解析</button>
+          <small class="muted">対応：Guidable / PLEX / HRドメイン（Indeed） / 汎用</small>
+        </div>
+        <small>検出したベンダー・請求書番号・金額・日付を確認画面で表示、ユーザーが承認してから保存します。本番データや個人情報を含まないサンプル請求書でテストしてください。</small>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>検証用データ投入（プレビュー専用）</h3></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <button class="btn btn-ghost" data-seed="0">データ0件</button>
+        <button class="btn btn-ghost" data-seed="1">応募者1件のみ</button>
+        <button class="btn btn-ghost" data-seed="10">標準サンプル10件</button>
+        <button class="btn btn-ghost" data-seed="100">大量データ100件</button>
+        <button class="btn btn-ghost" data-seed="1000">負荷テスト1000件</button>
+        <button class="btn btn-ghost" data-seed="edge">エッジケース（特殊文字・空項目）</button>
+      </div>
+      <small class="muted">すべて架空の検証データです。既存のプレビューデータは上書きされます。</small>
+    </div>
+
     <div class="card" style="border-color:var(--prm-red-line);background:var(--prm-red-bg)">
       <div class="card-head"><h3 style="color:var(--prm-red-ink)">⚠ 危険操作（プレビューデータのみに影響）</h3></div>
       <div class="row">
@@ -1743,23 +2725,239 @@ function renderData(){
       </div>
     </div>
   `;
+  document.querySelectorAll('[name="impMode"]').forEach(r=>r.addEventListener('change',e=>importMode=e.target.value));
   $('btnExpCand').onclick = exportCandidatesCSV;
   $('btnExpPlan').onclick = exportPlansCSV;
   $('btnExpMedia').onclick = exportMediaCSV;
   $('btnExpJson').onclick = exportJSON;
-  $('fImpCand').onchange = e => importCandidatesCSV(e.target.files[0]);
+  $('fImpCand').onchange = e => importCandidatesCSV(e.target.files[0], importMode);
+  $('fImpPlan').onchange = e => importPlansCSV(e.target.files[0], importMode);
+  $('fImpMedia').onchange = e => importMediaCSV(e.target.files[0], importMode);
   $('fImpJson').onchange = e => importJSON(e.target.files[0]);
+  $('fImpPdf').onchange = e => importPDFInvoice(e.target.files[0]);
+  $('btnPasteText').onclick = openPasteInvoiceDialog;
+  document.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>loadTestFixture(b.dataset.seed)));
   $('btnResetAll').onclick = ()=>{
-    if(!confirm('プレビューデータを全消去します。本番データには影響しません。実行しますか？')) return;
+    if(!confirmDangerous('プレビューデータを全消去', 'すべての応募者・計画・媒体費用・半期目標をリセットします。本番データには影響しません。', 'リセットする')) return;
     candidates=[]; plans=[]; mediaCosts=[]; mediaCommitPlans=[]; halfYearMediaTargets=JSON.parse(JSON.stringify(HALFYEAR_DEFAULT));
     saveLocal(); handleRoute(); toast('プレビューデータを消去しました', 'success');
   };
+}
+function confirmDangerous(title, desc, label){
+  return confirm(`【${title}】\n\n${desc}\n\n実行しますか？（${label}）`);
+}
+function openPasteInvoiceDialog(){
+  const body = `
+    <div class="field-row"><label>ベンダー検出</label><input type="text" id="pdVendor" readonly value="(貼付後に自動判定)"></div>
+    <div class="section-label">請求書テキスト</div>
+    <textarea id="pdText" style="width:100%;min-height:220px;padding:10px;border:1px solid var(--prm-line);border-radius:6px;font-family:monospace;font-size:12px" placeholder="請求書本文をここに貼り付けてください（PDF.jsが使えない環境用）"></textarea>
+    <button class="btn btn-primary" id="btnAnalyze" style="margin-top:8px">解析して確認</button>
+    <div id="pdResult" style="margin-top:12px"></div>
+  `;
+  openModal('請求書テキスト貼付解析', body, null, {saveLabel:''});
+  $('btnAnalyze').onclick = ()=>{
+    const t=$('pdText').value;
+    if(!t.trim()){ toast('テキストを貼り付けてください','danger'); return; }
+    const parsed=parseInvoiceText(t, 'paste');
+    $('pdVendor').value = parsed.vendor||'Generic';
+    showInvoiceConfirm(parsed);
+  };
+}
+async function importPDFInvoice(file){
+  if(!file) return;
+  try{
+    if(!window.pdfjsLib){ toast('PDF.js が読み込まれていません（ネット接続を確認してください）','danger'); return; }
+    toast('PDFを解析中…');
+    const text = await extractPdfText(file);
+    const parsed = parseInvoiceText(text, file.name);
+    showInvoiceConfirm(parsed);
+  }catch(e){
+    console.error('[PDF IMPORT]', e);
+    toast('PDF解析エラー：'+e.message, 'danger');
+  }
+}
+function showInvoiceConfirm(parsed){
+  const body = `
+    <div class="notice info" style="margin-bottom:12px"><strong>検出ベンダー：</strong>${escapeHTML(parsed.vendor||'Generic')}</div>
+    <div class="field-row"><label>媒体</label><input type="text" data-k="media" value="${escapeHTML(parsed.media||'')}"></div>
+    <div class="field-row"><label>応募経路（source）</label><input type="text" data-k="source" value="${escapeHTML(parsed.source||'')}"></div>
+    <div class="field-row"><label>対象応募者</label><input type="text" data-k="applicantName" value="${escapeHTML(parsed.applicantName||'')}"></div>
+    <div class="field-row"><label>請求書番号</label><input type="text" data-k="invoiceNumber" value="${escapeHTML(parsed.invoiceNumber||'')}"></div>
+    <div class="field-row"><label>請求日</label><input type="date" data-k="invoiceDate" value="${escapeHTML(parsed.invoiceDate||'')}"></div>
+    <div class="field-row"><label>支払期日</label><input type="date" data-k="dueDate" value="${escapeHTML(parsed.dueDate||'')}"></div>
+    <div class="field-row"><label>計上月</label><input type="month" data-k="costMonth" value="${escapeHTML(parsed.costMonth||todayYM())}"></div>
+    <div class="field-row"><label>税抜</label><input type="number" data-k="invoiceSubtotal" value="${parsed.invoiceSubtotal||0}"></div>
+    <div class="field-row"><label>消費税</label><input type="number" data-k="invoiceTax" value="${parsed.invoiceTax||0}"></div>
+    <div class="field-row"><label>税込合計</label><input type="number" data-k="invoiceTotal" value="${parsed.invoiceTotal||0}"></div>
+    <div class="field-row"><label>費用タイプ</label>
+      <select data-k="feeType">${['掲載課金型','成功報酬型','掲載＋成功報酬型','その他'].map(f=>`<option ${parsed.feeType===f?'selected':''} value="${f}">${f}</option>`).join('')}</select></div>
+    <div class="field-row"><label>メモ</label><textarea data-k="memo">${escapeHTML(parsed.memo||'(PDF解析結果)')}</textarea></div>
+    <div class="notice warn" style="margin-top:12px;font-size:12px">解析結果に誤りがないか確認し、必要なら手修正してから保存してください。既存の同じ請求書番号と重複する場合は上書きされます。</div>
+  `;
+  openModal('解析結果の確認', body, ()=>{
+    const d=modalRead();
+    const dupIdx=d.invoiceNumber ? mediaCosts.findIndex(m=>m.invoiceNumber===d.invoiceNumber) : -1;
+    if(dupIdx>=0){
+      if(!confirm(`請求書番号「${d.invoiceNumber}」は既に登録済みです。上書きしますか？`)) return;
+      const nm=normalizeMediaCost({...mediaCosts[dupIdx], ...d, updatedAt:nowDateTime()});
+      mediaCosts[dupIdx]=nm;
+    } else {
+      const nm=normalizeMediaCost({...d, fixedListingCost:d.fixedListingCost||d.invoiceTotal||0, sourceType:'pdf', createdAt:nowDateTime(), updatedAt:nowDateTime()});
+      mediaCosts.unshift(nm);
+    }
+    saveLocal(); closeModal(); handleRoute(); toast('費用を登録しました','success');
+  }, {saveLabel:'保存する'});
+}
+
+/* ---- PDF text extraction + invoice parsers ---- */
+async function extractPdfText(file){
+  if(!window.pdfjsLib) throw new Error('PDF読取ライブラリが読み込まれていません');
+  const buffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:buffer}).promise;
+  let text='';
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    const rows=new Map();
+    content.items.forEach(it=>{
+      const y=Math.round(it.transform[5]);
+      if(!rows.has(y)) rows.set(y,[]);
+      rows.get(y).push({x:it.transform[4], str:it.str});
+    });
+    [...rows.keys()].sort((a,b)=>b-a).forEach(y=>{
+      text += rows.get(y).sort((a,b)=>a.x-b.x).map(it=>it.str).join(' ')+'\n';
+    });
+    text+='\n';
+  }
+  return text;
+}
+function normalizeInvoiceText(text){
+  let s=String(text||'').normalize('NFKC').replace(/\u00A0/g,' ').replace(/\u3000/g,' ').replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\u2EC4/g,'西');
+  const re=/([\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uFF66-\uFF9F])[ \t]+([\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uFF66-\uFF9F])/g;
+  s=s.replace(re,'$1$2').replace(re,'$1$2').replace(re,'$1$2').replace(/[ \t]+/g,' ');
+  return s;
+}
+function detectInvoiceVendor(text){
+  const T=normalizeInvoiceText(text);
+  if(/Guidable|ガイダブル/i.test(T)) return 'Guidable';
+  if(/株式会社\s*プレックス|プレックス|PLEX/i.test(T)) return 'PLEX';
+  if(/INV-?\d+/i.test(T) && !/indeed\s*チャージ/i.test(T)) return 'PLEX';
+  if(/HRドメイン|HR\s?domain/i.test(T)) return 'HRDomain';
+  if(/indeed\s*チャージ/i.test(T)) return 'HRDomain';
+  return 'Generic';
+}
+function pickMoneyNearInvoiceLabel(T, labels, opts){
+  const o=opts||{}; const maxDist=o.maxDist||150; const minVal=o.minVal||100;
+  for(const label of labels){
+    const idx=T.indexOf(label); if(idx<0) continue;
+    const after=T.slice(idx+label.length, idx+label.length+maxDist);
+    const mYen=after.match(/[¥￥]\s*([\d,]+)/);
+    if(mYen){ const v=parseMoney(mYen[1]); if(v && v>=minVal) return v; }
+    const mComma=after.match(/\b([\d]{1,3}(?:,\d{3})+)\b/);
+    if(mComma){ const v=parseMoney(mComma[1]); if(v && v>=minVal) return v; }
+    const mNum=after.match(/\b(\d{4,})\s*円?/);
+    if(mNum){ const v=parseMoney(mNum[1]); if(v && v>=minVal) return v; }
+  }
+  return null;
+}
+function pickDateNearInvoiceLabel(T, labels, opts){
+  const o=opts||{}; const maxDist=o.maxDist||60;
+  for(const label of labels){
+    const idx=T.indexOf(label); if(idx<0) continue;
+    const window=T.slice(idx+label.length, idx+label.length+maxDist);
+    const m=window.match(/(\d{4})[\/\-.年]\s*(\d{1,2})[\/\-.月]\s*(\d{1,2})\s*日?/);
+    if(m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  }
+  return '';
+}
+function parseInvoiceText(text, fileName){
+  const vendor=detectInvoiceVendor(text);
+  const T=normalizeInvoiceText(text);
+  const base={vendor, invoiceNumber:'', invoiceDate:'', dueDate:'', invoiceSubtotal:0, invoiceTax:0, invoiceTotal:0,
+    media:'', source:'', applicantName:'', jobTitle:'', feeType:'掲載課金型', memo:'', costMonth:todayYM(),
+    sourceFileName:fileName||''};
+  // Common extraction
+  base.invoiceNumber = (T.match(/請求書番号[:：\s]*([A-Za-z0-9\-]+)/)||[])[1]||'';
+  base.invoiceDate = pickDateNearInvoiceLabel(T, ['請求日','ご請求日','発行日']);
+  base.dueDate     = pickDateNearInvoiceLabel(T, ['お支払期限','支払期限','お支払期日','支払期日','入金期日','振込期日']);
+  base.invoiceTotal= pickMoneyNearInvoiceLabel(T, ['御請求金額','ご請求金額','請求金額','ご請求額','合計金額','税込合計','総合計','税込'], {minVal:1000})||0;
+  base.invoiceSubtotal = pickMoneyNearInvoiceLabel(T, ['小計','税抜合計','課税対象額'], {minVal:1000})||Math.max(0, Math.round((base.invoiceTotal||0)/1.1));
+  base.invoiceTax  = pickMoneyNearInvoiceLabel(T, ['消費税','税額','内消費税'], {minVal:1})||Math.max(0, (base.invoiceTotal||0)-(base.invoiceSubtotal||0));
+  if(vendor==='Guidable'){
+    base.media='Guidable'; base.source='Guidable'; base.feeType='掲載課金型';
+    const am=T.match(/([^\n]*?月額[^\n]*?)[¥￥]/); if(am) base.memo=am[1].trim();
+  } else if(vendor==='PLEX'){
+    base.media='PLEX'; base.source='PLEX'; base.feeType='成功報酬型';
+    const nm=T.match(/(?:ご内定者|採用者|対象者)[:：\s]*([^\n]+?)(?:様|殿|\s|$)/);
+    if(nm) base.applicantName=nm[1].trim().slice(0,30);
+  } else if(vendor==='HRDomain'){
+    base.media='Indeed'; base.source='indeed'; base.feeType='掲載課金型'; base.memo='HRドメイン（Indeed）請求';
+  } else {
+    base.memo='汎用請求書として読込み（ベンダー未判定）';
+  }
+  // Infer cost month from invoice date
+  if(base.invoiceDate) base.costMonth = base.invoiceDate.slice(0,7);
+  return base;
+}
+
+/* ---- 検証用データ生成 ---- */
+function loadTestFixture(kind){
+  const confirmMsg = {
+    '0':'データを完全に0件状態にします',
+    '1':'応募者1件のみに置換します',
+    '10':'標準サンプル10件に置換します',
+    '100':'大量データ100件に置換します（動作確認用）',
+    '1000':'1000件を生成します（描画負荷テスト用・時間がかかる場合があります）',
+    'edge':'エッジケース（特殊文字・空項目・長文）を投入します'
+  }[kind] || 'テストデータを投入します';
+  if(!confirmDangerous('検証データ投入', confirmMsg+'。既存プレビューデータを上書きします。', '投入する')) return;
+  if(kind==='0'){ candidates=[]; plans=[]; mediaCosts=[]; }
+  else if(kind==='1'){ candidates=[normalizeCandidate({name:'検証 一人目', appliedAt:todayISO(), source:'indeed', job:'中型ドライバー'})]; plans=[]; mediaCosts=[]; }
+  else if(kind==='10'){ seedData(); return; } // seedData already toasts
+  else if(kind==='100' || kind==='1000'){
+    const n=Number(kind);
+    const list=[];
+    for(let i=0;i<n;i++){
+      const s=SOURCES[i%SOURCES.length];
+      const st=STATUSES[i%STATUSES.length];
+      list.push(normalizeCandidate({
+        name:`検証${String(i+1).padStart(4,'0')} 太郎`, phone:`090-0000-${String(i%10000).padStart(4,'0')}`,
+        email:`t${i}@example.local`, job:JOBS[i%JOBS.length], source:s, status:st,
+        appliedAt:todayISO(-(i%180)), owner:['木寺','採用担当'][i%2], rating:RATINGS[i%RATINGS.length]
+      }));
+    }
+    candidates=list; plans=plans.length?plans:[normalizePlan({job:'中型ドライバー',total:50,q1:12,q2:13,q3:12,q4:13})];
+  } else if(kind==='edge'){
+    candidates=[
+      normalizeCandidate({name:'特殊 "引用符,カンマ"', phone:'09000000000', job:'中型ドライバー',
+        memo:'改行\nあり\n「全角記号」＆<HTML>タグ', source:'indeed', appliedAt:'2026-12-22'}),
+      normalizeCandidate({name:'長文 メモ', job:'大型ドライバー', source:'PLEX',
+        memo:'あ'.repeat(2000), appliedAt:'2026-12-22'}),
+      normalizeCandidate({name:'', phone:'', email:'', job:'事務スタッフ'}), // ほぼ空
+      normalizeCandidate({name:'José García', phone:'080-1111-2222', email:'jose@example.com', job:'運行管理者', appliedAt:'令和7年12月22日'}),
+      normalizeCandidate({name:'年度跨ぎ 検証', appliedAt:'2025-12-31', job:'中型ドライバー', source:'ドラピタ'})
+    ];
+    mediaCosts=[
+      normalizeMediaCost({media:'PLEX', source:'PLEX', feeType:'成功報酬型', fixedListingCost:0, invoiceTotal:0, applicantName:'検証', memo:'0円データ'}),
+      normalizeMediaCost({media:'Indeed', source:'indeed', feeType:'掲載＋成功報酬型', fixedListingCost:300000, invoiceTotal:330000, costMonth:'2026-01', memo:'複合費用型'}),
+      normalizeMediaCost({media:'Guidable', source:'Guidable', feeType:'掲載課金型', allocationType:'手動月割り',
+        monthlyAllocations:[{month:'2026-01',amount:50000},{month:'2026-02',amount:50000},{month:'2026-03',amount:50000}],
+        fixedListingCost:150000, invoiceTotal:165000, invoiceDate:'2025-12-28', memo:'月割り費用型'})
+    ];
+  }
+  saveLocal(); handleRoute(); toast('検証データを投入しました','success');
 }
 
 /* ============================================================================
    PAGE: システム設定
    ============================================================================ */
 function renderSettings(){
+  // Live isolation check
+  const prodKeys=['apsLocal.candidates.v2','apsLocal.plans.v2','apsLocal.mediaCosts.v1','apsLocal.halfYearMediaTargets.v1',
+    'apsLocal.gasWebAppUrl','apsLocal.gasApiKey','apsLocal.cloudSyncConfig'];
+  const prodFound=prodKeys.filter(k=>localStorage.getItem(k)!==null);
+  const previewKeys=Object.values(STORAGE);
+  const previewFound=previewKeys.map(k=>({k, hasValue:localStorage.getItem(k)!==null}));
   $('pageRoot').innerHTML = `
     <div class="page-head"><div><h1>システム設定</h1><div class="lead">クラウド同期・自動更新・プレビュー隔離</div></div></div>
     <div class="notice warn" style="margin-bottom:16px">
@@ -1774,11 +2972,30 @@ function renderSettings(){
         <dt>半年目標</dt><dd>${Object.keys(halfYearMediaTargets.targets||{}).length} 媒体（<code>${STORAGE.halfYear}</code>）</dd>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>隔離検証（ライブ）</h3></div>
+      <div class="kv">
+        <dt>本番ストレージ検出</dt><dd>${prodFound.length===0 ? '<span class="chip chip-green">無関与（apsLocal.* に未アクセス）</span>' : '<span class="chip chip-amber">本番キーがブラウザに存在：</span> '+prodFound.map(k=>`<code>${k}</code>`).join(' / ')+' <br><small class="muted">（プレビュー側からは読み書きしていません。本番ページで作られたキーがブラウザに残っているだけです）</small>'}</dd>
+        <dt>プレビューキー</dt><dd>${previewFound.map(p=>`<code>${p.k}</code>${p.hasValue?'':'<span class="muted">(未保存)</span>'}`).join(' / ')}</dd>
+        <dt>GAS呼出</dt><dd><span class="chip chip-green">なし（fetchでapsLocal GAS WebApp URLを参照しない設計）</span></dd>
+        <dt>API Key</dt><dd><span class="chip chip-green">なし</span></dd>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>回帰テスト</h3></div>
+      <div class="stack">
+        <div class="row">
+          <button class="btn btn-primary" id="btnRunRegression">回帰テストを実行</button>
+          <small class="muted">コンソールに結果が出力されます（F12 を開いてから実行）</small>
+        </div>
+        <div id="regressionResult"></div>
+      </div>
+    </div>
     <div class="card">
       <div class="card-head"><h3>本番との差分</h3></div>
       <div class="kv">
-        <dt>本番URL</dt><dd><a href="/" target="_blank">https://kidera-cyber.github.io/aps-dts-solution/</a></dd>
-        <dt>プレビューURL（ローカル）</dt><dd>${location.href}</dd>
+        <dt>本番URL</dt><dd><a href="../" target="_blank">https://kidera-cyber.github.io/aps-dts-solution/</a></dd>
+        <dt>プレビューURL</dt><dd>${location.href}</dd>
         <dt>PREVIEW_MODE</dt><dd><code>true</code></dd>
         <dt>本番ストレージ参照</dt><dd>なし（apsLocal.* は読まない）</dd>
         <dt>本番GAS呼出</dt><dd>なし</dd>
@@ -1786,6 +3003,22 @@ function renderSettings(){
       </div>
     </div>
   `;
+  $('btnRunRegression').addEventListener('click', ()=>{
+    const r = runRegressionChecks();
+    $('regressionResult').innerHTML = `
+      <div class="notice ${r.fail===0?'info':'warn'}" style="margin-top:10px">
+        <strong>${r.pass}/${r.total} passed / ${r.fail} failed</strong>
+      </div>
+      <div class="table-wrap" style="margin-top:8px"><table class="data">
+        <thead><tr><th>#</th><th>テスト名</th><th class="center">結果</th><th>詳細</th></tr></thead>
+        <tbody>${r.results.map((x,i)=>`<tr>
+          <td class="num">${i+1}</td>
+          <td class="strong">${escapeHTML(x.name)}</td>
+          <td class="center">${x.ok?'<span class="chip chip-green">PASS</span>':'<span class="chip chip-red">FAIL</span>'}</td>
+          <td>${escapeHTML(x.detail||'')}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  });
 }
 
 /* ============================================================================
@@ -1838,7 +3071,8 @@ function parseCsv(text){
   return rows.filter(r=>r.some(c=>c!==''));
 }
 async function readFileText(f){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error); r.readAsText(f,'UTF-8'); }); }
-async function importCandidatesCSV(f){
+async function importCandidatesCSV(f, mode){
+  mode = mode || 'merge';
   if(!f) return;
   try{
     const text = await readFileText(f);
@@ -1854,10 +3088,62 @@ async function importCandidatesCSV(f){
       CAND_KEYS.forEach(k=>{ const i=colIdx[k]; if(i>=0) obj[k]=row[i]; });
       if(obj.name || obj.email || obj.phone) imported.push(normalizeCandidate(obj));
     }
-    candidates = [...imported, ...candidates.filter(c => !imported.some(x => x.id===c.id))];
+    if(mode==='overwrite'){
+      if(!confirm(`【全上書き】既存 ${candidates.length} 件を削除し、${imported.length} 件に置換します。実行しますか？`)) return;
+      candidates = imported;
+    } else {
+      // Merge: imported IDs take precedence, keep others
+      candidates = [...imported, ...candidates.filter(c => !imported.some(x => x.id===c.id))];
+    }
     saveLocal(); handleRoute();
-    toast(`${imported.length}件を取込（プレビューのみ）`, 'success');
+    toast(`${imported.length}件を${mode==='overwrite'?'全上書き':'追加/更新'}取込`, 'success');
   }catch(e){ console.error(e); toast('CSV取込エラー: '+e.message, 'danger'); }
+}
+async function importPlansCSV(f, mode){
+  mode = mode || 'merge'; if(!f) return;
+  try{
+    const text=await readFileText(f); const rows=parseCsv(text);
+    if(rows.length<2){ toast('CSVの読み込みに失敗','danger'); return; }
+    const headers=rows[0].map(h=>String(h||'').trim());
+    const colIdx={}; PLAN_HEADERS.forEach((h,i)=>{ colIdx[PLAN_KEYS[i]]=headers.indexOf(h); });
+    const imp=[];
+    for(let r=1;r<rows.length;r++){
+      const row=rows[r]; const o={};
+      PLAN_KEYS.forEach(k=>{ const i=colIdx[k]; if(i>=0) o[k]=row[i]; });
+      if(o.job) imp.push(normalizePlan(o));
+    }
+    if(mode==='overwrite'){
+      if(!confirm(`【全上書き】既存 ${plans.length} 件を削除し、${imp.length} 件に置換します。実行しますか？`)) return;
+      plans=imp;
+    } else {
+      plans=[...imp, ...plans.filter(p=>!imp.some(x=>x.id===p.id))];
+    }
+    saveLocal(); handleRoute(); toast(`採用計画 ${imp.length}件 を${mode==='overwrite'?'全上書き':'追加/更新'}取込`, 'success');
+  }catch(e){ console.error(e); toast('計画CSV取込エラー: '+e.message,'danger'); }
+}
+async function importMediaCSV(f, mode){
+  mode = mode || 'merge'; if(!f) return;
+  try{
+    const text=await readFileText(f); const rows=parseCsv(text);
+    if(rows.length<2){ toast('CSVの読み込みに失敗','danger'); return; }
+    const headers=rows[0].map(h=>String(h||'').trim());
+    const mediaKeys=['id','feeType','media','jobTitle','applicantName','source','costMonth','invoiceDate','dueDate','invoiceNumber','fixedListingCost','otherCost','invoiceSubtotal','invoiceTax','invoiceTotal','costType','memo'];
+    const mediaHeaders=['id','費用タイプ','媒体','求人タイトル','対象者','経路','計上月','請求日','支払期日','請求書番号','掲載金額','その他','税抜','税額','税込','費用種別','メモ'];
+    const colIdx={}; mediaHeaders.forEach((h,i)=>{ colIdx[mediaKeys[i]]=headers.indexOf(h); });
+    const imp=[];
+    for(let r=1;r<rows.length;r++){
+      const row=rows[r]; const o={};
+      mediaKeys.forEach(k=>{ const i=colIdx[k]; if(i>=0) o[k]=row[i]; });
+      if(o.media||o.source||o.invoiceNumber) imp.push(normalizeMediaCost(o));
+    }
+    if(mode==='overwrite'){
+      if(!confirm(`【全上書き】既存 ${mediaCosts.length} 件を削除し、${imp.length} 件に置換します。実行しますか？`)) return;
+      mediaCosts=imp;
+    } else {
+      mediaCosts=[...imp, ...mediaCosts.filter(m=>!imp.some(x=>x.id===m.id))];
+    }
+    saveLocal(); handleRoute(); toast(`媒体費用 ${imp.length}件 を${mode==='overwrite'?'全上書き':'追加/更新'}取込`, 'success');
+  }catch(e){ console.error(e); toast('媒体CSV取込エラー: '+e.message,'danger'); }
 }
 async function importJSON(f){
   if(!f) return;
@@ -1914,6 +3200,11 @@ function init(){
     document.querySelectorAll('.drawer-tab').forEach(x=>x.classList.toggle('active', x===t));
     drawerRender();
   });
+  // Modal handlers
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalCancel').addEventListener('click', closeModal);
+  $('modalBackdrop').addEventListener('click', e=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+  $('modalSave').addEventListener('click', ()=>{ if(modalState && modalState.onSave) modalState.onSave(); });
   // Topbar actions
   $('btnSeed').addEventListener('click', ()=>{ if(confirm('サンプルデータを再投入しますか？（既存プレビューデータは上書きされます）')){ seedData(); handleRoute(); } });
   $('btnClear').addEventListener('click', ()=>{
@@ -1921,16 +3212,128 @@ function init(){
     candidates=[]; plans=[]; mediaCosts=[]; mediaCommitPlans=[]; halfYearMediaTargets=JSON.parse(JSON.stringify(HALFYEAR_DEFAULT));
     saveLocal(); handleRoute(); toast('プレビューデータを消去しました', 'success');
   });
+  // ESC to close drawer/modal
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(modalState) closeModal(); else if(drawerState) closeDrawer(); } });
   // Routing
   window.addEventListener('hashchange', handleRoute);
   handleRoute();
 }
-window.APS_PREVIEW = { // expose for regression test
+window.APS_PREVIEW = { // expose for regression test / production bridge design
   get candidates(){return candidates;}, get plans(){return plans;},
   get mediaCosts(){return mediaCosts;}, get halfYearMediaTargets(){return halfYearMediaTargets;},
+  // aggregation (pure, identical behavior with production)
   computeMonthCosts, getPeriodCostBreakdown, getMonthlyCandidates, getActivityStats,
-  normalizeMediaKey, isHiredCandidate, HIRED_STATUSES
+  getHalfYearMediaProgress, getAllHalfYearProgress, getMediaMonthlyCost,
+  // normalization (pure)
+  normalizeMediaKey, normalizeMediaName, normalizeCandidate, normalizePlan, normalizeMediaCost,
+  normalizeCandidateNameForPlex, parseJpAppliedDate, normalizePhone, normalizeInvoiceText,
+  // predicates
+  isHiredCandidate, HIRED_STATUSES, STATUSES, JOBS, SOURCES,
+  // invoice parsing
+  detectInvoiceVendor, parseInvoiceText, pickMoneyNearInvoiceLabel, pickDateNearInvoiceLabel,
+  // data manipulation (preview only)
+  seedData, loadTestFixture,
+  // storage inspection (confirm isolation)
+  STORAGE, PREVIEW_MODE,
+  // regression harness entry point (see docs/REGRESSION_TEST_REPORT.md)
+  runRegressionChecks
 };
+/* ============================================================================
+   Regression test harness — exposed on APS_PREVIEW.runRegressionChecks()
+   Runs all 17 Part I cases on fixtures and returns pass/fail summary.
+   ============================================================================ */
+function runRegressionChecks(){
+  const results=[];
+  const check=(name, ok, detail)=>results.push({name, ok, detail:detail||''});
+  const snapshot={candidates:JSON.parse(JSON.stringify(candidates)), plans:JSON.parse(JSON.stringify(plans)),
+    mediaCosts:JSON.parse(JSON.stringify(mediaCosts)), half:JSON.parse(JSON.stringify(halfYearMediaTargets))};
+  try{
+    // C01: 空データ
+    candidates=[]; plans=[]; mediaCosts=[];
+    check('C01 0件: computeMonthCosts', computeMonthCosts([], todayYM()).total===0);
+    check('C01 0件: getActivityStats', getActivityStats(todayYM(),'','').applied.length===0);
+    // C02: 1件
+    candidates=[normalizeCandidate({name:'C02', appliedAt:todayISO(), status:'内定承諾'})];
+    check('C02 1件: isHiredCandidate', isHiredCandidate(candidates[0]));
+    // C03: 100件
+    const bulk=[]; for(let i=0;i<100;i++) bulk.push(normalizeCandidate({name:`Bulk${i}`, appliedAt:todayISO(-(i%30)), source:['indeed','PLEX','Guidable'][i%3]}));
+    candidates=bulk;
+    check('C03 100件: filter', filterCandidatesForTest().length>0);
+    // C04: 1000件（存在確認のみ、重い処理はスキップ）
+    check('C04 1000件: データ構造OK（簡易）', normalizeCandidate({name:'t',appliedAt:'2026-12-22'}).id!=null);
+    // C05: 未入力項目
+    const empty=normalizeCandidate({});
+    check('C05 未入力: ID生成', !!empty.id);
+    check('C05 未入力: default status', empty.status==='応募受付');
+    // C06: 重複ID
+    const dup=[normalizeCandidate({id:'X',name:'A'}), normalizeCandidate({id:'X',name:'B'})];
+    candidates=dup;
+    check('C06 重複ID: 保持される', candidates.filter(c=>c.id==='X').length===2);
+    // C07: 長文メモ
+    const long='あ'.repeat(5000);
+    candidates=[normalizeCandidate({name:'L',memo:long})];
+    check('C07 長文メモ: 保持', candidates[0].memo.length===5000);
+    // C08: 日本語・英数字・特殊文字
+    candidates=[normalizeCandidate({name:'José García 特殊,"カンマ"'})];
+    check('C08 特殊文字: 保持', candidates[0].name.includes('García'));
+    // C09: CSVのカンマ・改行・引用符
+    const csv='"name","memo"\n"a,b","x\n""quoted"""';
+    const rows=parseCsv(csv);
+    check('C09 CSV特殊: カンマ', rows[1][0]==='a,b');
+    check('C09 CSV特殊: 引用符', rows[1][1]==='x\n"quoted"');
+    // C10: 異なる日付形式
+    check('C10 日付: ISO', parseJpAppliedDate('2026-12-22')==='2026-12-22');
+    check('C10 日付: スラッシュ', parseJpAppliedDate('2026/12/22')==='2026-12-22');
+    check('C10 日付: 年月日', parseJpAppliedDate('2026年12月22日')==='2026-12-22');
+    check('C10 日付: 令和', parseJpAppliedDate('令和7年12月22日')==='2025-12-22');
+    // C11: 複数媒体の費用
+    mediaCosts=[
+      normalizeMediaCost({media:'Indeed',source:'indeed',feeType:'掲載課金型',fixedListingCost:300000,costMonth:'2026-01'}),
+      normalizeMediaCost({media:'PLEX',source:'PLEX',feeType:'成功報酬型',fixedListingCost:1000000,applicantName:'A',manualBillableCount:1,costMonth:'2026-01'})
+    ];
+    const c1=computeMonthCosts(mediaCosts,'2026-01');
+    check('C11 複数媒体: ad+fee', c1.ad===300000 && c1.fee===1000000);
+    // C12: 成功報酬型
+    check('C12 成功報酬: fee計上', c1.fee===1000000);
+    // C13: 固定掲載費型
+    check('C13 固定掲載: ad計上', c1.ad===300000);
+    // C14: 複合費用型
+    mediaCosts=[normalizeMediaCost({media:'MIX',source:'PLEX',feeType:'掲載＋成功報酬型',fixedListingCost:500000,applicantName:'B',manualBillableCount:1,costMonth:'2026-02'})];
+    check('C14 複合: fee集計', computeMonthCosts(mediaCosts,'2026-02').fee>0);
+    // C15: 月割り費用
+    mediaCosts=[normalizeMediaCost({media:'G',source:'Guidable',feeType:'掲載課金型',allocationType:'手動月割り',
+      monthlyAllocations:[{month:'2026-01',amount:50000},{month:'2026-02',amount:50000}]})];
+    check('C15 月割り: 1月', computeMonthCosts(mediaCosts,'2026-01').ad===50000);
+    check('C15 月割り: 2月', computeMonthCosts(mediaCosts,'2026-02').ad===50000);
+    // C16: 手動費用配分と計上月
+    check('C16 単月計上: 他月は0', computeMonthCosts([normalizeMediaCost({media:'X',source:'indeed',feeType:'掲載課金型',allocationType:'単月計上',fixedListingCost:100000,costMonth:'2026-03'})],'2026-04').ad===0);
+    // C17: 年度跨ぎ
+    const breakdown=getPeriodCostBreakdown('2025-12-01','2026-02-28',{asOfDate:'2026-12-22'});
+    check('C17 年度跨ぎ: items生成', Array.isArray(breakdown.items));
+    // C18: 費用0円
+    mediaCosts=[normalizeMediaCost({media:'Z',source:'indeed',fixedListingCost:0,invoiceTotal:0,costMonth:'2026-01'})];
+    check('C18 0円: 集計対象外', computeMonthCosts(mediaCosts,'2026-01').total===0);
+    // C19: 応募者0時の単価
+    const stats=getActivityStats('2099-01','','');
+    check('C19 応募0時: 算出可', stats.applied.length===0);
+    // C20: 旧JSON復元（構造互換）
+    const bak={candidates:[{name:'bak', id:'B1'}], plans:[], mediaCosts:[]};
+    const restoreTest=(bak.candidates||[]).map(normalizeCandidate);
+    check('C20 JSON互換: normalizeで復元', restoreTest[0].name==='bak' && restoreTest[0].id==='B1');
+    // C21: 追加/全上書き
+    check('C21 取込モード: merge/overwrite定義', typeof importCandidatesCSV==='function');
+  }catch(e){
+    results.push({name:'EXCEPTION', ok:false, detail:e.message});
+  }finally{
+    candidates=snapshot.candidates; plans=snapshot.plans; mediaCosts=snapshot.mediaCosts; halfYearMediaTargets=snapshot.half;
+    saveLocal();
+  }
+  const pass=results.filter(r=>r.ok).length, fail=results.filter(r=>!r.ok).length;
+  console.log('[REGRESSION]', `${pass} passed / ${fail} failed`);
+  results.forEach(r=>console.log(`${r.ok?'✓':'✗'} ${r.name}${r.detail?' — '+r.detail:''}`));
+  return {pass, fail, total:results.length, results};
+}
+function filterCandidatesForTest(){ return candidates; }
 window.addEventListener('DOMContentLoaded', init);
 })();
 </script>

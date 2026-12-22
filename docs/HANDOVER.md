@@ -1,76 +1,76 @@
-# 引き継ぎ資料
+# 引き継ぎ資料（M1〜M10 完了時点）
 
-## このファイルの目的
-
-別セッション／別時刻／別エージェントが作業を再開する際、現在の状況を把握し、途中から継続できるようにするためのメモ。
-
-## 絶対に守ること
-
-1. **本番 `/index.html` を触らない**
-2. **本番 GAS、スプレッドシート、API Key を触らない／読み出さない**
-3. **応募者 PII をコード・ログ・スクリーンショットに含めない**
-4. **本番 main ブランチへの push は、ユーザー承認後の M10 のみ**
-5. **storageKey, candidate/plan/mediaCost フィールド名, GAS action 名, CSV/JSON 構造を変更しない**
+最終更新: 2026-12-22
 
 ## 現在の状態
 
-- 作業ディレクトリ: `/Users/2ka3kidera/Documents/GitHub/aps-dts-solution`
-- 現在ブランチ: `ui-renewal`
-- main: `adb5125`（**無変更**）
-- 追加ファイル:
-  - `docs/MASTER_PLAN.md`
-  - `docs/DESIGN_SYSTEM.md`
-  - `docs/FUNCTION_MAPPING.md`
-  - `docs/DEVELOPMENT_STATUS.md`
-  - `docs/REGRESSION_TEST_REPORT.md`
-  - `docs/HANDOVER.md`（本ファイル）
-  - `renewal/index.html`（骨格＋ダッシュボードまで）
+- ブランチ: `ui-renewal`（main `adb5125` から分岐、push 未）
+- 本番 `/index.html`: **無変更**
+- 本番 GAS/スプレッドシート/API Key: **無変更**
+- リニューアル版: `renewal/index.html`（単一HTML、約3,300行）
+- ドキュメント: `docs/` 配下に7本（MASTER_PLAN, DESIGN_SYSTEM, FUNCTION_MAPPING, DEVELOPMENT_STATUS, REGRESSION_TEST_REPORT, HANDOVER, PRODUCTION_BRIDGE）
 
-## プレビュー運用
+## ローカルでの確認手順
 
 ```bash
-cd /Users/2ka3kidera/Documents/GitHub/aps-dts-solution
-python3 -m http.server 8000
-# → http://localhost:8000/renewal/
+cd /Users/2ka3kidera/Documents/GitHub/aps-dts-solution && python3 -m http.server 8779
+```
+→ ブラウザで `http://localhost:8779/renewal/` を開く
+
+- 右上「サンプル投入」でデモデータ（10件）が入る
+- システム設定ページ → 「回帰テストを実行」で PART I の 21ケース実行
+- 印刷プレビューは月次レポートで `window.print()` 対応済
+
+## 本番公開の手順（ユーザー承認後）
+
+GitHub Pages は `main` の `/` を公開しているため、`renewal/` を main にマージするだけで `https://kidera-cyber.github.io/aps-dts-solution/renewal/` で公開される。
+
+```bash
+# 1. 差分確認
+git diff main..ui-renewal --stat
+
+# 2. 本番 index.html が変更されていないこと確認
+git diff main -- index.html   # 空であること
+
+# 3. PR作成（オプション）
+git push origin ui-renewal
+gh pr create --title "feat: /renewal preview app (PRM-aligned UI)" --body "..."
+
+# 4. 承認後マージ
+gh pr merge --squash
 ```
 
-- `PREVIEW_MODE = true` が renewal 内のフラグ
-- `storageKey` は `apsPreview.*` namespace
-- クラウド同期（callCloud）は呼ばない
-- 本番 `aps_api_url` / `aps_api_key` は読まない
-- 初回ロード時にゼロ件なら、同梱のシードデータを localStorage に入れる
+### ロールバック
 
-## 再開時のチェックリスト
+`docs/PRODUCTION_BRIDGE.md` の「4. ロールバック手順」参照。
 
-1. `git status` で未コミットの変更がないか
-2. `git log --oneline -10` で直近コミット確認
-3. `docs/DEVELOPMENT_STATUS.md` で完了・進行中を確認
-4. `docs/MASTER_PLAN.md` でマイルストーン確認
-5. 作業続行
+## 本番モードへの切替（ユーザー承認後）
 
-## 次に実装すべき優先順位
+現状 `PREVIEW_MODE = true` で `apsPreview.*` ストレージを使用。
+本番切替は：
 
-1. **M3 ダッシュボード仕上げ**（6段構成、PRM 準拠）
-2. **M4 応募者管理**（一覧＋ドロワー詳細）
-3. **M5 選考進捗 + 面接スケジュール + 対応タスク**
-4. **M6 採用計画 + 媒体管理 + 採用費用**
-5. **M7 採用分析 + 月次レポート**
-6. **M8 データ管理 + システム設定**
-7. **M9 回帰テスト ＋ 6幅スクリーンショット**
-8. **M10 公開候補報告（承認待ち）**
+```js
+// renewal/index.html の頭
+const PREVIEW_MODE = false;
+const PREVIEW_PREFIX = 'apsLocal.';
+```
 
-## 既存コードからロジックを移植するときの注意
+これだけでデータキー互換のまま本番 localStorage に乗る。
+GAS同期の実装は `docs/PRODUCTION_BRIDGE.md` の「2.3 既存API接続仕様」参照。
 
-旧 `index.html` の該当関数を読み取り、コピーして storageKey だけ `apsPreview.*` に差し替える。他の変更はしない（既存ロジック変更はテスト範囲が膨大になる）。
+## 既知の制約
 
-## 連絡が必要な停止条件
+- PDF 取込は PDF.js (CDN) を使用。オフライン時はテキスト貼付モードへフォールバック
+- ベンダー別パーサ（PLEX/Guidable/HRDomain）は汎用パーサ＋ベンダー検出として実装。本番のベンダー固有の詳細フィールド抽出ロジック（400行超）は未移植。必要になれば `/index.html` の `parseInvoiceText` 系から追加移植可能
+- 自動クラウド同期・リアルタイム更新は本番モード切替後に実装
 
-Part K の条件に該当したときのみ、作業を止めてユーザーに確認:
+## 停止条件（原則違反時のみ）
+
 - 本番データ書込/削除/上書き
 - 既存API仕様変更
-- GAS/シート構造変更
+- スプレッドシート構造変更
 - 既存機能廃止
-- 本番公開反映
-- PRM 側変更
+- 本番公開への反映
+- PRM側の変更
 - 重大データ消失/セキュリティリスク
-- 課金・認証要外部サービス
+- 課金・認証を要する外部サービスへの新規接続
