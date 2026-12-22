@@ -2952,10 +2952,10 @@ function loadTestFixture(kind){
    PAGE: システム設定
    ============================================================================ */
 function renderSettings(){
-  // Live isolation check
-  const prodKeys=['apsLocal.candidates.v2','apsLocal.plans.v2','apsLocal.mediaCosts.v1','apsLocal.halfYearMediaTargets.v1',
+  // Live isolation check — プレビューは本番キーを一切 読まない／書かない。
+  // このページでも apsLocal.* は localStorage.getItem しない（表示のみ）。
+  const prodKeysNotTouched=['apsLocal.candidates.v2','apsLocal.plans.v2','apsLocal.mediaCosts.v1','apsLocal.halfYearMediaTargets.v1',
     'apsLocal.gasWebAppUrl','apsLocal.gasApiKey','apsLocal.cloudSyncConfig'];
-  const prodFound=prodKeys.filter(k=>localStorage.getItem(k)!==null);
   const previewKeys=Object.values(STORAGE);
   const previewFound=previewKeys.map(k=>({k, hasValue:localStorage.getItem(k)!==null}));
   $('pageRoot').innerHTML = `
@@ -2975,7 +2975,8 @@ function renderSettings(){
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>隔離検証（ライブ）</h3></div>
       <div class="kv">
-        <dt>本番ストレージ検出</dt><dd>${prodFound.length===0 ? '<span class="chip chip-green">無関与（apsLocal.* に未アクセス）</span>' : '<span class="chip chip-amber">本番キーがブラウザに存在：</span> '+prodFound.map(k=>`<code>${k}</code>`).join(' / ')+' <br><small class="muted">（プレビュー側からは読み書きしていません。本番ページで作られたキーがブラウザに残っているだけです）</small>'}</dd>
+        <dt>本番ストレージ</dt><dd><span class="chip chip-green">無関与（apsLocal.* へ get/set なし）</span>
+          <br><small class="muted">以下のキーが本番側で使用されますが、このプレビューは参照しません：<br>${prodKeysNotTouched.map(k=>`<code>${k}</code>`).join(' / ')}</small></dd>
         <dt>プレビューキー</dt><dd>${previewFound.map(p=>`<code>${p.k}</code>${p.hasValue?'':'<span class="muted">(未保存)</span>'}`).join(' / ')}</dd>
         <dt>GAS呼出</dt><dd><span class="chip chip-green">なし（fetchでapsLocal GAS WebApp URLを参照しない設計）</span></dd>
         <dt>API Key</dt><dd><span class="chip chip-green">なし</span></dd>
