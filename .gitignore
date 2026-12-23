@@ -4,3 +4,11 @@
 #   - renewal-readonly/  読み取り専用版（本番接続前の検証用。apsReadonly.* 名前空間で隔離）
 renewal-prod/
 renewal-readonly/
+
+# V6: GAS 源泉コードおよびメモは公開 GitHub の外に保管する。
+# 本来は ~/aps-gas-source/ (リポジトリ外) に置くが、万一この配下に
+# 紛れ込んでも公開されないよう多重保護。
+docs/gas-source-provided/
+gas-source/
+*.gs.local
+scripts/gas-intake.local.*
