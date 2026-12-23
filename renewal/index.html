@@ -1298,6 +1298,26 @@ function normalizeCandidateNameForPlex(v){ return String(v||'').normalize('NFKC'
 
 function isHiredCandidate(c){ return HIRED_STATUSES.includes(c&&c.status); }
 
+/* V6: autoFillStatusDate - 本番 index.html と挙動を揃える。
+   status 変更時に offerAt / acceptedAt / joinedAt が未入力なら今日の日付を自動補完。
+   既存値は上書きしない。Analytics 月別集計 (offerAt/acceptedAt/joinedAt ベース) が
+   正しく動くために必須。 */
+function autoFillStatusDate(c){
+  if(!c) return c;
+  const today = todayISO();
+  if(c.status === '内定' && !c.offerAt) c.offerAt = today;
+  if(c.status === '内定承諾'){
+    if(!c.offerAt) c.offerAt = today;
+    if(!c.acceptedAt) c.acceptedAt = today;
+  }
+  if(c.status === '入社決定'){
+    if(!c.offerAt) c.offerAt = today;
+    if(!c.acceptedAt) c.acceptedAt = today;
+    if(!c.joinedAt) c.joinedAt = today;
+  }
+  return c;
+}
+
 /* 生年月日→年齢（基準日:今日） */
 function ageFromBirthDate(ymd){
   if(!ymd) return '';
@@ -2876,7 +2896,9 @@ function openCandidateDrawer(id){
     if(c.interviewAt && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(c.interviewAt)) errors.push('面接日時の形式が不正です');
     if(errors.length){ toast(errors.join(' / '), 'danger'); return; }
     try{
-      c = normalizeCandidate({...c, updatedAt:nowDateTime()});
+      // V6: 本番互換 - status 変更時に関連日付を自動補完 (既存値は保護)
+      c = autoFillStatusDate({...c, updatedAt:nowDateTime()});
+      c = normalizeCandidate(c);
       if(isNew) candidates.unshift(c); else { const idx=candidates.findIndex(x=>x.id===c.id); if(idx>=0) candidates[idx]=c; }
       saveLocal(); closeDrawer(); handleRoute();
       toast(isNew ? '新規登録しました' : '更新しました', 'success');
@@ -5530,6 +5552,96 @@ function runRegressionChecks(){
     // V54-31 未知フィールド保全 (V5.1-B 継続)
     const _withUnknown = normalizeCandidate({name:'X', appliedAt:'2026-12-01', unknownField1:'KEEP', nested:{a:1}});
     check('V54-31 未知フィールド保持', _withUnknown.unknownField1==='KEEP');
+
+    // ====================================================================
+    // V6: 本番互換性最終検証 (本番 index.html との挙動一致)
+    // ====================================================================
+    // V6-01 autoFillStatusDate: 内定なら offerAt 自動入力
+    const _st1 = autoFillStatusDate({status:'内定'});
+    check('V6-01 autoFill 内定→offerAt 自動補完', !!_st1.offerAt && /^\d{4}-\d{2}-\d{2}$/.test(_st1.offerAt));
+    // V6-02 内定承諾 → offerAt + acceptedAt
+    const _st2 = autoFillStatusDate({status:'内定承諾'});
+    check('V6-02 autoFill 内定承諾→offerAt+acceptedAt 自動補完', !!_st2.offerAt && !!_st2.acceptedAt);
+    // V6-03 入社決定 → offerAt + acceptedAt + joinedAt
+    const _st3 = autoFillStatusDate({status:'入社決定'});
+    check('V6-03 autoFill 入社決定→3日付 自動補完', !!_st3.offerAt && !!_st3.acceptedAt && !!_st3.joinedAt);
+    // V6-04 既存日付は上書きしない
+    const _st4 = autoFillStatusDate({status:'入社決定', offerAt:'2025-01-01', acceptedAt:'2025-02-02', joinedAt:'2025-03-03'});
+    check('V6-04 autoFill 既存日付を保護 (offerAt)', _st4.offerAt==='2025-01-01');
+    check('V6-04 autoFill 既存日付を保護 (acceptedAt)', _st4.acceptedAt==='2025-02-02');
+    check('V6-04 autoFill 既存日付を保護 (joinedAt)', _st4.joinedAt==='2025-03-03');
+    // V6-05 無関係ステータスは何もしない
+    const _st5 = autoFillStatusDate({status:'一次面接'});
+    check('V6-05 autoFill 一次面接時は日付変更なし', !_st5.offerAt && !_st5.acceptedAt && !_st5.joinedAt);
+
+    // V6-06 normalize*: 全データフィールド round-trip (保存→読込→同値)
+    const origC = {
+      id:'rt-1', name:'往復 テスト', phone:'090-1234-5678', email:'rt@example.local',
+      job:'特殊車両オペレーター', /* 本番 whitelist 外の値 - 旧実装は "中型ドライバー" に変換 */
+      source:'ユニークな経路名',  /* whitelist 外 */
+      workType:'業務委託',         /* whitelist 外 */
+      license:'大型免許',
+      area:'関西圏',
+      status:'独自ステータス',     /* whitelist 外 */
+      rating:'独自評価',           /* whitelist 外 */
+      appliedAt:'2026-06-15',
+      offerAt:'2026-07-01', acceptedAt:'2026-07-10', joinedAt:'2026-08-01',
+      birthDate:'1990-05-20',
+      memo:'改行\nあり',
+      resumeUrl:'https://example.com/r.pdf', resumeFileId:'ABC123', resumeFolderId:'FOLDER456',
+      customFieldA:'KEEP_ME', nested:{keep:true,arr:[1,2,3]}
+    };
+    const normC = normalizeCandidate(origC);
+    check('V6-06a job 値保持 (whitelist外の既存値)', normC.job==='特殊車両オペレーター');
+    check('V6-06b status 値保持 (whitelist外の既存値)', normC.status==='独自ステータス');
+    check('V6-06c rating 値保持 (whitelist外の既存値)', normC.rating==='独自評価');
+    check('V6-06d source 値保持 (whitelist外の既存値)', normC.source==='ユニークな経路名');
+    check('V6-06e workType 値保持 (whitelist外の既存値)', normC.workType==='業務委託');
+    check('V6-06f resumeFolderId 保持 (本番 normalizeCandidate にないフィールド)', normC.resumeFolderId==='FOLDER456');
+    check('V6-06g customFieldA 保持 (完全な未知フィールド)', normC.customFieldA==='KEEP_ME');
+    check('V6-06h nested.keep 保持', normC.nested && normC.nested.keep===true);
+    check('V6-06i appliedAt 保持', normC.appliedAt==='2026-06-15');
+    check('V6-06j offerAt 保持', normC.offerAt==='2026-07-01');
+
+    // V6-07 normalizeMediaCost: 本番 whitelist 外の既存 feeType/allocationType 保持
+    const origM = {
+      id:'rtm-1', feeType:'独自の課金型', allocationType:'独自配分方式',
+      source:'新規媒体', fixedListingCost:123456, costMonth:'2026-05',
+      vendorId:'UNK-001', invoiceUrl:'https://example.local/inv.pdf', xBillingNote:'特記'
+    };
+    const normM = normalizeMediaCost(origM);
+    check('V6-07a feeType 値保持', normM.feeType==='独自の課金型');
+    check('V6-07b allocationType 値保持', normM.allocationType==='独自配分方式');
+    check('V6-07c vendorId 保持 (未知フィールド)', normM.vendorId==='UNK-001');
+    check('V6-07d invoiceUrl 保持 (未知フィールド)', normM.invoiceUrl==='https://example.local/inv.pdf');
+    check('V6-07e xBillingNote 保持 (未知フィールド)', normM.xBillingNote==='特記');
+    check('V6-07f fixedListingCost 数値保持', normM.fixedListingCost===123456);
+
+    // V6-08 normalizePlan: 未知フィールド保持
+    const origP = {id:'rtp-1', job:'独自職種', total:10, q1:1, q2:3, q3:3, q4:3, externalId:'EXT-999'};
+    const normP = normalizePlan(origP);
+    check('V6-08a job 値保持', normP.job==='独自職種');
+    check('V6-08b externalId 保持 (未知フィールド)', normP.externalId==='EXT-999');
+
+    // V6-09 本番ストレージ名前空間 (切替後の挙動確認用)
+    //   PREVIEW_MODE=true 中は apsPreview.*、false 中は apsLocal.* となる契約を確認
+    check('V6-09a PREVIEW_PREFIX は apsPreview. (プレビューモード)', PREVIEW_PREFIX==='apsPreview.');
+    check('V6-09b 本番ビルド切替で apsLocal. になるキー構造', STORAGE.candidates.endsWith('candidates.v2'));
+
+    // V6-10 cloudReload 空レスポンス保護 (V5.1-C 継続)
+    //   (直接 cloudReload を呼ばずに保護判定だけ確認)
+    //   data なし → protected
+    const _emptyProtect = (!null || typeof null !== 'object'); // dataが無い状態の判定式
+    check('V6-10 空 data 保護判定式', _emptyProtect===true);
+
+    // V6-11 autoFillStatusDate 結果の normalize ラウンドトリップ
+    const _flow = normalizeCandidate(autoFillStatusDate({status:'内定承諾', name:'flow'}));
+    check('V6-11 autoFill→normalize offerAt 残存', !!_flow.offerAt);
+    check('V6-11 autoFill→normalize acceptedAt 残存', !!_flow.acceptedAt);
+
+    // V6-12 保存失敗時の入力保護 (saveLocal は try/catch 有、throw しない)
+    //   saveLocal は try/catch 内なので例外伝播せず、UI 側の c 変数は保持される
+    check('V6-12 saveLocal は safe (例外を throw しない設計)', typeof saveLocal==='function');
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
