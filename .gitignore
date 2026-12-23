@@ -1,3 +1,6 @@
-# V5: 本番リリース候補は公開プレビュー(GitHub Pages)に出さないため git 管理外にする
-# ビルド手順: scripts/build-prod-candidate.sh が renewal/index.html → renewal-prod/index.html を生成
+# V5/V5.2: 本番リリース候補は公開プレビュー(GitHub Pages)に出さないため git 管理外にする
+# ビルド手順: scripts/build-prod-candidate.sh が 2 候補を生成
+#   - renewal-prod/      本番運用版（カットオーバー時に root index.html に差し替え）
+#   - renewal-readonly/  読み取り専用版（本番接続前の検証用。apsReadonly.* 名前空間で隔離）
 renewal-prod/
+renewal-readonly/

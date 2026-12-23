@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>APS データ比較ツール（V5.2 / PII非出力）</title>
+<style>
+  :root {
+    --fg:#111; --muted:#6b7280; --bg:#f6f7f9; --card:#fff;
+    --border:#e5e7eb; --accent:#0b62d1; --ok:#047857; --ng:#b91c1c; --warn:#b45309;
+  }
+  * { box-sizing:border-box }
+  body { font: 14px/1.6 -apple-system,BlinkMacSystemFont,'Noto Sans JP','Yu Gothic UI',sans-serif;
+         background:var(--bg); color:var(--fg); margin:0; padding:24px; }
+  h1 { margin:0 0 8px; font-size:20px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .warn-box { background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:10px 12px;
+              border-radius:6px; margin:12px 0; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:8px;
+          padding:16px; margin:16px 0; }
+  .card h2 { font-size:15px; margin:0 0 10px; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .drop { border:2px dashed var(--border); border-radius:6px; padding:16px; text-align:center;
+          background:#fafbfc; cursor:pointer; transition:all .15s; }
+  .drop:hover { border-color:var(--accent); background:#f0f6ff; }
+  .drop.has-file { border-color:var(--ok); background:#ecfdf5; }
+  .drop input { display:none; }
+  button { font: inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--border);
+           background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { padding:6px 10px; border-bottom:1px solid var(--border); text-align:left; }
+  th { background:#f9fafb; font-weight:600; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; }
+  .pill.ok { background:#dcfce7; color:var(--ok); }
+  .pill.ng { background:#fee2e2; color:var(--ng); }
+  .pill.warn { background:#fef3c7; color:var(--warn); }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:3px; font-size:12px; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  .num-cell-ok { color:var(--ok); font-weight:600; }
+  .num-cell-ng { color:var(--ng); font-weight:600; }
+</style>
+</head>
+<body>
+
+<h1>APS データ比較ツール</h1>
+<p class="muted">V5.2 本番切替検証用。2 つの JSON バックアップを突き合わせ、件数・ID・フィールド・集計値の差分を算出します。</p>
+
+<div class="warn-box">
+  <strong>プライバシー保護：</strong>
+  このツールは <b>ブラウザ内のみ</b> で動作します（ネットワーク送信なし）。
+  比較結果レポートには <b>件数・ID・フィールド名・集計数値のみ</b> を出力し、
+  <b>氏名・電話番号・メール・住所・履歴書URL</b> は一切出力しません。
+  レポートを他者と共有する場合も PII を見ることなく共有できます。
+</div>
+
+<div class="card">
+  <h2>1. 比較する 2 ファイルを選択</h2>
+  <div class="grid">
+    <div>
+      <div class="muted" style="margin-bottom:6px">A（旧 / 現行本番）</div>
+      <label class="drop" id="dropA">
+        <input type="file" accept="application/json,.json" id="fileA" />
+        <div id="dropA-label">ここにドロップ / クリックで選択</div>
+      </label>
+    </div>
+    <div>
+      <div class="muted" style="margin-bottom:6px">B（新 / 読取専用候補のエクスポート or リニューアル版）</div>
+      <label class="drop" id="dropB">
+        <input type="file" accept="application/json,.json" id="fileB" />
+        <div id="dropB-label">ここにドロップ / クリックで選択</div>
+      </label>
+    </div>
+  </div>
+  <div style="margin-top:16px;display:flex;gap:10px;align-items:center">
+    <button class="primary" id="btnCompare" disabled>比較を実行</button>
+    <button id="btnClear">リセット</button>
+    <span class="muted" id="statusLabel"></span>
+  </div>
+</div>
+
+<div id="result"></div>
+
+<script>
+'use strict';
+
+// ------------------------------------------------------------------
+// 比較対象のデータ構造
+// ------------------------------------------------------------------
+const ARRAYS = ['candidates','plans','mediaCosts','mediaCommitPlans'];
+const OBJECTS = ['halfYearMediaTargets'];
+// レポートに絶対出力してはいけない PII キー（部分一致）
+const PII_KEYS = ['name','phone','email','address','resumeUrl','resumeFolderId','resumeFileId','birthDate','birthday','note','memo'];
+function isPII(key){
+  const k = String(key).toLowerCase();
+  return PII_KEYS.some(p => k.includes(p.toLowerCase()));
+}
+
+// ------------------------------------------------------------------
+// ファイル管理
+// ------------------------------------------------------------------
+let fileA = null, fileB = null, dataA = null, dataB = null;
+
+document.getElementById('fileA').addEventListener('change', e => loadFile(e.target.files[0], 'A'));
+document.getElementById('fileB').addEventListener('change', e => loadFile(e.target.files[0], 'B'));
+document.getElementById('btnCompare').addEventListener('click', runCompare);
+document.getElementById('btnClear').addEventListener('click', () => { location.reload(); });
+
+function loadFile(f, side){
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if(side === 'A'){ fileA = f.name; dataA = parsed; }
+      else { fileB = f.name; dataB = parsed; }
+      document.getElementById('drop'+side).classList.add('has-file');
+      document.getElementById('drop'+side+'-label').innerHTML =
+        `<strong>${f.name}</strong><br><span class="muted">${(f.size/1024).toFixed(1)} KB</span>`;
+      document.getElementById('btnCompare').disabled = !(dataA && dataB);
+      setStatus('');
+    } catch(err) {
+      setStatus('JSON パースエラー：'+err.message, true);
+    }
+  };
+  reader.readAsText(f);
+}
+
+function setStatus(msg, isError){
+  const el = document.getElementById('statusLabel');
+  el.textContent = msg || '';
+  el.style.color = isError ? 'var(--ng)' : 'var(--muted)';
+}
+
+// ------------------------------------------------------------------
+// データ正規化（データ本体には触らず、比較用のサマリーだけ作る）
+// ------------------------------------------------------------------
+function extractArray(root, key){
+  // 保存形式: { candidates:[...] } もしくは { data:{ candidates:[...] } } もしくは直接配列
+  if(Array.isArray(root)) return key === 'candidates' ? root : [];
+  if(root && Array.isArray(root[key])) return root[key];
+  if(root && root.data && Array.isArray(root.data[key])) return root.data[key];
+  return [];
+}
+function extractObject(root, key){
+  if(root && typeof root[key] === 'object' && !Array.isArray(root[key])) return root[key];
+  if(root && root.data && typeof root.data[key] === 'object' && !Array.isArray(root.data[key])) return root.data[key];
+  return null;
+}
+
+// ------------------------------------------------------------------
+// 比較ロジック
+// ------------------------------------------------------------------
+function runCompare(){
+  setStatus('比較中...');
+  const res = document.getElementById('result');
+  res.innerHTML = '';
+
+  const sections = [];
+
+  // --- 各配列の件数 / ID 一致 / フィールド一致 ---
+  ARRAYS.forEach(key => {
+    const a = extractArray(dataA, key);
+    const b = extractArray(dataB, key);
+    sections.push(renderArrayCompare(key, a, b));
+  });
+
+  // --- halfYearMediaTargets ---
+  const hoA = extractObject(dataA, 'halfYearMediaTargets');
+  const hoB = extractObject(dataB, 'halfYearMediaTargets');
+  sections.push(renderHalfYearCompare(hoA, hoB));
+
+  // --- 候補者 集計値（職種・ステータス・評価・媒体別） ---
+  sections.push(renderAggregateCompare(extractArray(dataA,'candidates'), extractArray(dataB,'candidates')));
+
+  // --- 採用費用 月次集計 ---
+  sections.push(renderCostAggregateCompare(extractArray(dataA,'mediaCosts'), extractArray(dataB,'mediaCosts')));
+
+  // --- 既存データ外の未知 / 新規フィールド検出 ---
+  sections.push(renderUnknownFieldSummary(extractArray(dataA,'candidates'), extractArray(dataB,'candidates')));
+
+  res.innerHTML = sections.join('');
+  setStatus('完了');
+}
+
+function pill(ok, label){
+  return `<span class="pill ${ok?'ok':'ng'}">${label||(ok?'OK':'差分あり')}</span>`;
+}
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderArrayCompare(key, a, b){
+  const idsA = new Set(a.map(x => x && x.id).filter(Boolean));
+  const idsB = new Set(b.map(x => x && x.id).filter(Boolean));
+  const onlyA = [...idsA].filter(x => !idsB.has(x));
+  const onlyB = [...idsB].filter(x => !idsA.has(x));
+  const common = [...idsA].filter(x => idsB.has(x));
+
+  // 各レコードのフィールドキーを集計（PII キー除外）
+  const keysA = new Set();
+  const keysB = new Set();
+  a.forEach(r => r && Object.keys(r).forEach(k => keysA.add(k)));
+  b.forEach(r => r && Object.keys(r).forEach(k => keysB.add(k)));
+  const keyOnlyA = [...keysA].filter(k => !keysB.has(k));
+  const keyOnlyB = [...keysB].filter(k => !keysA.has(k));
+  const keyBoth = [...keysA].filter(k => keysB.has(k));
+
+  // 共通 ID のフィールド値一致率（PII キー除外、JSON.stringify で簡易比較）
+  let fieldDiffs = 0;
+  let fieldCompared = 0;
+  const byIdA = new Map(a.map(x => [x && x.id, x]));
+  const byIdB = new Map(b.map(x => [x && x.id, x]));
+  const diffKeyCounts = {};
+  common.forEach(id => {
+    const ra = byIdA.get(id), rb = byIdB.get(id);
+    if(!ra || !rb) return;
+    const allKeys = new Set([...Object.keys(ra), ...Object.keys(rb)]);
+    allKeys.forEach(k => {
+      fieldCompared++;
+      const va = JSON.stringify(ra[k] == null ? null : ra[k]);
+      const vb = JSON.stringify(rb[k] == null ? null : rb[k]);
+      if(va !== vb){
+        fieldDiffs++;
+        diffKeyCounts[k] = (diffKeyCounts[k]||0) + 1;
+      }
+    });
+  });
+
+  const emptyCountA = a.filter(r => r && (r.id == null || r.id === '')).length;
+  const emptyCountB = b.filter(r => r && (r.id == null || r.id === '')).length;
+
+  const diffKeyRows = Object.entries(diffKeyCounts)
+    .sort((x,y)=>y[1]-x[1]).slice(0,20)
+    .map(([k,v]) => `<tr><td>${esc(k)} ${isPII(k)?'<span class="pill warn">PII</span>':''}</td><td class="num">${v}</td></tr>`)
+    .join('');
+
+  return `
+    <div class="card">
+      <h2>${esc(key)} ${pill(a.length === b.length && onlyA.length === 0 && onlyB.length === 0 && fieldDiffs === 0)}</h2>
+      <table>
+        <tr><th>項目</th><th class="num">A（旧）</th><th class="num">B（新）</th><th class="num">差分</th></tr>
+        <tr><td>総件数</td><td class="num">${a.length}</td><td class="num">${b.length}</td>
+            <td class="num ${a.length===b.length?'num-cell-ok':'num-cell-ng'}">${b.length-a.length}</td></tr>
+        <tr><td>ID 空レコード</td><td class="num">${emptyCountA}</td><td class="num">${emptyCountB}</td><td class="num">${emptyCountB-emptyCountA}</td></tr>
+        <tr><td>共通 ID 件数</td><td class="num" colspan="2">${common.length}</td><td class="num">—</td></tr>
+        <tr><td>A のみに存在</td><td class="num" colspan="2">${onlyA.length}</td><td class="num ${onlyA.length===0?'num-cell-ok':'num-cell-ng'}">${onlyA.length}</td></tr>
+        <tr><td>B のみに存在</td><td class="num" colspan="2">${onlyB.length}</td><td class="num ${onlyB.length===0?'num-cell-ok':'num-cell-ng'}">${onlyB.length}</td></tr>
+        <tr><td>フィールド数</td><td class="num">${keysA.size}</td><td class="num">${keysB.size}</td><td class="num">${keysB.size-keysA.size}</td></tr>
+        <tr><td>共通フィールド数</td><td class="num" colspan="2">${keyBoth.length}</td><td class="num">—</td></tr>
+        <tr><td>A のみ存在フィールド</td><td colspan="3">${keyOnlyA.map(esc).map(k=>isPII(k)?`<code>${k}</code> <span class="pill warn">PII</span>`:`<code>${k}</code>`).join(' ')||'—'}</td></tr>
+        <tr><td>B のみ存在フィールド</td><td colspan="3">${keyOnlyB.map(esc).map(k=>isPII(k)?`<code>${k}</code> <span class="pill warn">PII</span>`:`<code>${k}</code>`).join(' ')||'—'}</td></tr>
+        <tr><td>共通 ID × 全フィールド比較</td><td class="num" colspan="2">比較 ${fieldCompared}</td><td class="num ${fieldDiffs===0?'num-cell-ok':'num-cell-ng'}">差分 ${fieldDiffs}</td></tr>
+      </table>
+      ${diffKeyRows ? `<details><summary>差分が多いフィールド TOP20（値は非出力）</summary>
+        <table style="margin-top:8px"><tr><th>フィールド</th><th class="num">差分件数</th></tr>${diffKeyRows}</table>
+      </details>` : ''}
+      <details><summary>ID 不一致サンプル（IDのみ、最大20件ずつ表示）</summary>
+        <div style="margin-top:8px">
+          <div><strong>A のみ:</strong> ${onlyA.slice(0,20).map(esc).join(', ')||'なし'}</div>
+          <div style="margin-top:4px"><strong>B のみ:</strong> ${onlyB.slice(0,20).map(esc).join(', ')||'なし'}</div>
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function renderHalfYearCompare(a, b){
+  if(!a && !b) return `<div class="card"><h2>halfYearMediaTargets</h2><div class="muted">両ファイルに存在しないためスキップ</div></div>`;
+  const tA = (a && a.targets) || {};
+  const tB = (b && b.targets) || {};
+  const keysA = Object.keys(tA), keysB = Object.keys(tB);
+  const common = keysA.filter(k => keysB.includes(k));
+  let diffs = 0;
+  common.forEach(k => {
+    if(JSON.stringify(tA[k]) !== JSON.stringify(tB[k])) diffs++;
+  });
+  return `
+    <div class="card">
+      <h2>halfYearMediaTargets ${pill(diffs===0 && keysA.length===keysB.length)}</h2>
+      <table>
+        <tr><th>項目</th><th class="num">A</th><th class="num">B</th><th class="num">差</th></tr>
+        <tr><td>periodStart</td><td colspan="2">${esc(a?.periodStart||'—')} / ${esc(b?.periodStart||'—')}</td>
+            <td>${(a?.periodStart)===(b?.periodStart)?pill(true):pill(false)}</td></tr>
+        <tr><td>periodEnd</td><td colspan="2">${esc(a?.periodEnd||'—')} / ${esc(b?.periodEnd||'—')}</td>
+            <td>${(a?.periodEnd)===(b?.periodEnd)?pill(true):pill(false)}</td></tr>
+        <tr><td>targets キー数</td><td class="num">${keysA.length}</td><td class="num">${keysB.length}</td>
+            <td class="num ${keysA.length===keysB.length?'num-cell-ok':'num-cell-ng'}">${keysB.length-keysA.length}</td></tr>
+        <tr><td>共通キーの値差分</td><td class="num" colspan="2">共通 ${common.length}</td>
+            <td class="num ${diffs===0?'num-cell-ok':'num-cell-ng'}">${diffs}</td></tr>
+      </table>
+    </div>
+  `;
+}
+
+function renderAggregateCompare(a, b){
+  const agg = (list, key) => {
+    const o = {};
+    list.forEach(r => { const v = (r && r[key]) || '(未設定)'; o[v] = (o[v]||0)+1; });
+    return o;
+  };
+  const diffTable = (title, aObj, bObj) => {
+    const keys = new Set([...Object.keys(aObj), ...Object.keys(bObj)]);
+    const rows = [...keys].sort().map(k => {
+      const va = aObj[k]||0, vb = bObj[k]||0;
+      return `<tr><td>${esc(k)}</td><td class="num">${va}</td><td class="num">${vb}</td>
+              <td class="num ${va===vb?'num-cell-ok':'num-cell-ng'}">${vb-va}</td></tr>`;
+    }).join('');
+    let totalDiff = 0;
+    keys.forEach(k => totalDiff += Math.abs((aObj[k]||0)-(bObj[k]||0)));
+    return `<details ${totalDiff===0?'':'open'}><summary>${esc(title)} ${pill(totalDiff===0)}</summary>
+      <table style="margin-top:6px"><tr><th>区分</th><th class="num">A</th><th class="num">B</th><th class="num">差</th></tr>${rows}</table></details>`;
+  };
+  return `
+    <div class="card">
+      <h2>候補者 集計比較（PII非出力）</h2>
+      ${diffTable('職種別', agg(a,'job'), agg(b,'job'))}
+      ${diffTable('ステータス別', agg(a,'status'), agg(b,'status'))}
+      ${diffTable('評価別', agg(a,'rating'), agg(b,'rating'))}
+      ${diffTable('媒体別', agg(a,'source'), agg(b,'source'))}
+      ${diffTable('雇用形態別', agg(a,'workType'), agg(b,'workType'))}
+    </div>
+  `;
+}
+
+function renderCostAggregateCompare(a, b){
+  const byMonth = list => {
+    const o = {};
+    list.forEach(r => {
+      if(!r) return;
+      const ym = (r.month||'').toString().slice(0,7) || '(未設定)';
+      const total = Number(r.amount)||Number(r.total)||0;
+      o[ym] = (o[ym]||0) + total;
+    });
+    return o;
+  };
+  const mA = byMonth(a), mB = byMonth(b);
+  const keys = [...new Set([...Object.keys(mA), ...Object.keys(mB)])].sort();
+  const rows = keys.map(k => {
+    const va = mA[k]||0, vb = mB[k]||0;
+    return `<tr><td>${esc(k)}</td><td class="num">${va.toLocaleString()}</td><td class="num">${vb.toLocaleString()}</td>
+            <td class="num ${va===vb?'num-cell-ok':'num-cell-ng'}">${(vb-va).toLocaleString()}</td></tr>`;
+  }).join('');
+  let totalA = 0, totalB = 0;
+  Object.values(mA).forEach(v=>totalA+=v); Object.values(mB).forEach(v=>totalB+=v);
+  return `
+    <div class="card">
+      <h2>採用費用 月次集計 ${pill(totalA === totalB)}</h2>
+      <table>
+        <tr><th>月</th><th class="num">A 合計 (円)</th><th class="num">B 合計 (円)</th><th class="num">差</th></tr>
+        ${rows}
+        <tr style="font-weight:600;background:#f9fafb">
+          <td>合計</td><td class="num">${totalA.toLocaleString()}</td><td class="num">${totalB.toLocaleString()}</td>
+          <td class="num ${totalA===totalB?'num-cell-ok':'num-cell-ng'}">${(totalB-totalA).toLocaleString()}</td>
+        </tr>
+      </table>
+    </div>
+  `;
+}
+
+function renderUnknownFieldSummary(a, b){
+  // V5.1 正規化後の既知フィールド一覧
+  const KNOWN = new Set(['id','appliedAt','name','job','source','workType','status','rating',
+    'phone','email','address','birthDate','interviewAt','interviewMemo','offerAt','acceptedAt','joinedAt',
+    'noshowAt','declineAt','note','resumeUrl','resumeFileId','resumeFolderId','resumeUploadedAt',
+    'createdAt','updatedAt']);
+  const unknown = (list) => {
+    const o = {};
+    list.forEach(r => {
+      if(!r) return;
+      Object.keys(r).forEach(k => {
+        if(!KNOWN.has(k)) o[k] = (o[k]||0)+1;
+      });
+    });
+    return o;
+  };
+  const uA = unknown(a), uB = unknown(b);
+  const keys = [...new Set([...Object.keys(uA), ...Object.keys(uB)])].sort();
+  if(keys.length === 0) return `<div class="card"><h2>未知フィールド検出</h2><div class="muted">既知フィールド以外は検出されませんでした</div></div>`;
+  const rows = keys.map(k => {
+    const va = uA[k]||0, vb = uB[k]||0;
+    let verdict;
+    if(va === vb && va > 0) verdict = pill(true, '両方保持');
+    else if(va > 0 && vb === 0) verdict = pill(false, '新版で消失');
+    else if(va === 0 && vb > 0) verdict = pill(true, '新規追加');
+    else verdict = pill(va===vb, va===vb ? '一致' : '件数差');
+    return `<tr><td><code>${esc(k)}</code> ${isPII(k)?'<span class="pill warn">PII</span>':''}</td>
+            <td class="num">${va}</td><td class="num">${vb}</td>
+            <td>${verdict}</td></tr>`;
+  }).join('');
+  return `
+    <div class="card">
+      <h2>未知フィールド検出（candidates）</h2>
+      <p class="muted">V5.1 の normalize passthrough 以降、未知フィールドは保持される設計。A にあり B で消失している項目があれば保存ロジックに問題がある可能性があります。</p>
+      <table>
+        <tr><th>フィールド名</th><th class="num">A 出現数</th><th class="num">B 出現数</th><th>判定</th></tr>
+        ${rows}
+      </table>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

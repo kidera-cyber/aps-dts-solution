@@ -912,8 +912,11 @@ table.data th{padding:10px 14px;font-size:12px}
         <span class="dot"></span>
         <span id="syncText">クラウド同期：停止中</span>
       </span>
+      <!-- @dev:begin preview-buttons -->
       <button class="topbar-btn" id="btnSeed" title="サンプルデータを投入">サンプル投入</button>
       <button class="topbar-btn" id="btnClear" title="検証データを全消去">データクリア</button>
+      <!-- @dev:end -->
+      <!-- @dev:placeholder preview-buttons -->
     </header>
     <section class="content" id="pageRoot"></section>
   </div>
@@ -1043,6 +1046,12 @@ async function __realCallCloud(action, payload){
      window.__APS_READONLY__ = true
    を起動時フラグまたは localStorage 'aps_cloud_mode' = 'read_only' で設定する。
 */
+/* V5.2-D: 読み取り専用モード強化
+   Allowlist 方式: 既知の読み取り系 action のみ許可、未知 action は拒否。
+   書込は allowlist に含めない → save / uploadResume も自動的に拒否される。
+   READONLY_LOCK: ロック後は setReadOnly(false) で解除できない（build-time で有効化可能）。
+*/
+const READ_ACTIONS = new Set(['ping','diagnose','load']);
 const WRITE_ACTIONS = new Set(['save','uploadResume']);
 function __isReadOnlyFlag(){
   try{
@@ -1051,8 +1060,14 @@ function __isReadOnlyFlag(){
   }catch{}
   return false;
 }
+function __isReadOnlyLocked(){
+  try{
+    if(typeof window !== 'undefined' && window.__APS_READONLY_LOCKED__ === true) return true;
+  }catch{}
+  return false;
+}
 function __cloudMode(){
-  if(__isReadOnlyFlag()) return 'read_only';
+  if(__isReadOnlyFlag() || __isReadOnlyLocked()) return 'read_only';
   if(PREVIEW_MODE) return 'preview-mock';
   return 'production';
 }
@@ -1060,11 +1075,15 @@ function __cloudMode(){
 const CLOUD_ADAPTER = {
   get mode(){ return __cloudMode(); },
   async callCloud(action, payload){
-    // 読み取り専用モードでは save / uploadResume を物理的に拒否
-    if(__cloudMode() === 'read_only' && WRITE_ACTIONS.has(action)){
-      const msg = `[READONLY] 書込系 action "${action}" は読み取り専用モードでは実行できません。本番切替前の検証中です。`;
-      console.warn(msg);
-      throw new Error(msg);
+    const mode = __cloudMode();
+    if(mode === 'read_only'){
+      // 読み取り専用: allowlist 外の全 action を拒否（未知 action も含む）
+      if(!READ_ACTIONS.has(action)){
+        const reason = WRITE_ACTIONS.has(action) ? '書込系' : '未許可';
+        const msg = `[READONLY] ${reason} action "${action}" は読み取り専用モードでは実行できません。許可: ${Array.from(READ_ACTIONS).join(',')}`;
+        console.warn(msg);
+        throw new Error(msg);
+      }
     }
     const res = PREVIEW_MODE ? await mockGasCall(action, payload) : await __realCallCloud(action, payload);
     // 契約統一: ok:false / 本体なし は常に例外化（本番 callCloud と同じ）
@@ -1077,17 +1096,26 @@ const CLOUD_ADAPTER = {
     if(PREVIEW_MODE) return false;
     return !!(__cloudReadString(CLOUD_API_URL_KEY) && __cloudReadString(CLOUD_API_KEY_KEY));
   },
-  isReadOnly(){ return __isReadOnlyFlag(); },
+  isReadOnly(){ return __isReadOnlyFlag() || __isReadOnlyLocked(); },
+  isReadOnlyLocked(){ return __isReadOnlyLocked(); },
   setReadOnly(on){
+    if(__isReadOnlyLocked() && !on){
+      const msg = '[READONLY] ロック済みのため解除できません。本番運用版への切替が必要です。';
+      console.warn(msg);
+      throw new Error(msg);
+    }
     try{ localStorage.setItem('aps_cloud_mode', on ? 'read_only' : 'read_write'); }catch{}
     if(typeof window !== 'undefined') window.__APS_READONLY__ = !!on;
-  }
+  },
+  listAllowedActions(){ return Array.from(READ_ACTIONS); }
 };
 
+/* @dev:begin mockGasCall */
 /* ---------------- Preview-only mock GAS (never used in production) ----------------
    モックは PREVIEW_MODE=true の時のみ呼ばれる。
    __APS_MOCK_FORCE_ERROR__ をウィンドウに設定すると、該当 action で意図的に失敗を返して
    異常系テスト（HTTP 風エラー・HTML 返却・ネットワーク断相当）を再現できる。
+   本番/読み取り専用ビルドでは物理的に削除される（build-prod-candidate.sh --strip-dev）。
 ---------------------------------------------------------------------------------- */
 function mockGasCall(action, payload){
   const t0 = Date.now();
@@ -1115,6 +1143,8 @@ function mockGasCall(action, payload){
     return {ok:false, error:'unknown action: '+action};
   });
 }
+/* @dev:end */
+/* @dev:placeholder mockGasCall */
 // nowDateTime は後述の共通ユーティリティを使用
 
 /* ---------------- Constants (ported from production, unchanged) ---------------- */
@@ -1550,7 +1580,12 @@ async function uploadResumeToCloud(file, applicantName){
   return res.resume; // { fileName, url, fileId, uploadedAt }
 }
 
-/* ---------------- Sample seed (NOT real applicant data) ---------------- */
+/* @dev:begin seedData */
+/* ---------------- Sample seed (NOT real applicant data) ----------------
+   本番/読み取り専用ビルドでは物理的に削除される。
+   init() 側で PREVIEW_MODE ガード済みなので prod では到達しないが、
+   DevTools から手動で呼ばれる可能性を物理的に断つ。
+---------------------------------------------------------------------- */
 function seedData(){
   const seedCandidates = [
     { name:'検証 太郎', phone:'090-0000-0001', email:'test1@example.local', job:'中型ドライバー', source:'indeed',
@@ -1631,6 +1666,8 @@ function seedData(){
   saveLocal();
   toast('サンプルデータを投入しました（本番データ非使用）', 'success');
 }
+/* @dev:end */
+/* @dev:placeholder seedData */
 
 /* ---------------- Aggregation (ported, unchanged behavior) ---------------- */
 function getCandidateAppliedYM(c){ return c&&c.appliedAt ? c.appliedAt.slice(0,7) : ''; }
@@ -4041,7 +4078,7 @@ function renderData(){
   $('fImpJson').onchange = e => importJSON(e.target.files[0]);
   $('fImpPdf').onchange = e => importPDFInvoice(e.target.files[0]);
   $('btnPasteText').onclick = openPasteInvoiceDialog;
-  document.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>loadTestFixture(b.dataset.seed)));
+  document.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>{ if(typeof loadTestFixture==='function') loadTestFixture(b.dataset.seed); }));
   $('btnResetAll').onclick = ()=>{
     if(!confirmDangerous('プレビューデータを全消去', 'すべての応募者・計画・媒体費用・半期目標をリセットします。本番データには影響しません。', 'リセットする')) return;
     candidates=[]; plans=[]; mediaCosts=[]; mediaCommitPlans=[]; halfYearMediaTargets=JSON.parse(JSON.stringify(HALFYEAR_DEFAULT));
@@ -4205,7 +4242,8 @@ function parseInvoiceText(text, fileName){
   return base;
 }
 
-/* ---- 検証用データ生成 ---- */
+/* @dev:begin loadTestFixture */
+/* ---- 検証用データ生成（本番ビルドでは物理削除） ---- */
 function loadTestFixture(kind){
   const confirmMsg = {
     '0':'データを完全に0件状態にします',
@@ -4252,6 +4290,8 @@ function loadTestFixture(kind){
   }
   saveLocal(); handleRoute(); toast('検証データを投入しました','success');
 }
+/* @dev:end */
+/* @dev:placeholder loadTestFixture */
 
 /* ============================================================================
    PAGE: システム設定
@@ -4287,6 +4327,7 @@ function renderSettings(){
         <dt>API Key</dt><dd><span class="chip chip-green">なし</span></dd>
       </div>
     </div>
+    <!-- @dev:begin regression-card -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>回帰テスト</h3></div>
       <div class="stack">
@@ -4297,6 +4338,8 @@ function renderSettings(){
         <div id="regressionResult"></div>
       </div>
     </div>
+    <!-- @dev:end -->
+    <!-- @dev:placeholder regression-card -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>クラウド接続診断（モック）</h3>
         <small class="muted">本番切替時の互換性を事前に確認します</small></div>
@@ -4338,8 +4381,9 @@ function renderSettings(){
       out.textContent = `✗ ${action} エラー：\n`+e.message;
     }
   }));
-  $('btnRunRegression').addEventListener('click', ()=>{
-    const r = runRegressionChecks();
+  const _btnRun = document.getElementById('btnRunRegression');
+  if(_btnRun) _btnRun.addEventListener('click', ()=>{
+    const r = (typeof runRegressionChecks === 'function') ? runRegressionChecks() : {pass:0,fail:0,total:0,results:[]};
     $('regressionResult').innerHTML = `
       <div class="notice ${r.fail===0?'info':'warn'}" style="margin-top:10px">
         <strong>${r.pass}/${r.total} passed / ${r.fail} failed</strong>
@@ -4573,9 +4617,11 @@ function init(){
   $('modalCancel').addEventListener('click', closeModal);
   $('modalBackdrop').addEventListener('click', e=>{ if(e.target.id==='modalBackdrop') closeModal(); });
   $('modalSave').addEventListener('click', ()=>{ if(modalState && modalState.onSave) modalState.onSave(); });
-  // Topbar actions
-  $('btnSeed').addEventListener('click', ()=>{ if(confirm('サンプルデータを再投入しますか？（既存プレビューデータは上書きされます）')){ seedData(); handleRoute(); } });
-  $('btnClear').addEventListener('click', ()=>{
+  // Topbar actions (preview-only; 本番ビルドではボタン自体が HTML から削除されている)
+  const _btnSeed = document.getElementById('btnSeed');
+  if(_btnSeed) _btnSeed.addEventListener('click', ()=>{ if(confirm('サンプルデータを再投入しますか？（既存プレビューデータは上書きされます）')){ seedData(); handleRoute(); } });
+  const _btnClear = document.getElementById('btnClear');
+  if(_btnClear) _btnClear.addEventListener('click', ()=>{
     if(!confirm('プレビューデータを全消去します。本番データには影響しません。実行しますか？')) return;
     candidates=[]; plans=[]; mediaCosts=[]; mediaCommitPlans=[]; halfYearMediaTargets=JSON.parse(JSON.stringify(HALFYEAR_DEFAULT));
     saveLocal(); handleRoute(); toast('プレビューデータを消去しました', 'success');
@@ -4586,6 +4632,7 @@ function init(){
   window.addEventListener('hashchange', handleRoute);
   handleRoute();
 }
+/* @dev:begin APS_PREVIEW-expose */
 window.APS_PREVIEW = { // expose for regression test / production bridge design
   get candidates(){return candidates;}, get plans(){return plans;},
   get mediaCosts(){return mediaCosts;}, get halfYearMediaTargets(){return halfYearMediaTargets;},
@@ -4610,9 +4657,13 @@ window.APS_PREVIEW = { // expose for regression test / production bridge design
   // regression harness entry point (see docs/REGRESSION_TEST_REPORT.md)
   runRegressionChecks
 };
+/* @dev:end */
+/* @dev:placeholder APS_PREVIEW-expose */
+/* @dev:begin runRegressionChecks */
 /* ============================================================================
    Regression test harness — exposed on APS_PREVIEW.runRegressionChecks()
    Runs all 17 Part I cases on fixtures and returns pass/fail summary.
+   本番ビルドでは物理削除される（DevTools からも呼び出し不可）。
    ============================================================================ */
 function runRegressionChecks(){
   const results=[];
@@ -4926,6 +4977,8 @@ function runRegressionChecks(){
   return {pass, fail, total:results.length, results};
 }
 function filterCandidatesForTest(){ return candidates; }
+/* @dev:end */
+/* @dev:placeholder runRegressionChecks */
 window.addEventListener('DOMContentLoaded', init);
 })();
 </script>
