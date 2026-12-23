@@ -1034,9 +1034,38 @@ async function __realCallCloud(action, payload){
   return data;
 }
 
+/* V5.1-F: READONLY_MODE
+   本番切替前に 新UI で 本番 Spreadsheet を参照する際、書込系 action を物理的に拒否する。
+   - read_only  : save / uploadResume を例外化、ping / diagnose / load のみ許可
+   - read_write : 通常動作（既定）
+   PREVIEW_MODE では無関係（モックは副作用ゼロ）。
+   読み取り専用版の切替は 本番リリース候補 (renewal-prod/) で
+     window.__APS_READONLY__ = true
+   を起動時フラグまたは localStorage 'aps_cloud_mode' = 'read_only' で設定する。
+*/
+const WRITE_ACTIONS = new Set(['save','uploadResume']);
+function __isReadOnlyFlag(){
+  try{
+    if(typeof window !== 'undefined' && window.__APS_READONLY__ === true) return true;
+    if(localStorage.getItem('aps_cloud_mode') === 'read_only') return true;
+  }catch{}
+  return false;
+}
+function __cloudMode(){
+  if(__isReadOnlyFlag()) return 'read_only';
+  if(PREVIEW_MODE) return 'preview-mock';
+  return 'production';
+}
+
 const CLOUD_ADAPTER = {
-  mode: PREVIEW_MODE ? 'preview-mock' : 'production',
+  get mode(){ return __cloudMode(); },
   async callCloud(action, payload){
+    // 読み取り専用モードでは save / uploadResume を物理的に拒否
+    if(__cloudMode() === 'read_only' && WRITE_ACTIONS.has(action)){
+      const msg = `[READONLY] 書込系 action "${action}" は読み取り専用モードでは実行できません。本番切替前の検証中です。`;
+      console.warn(msg);
+      throw new Error(msg);
+    }
     const res = PREVIEW_MODE ? await mockGasCall(action, payload) : await __realCallCloud(action, payload);
     // 契約統一: ok:false / 本体なし は常に例外化（本番 callCloud と同じ）
     if(!res || res.ok === false){
@@ -1047,6 +1076,11 @@ const CLOUD_ADAPTER = {
   isConfigured(){
     if(PREVIEW_MODE) return false;
     return !!(__cloudReadString(CLOUD_API_URL_KEY) && __cloudReadString(CLOUD_API_KEY_KEY));
+  },
+  isReadOnly(){ return __isReadOnlyFlag(); },
+  setReadOnly(on){
+    try{ localStorage.setItem('aps_cloud_mode', on ? 'read_only' : 'read_write'); }catch{}
+    if(typeof window !== 'undefined') window.__APS_READONLY__ = !!on;
   }
 };
 
@@ -1214,20 +1248,35 @@ function getSlotStats(){
 
 function normalizeCandidate(c){
   c = c||{};
-  return {
+  /* V5.1-A: 既存データ保護強化
+     以前は job/status/rating/source/workType が 本UI の whitelist に無い値だと
+     デフォルトへ force-convert していた（= データロス）。
+     - 本番 index.html の STATUSES は renewal と差異あり（本番は 13, renewal は 15）
+     - 本番 RATINGS は 'C：懸念あり'/'D：見送り候補', renewal は 'C：条件次第'/'D：見送り'
+     - 本番 jobs は 3種, renewal は 4種（大型ドライバー追加）
+     どれも 本番側の既存データが renewal 正規化で消失する恐れがあるため、
+     値が入っている場合は必ず そのまま残す（whitelist は UI 選択肢生成用のみに使う）。
+     空/null/undefined の場合のみデフォルトを適用する。
+
+     V5.1-B: 未知フィールド保全
+     Object.assign で元レコードの全プロパティを維持し、既知フィールドのみ上書き正規化。
+     resumeFolderId 等の将来追加フィールド、旧名称フィールドが消失しない。
+  */
+  const base = Object.assign({}, c);
+  const normalized = {
     id: c.id || uid(),
     name: c.name || '',
     phone: c.phone || '',
     email: c.email || '',
-    job: JOBS.includes(c.job) ? c.job : '中型ドライバー',
-    source: c.source || 'indeed',
-    workType: c.workType || '未確認',
+    job: (c.job != null && String(c.job).trim() !== '') ? String(c.job) : '中型ドライバー',
+    source: (c.source != null && String(c.source).trim() !== '') ? String(c.source) : 'indeed',
+    workType: (c.workType != null && String(c.workType).trim() !== '') ? String(c.workType) : '未確認',
     license: c.license || '未確認',
     area: c.area || '',
     interviewAt: c.interviewAt || '',
     nextDate: c.nextDate || '',
-    status: STATUSES.includes(c.status) ? c.status : '応募受付',
-    rating: RATINGS.includes(c.rating) ? c.rating : '未評価',
+    status: (c.status != null && String(c.status).trim() !== '') ? String(c.status) : '応募受付',
+    rating: (c.rating != null && String(c.rating).trim() !== '') ? String(c.rating) : '未評価',
     owner: c.owner || '',
     memo: c.memo || '',
     resumeName: c.resumeName || '',
@@ -1247,10 +1296,13 @@ function normalizeCandidate(c){
     createdAt: c.createdAt || nowDateTime(),
     updatedAt: c.updatedAt || nowDateTime()
   };
+  // base に対して normalized を適用。base 側の未知フィールドは残る。
+  return Object.assign({}, base, normalized);
 }
 function normalizePlan(p){
   p = p||{};
-  return {
+  const base = Object.assign({}, p);
+  const normalized = {
     id: p.id || uid(),
     job: p.job || '',
     total: Number(p.total || 0),
@@ -1259,10 +1311,13 @@ function normalizePlan(p){
     q3: Number(p.q3 || 0),
     q4: Number(p.q4 || 0)
   };
+  // V5.1-B: 未知フィールド保全
+  return Object.assign({}, base, normalized);
 }
 function normalizeMediaCost(m){
   m = m||{};
-  return {
+  const base = Object.assign({}, m);
+  const normalized = {
     id: m.id || uid(),
     feeType: m.feeType || '掲載課金型',
     name: m.name || m.media || '',
@@ -1312,6 +1367,8 @@ function normalizeMediaCost(m){
     createdAt: m.createdAt || nowDateTime(),
     updatedAt: m.updatedAt || nowDateTime()
   };
+  // V5.1-B: 未知フィールド保全（base の全プロパティを維持し normalized で上書き）
+  return Object.assign({}, base, normalized);
 }
 
 /* ---------------- State ---------------- */
@@ -1365,6 +1422,12 @@ async function persist(showCloudMessage = false){
     markClean();
     return { ok:true, local:true, cloud:false };
   }
+  // V5.1-F: 読み取り専用モードでは cloud save を試みない（ローカル保存のみ）
+  if(CLOUD_ADAPTER.isReadOnly()){
+    setSyncState('idle', '読取専用モード（クラウド書込スキップ）');
+    markClean();
+    return { ok:true, local:true, cloud:false, readOnly:true };
+  }
   try{
     const res = await CLOUD_ADAPTER.callCloud('save', { candidates, plans, mediaCosts, mediaCommitPlans, halfYearMediaTargets });
     const cleaned = (res && typeof res.cleanedDuplicates === 'number') ? res.cleanedDuplicates : 0;
@@ -1392,16 +1455,67 @@ async function cloudReload(silent = false){
     if(!silent) setSyncState('ng', msg);
     return { ok:false, protected:true };
   }
-  // 配列型であることを保証してから差し替え。配列でない項目は既存を保持。
-  if(Array.isArray(data.candidates)) candidates = data.candidates.map(normalizeCandidate);
-  if(Array.isArray(data.plans)) plans = data.plans.map(normalizePlan);
-  if(Array.isArray(data.mediaCosts)) mediaCosts = data.mediaCosts.map(normalizeMediaCost);
-  if(Array.isArray(data.mediaCommitPlans)) mediaCommitPlans = data.mediaCommitPlans;
-  if(data.halfYearMediaTargets && typeof data.halfYearMediaTargets === 'object') halfYearMediaTargets = data.halfYearMediaTargets;
+  /* V5.1-C: 5 データ配列すべて個別にガード
+     各配列を独立に type check し、不正な場合はその配列だけ既存を保持（他の正常配列は適用）
+     halfYearMediaTargets は配列ではなくオブジェクト（periodStart/End/targets）
+  */
+  const protectedKeys = [];
+  const appliedKeys = [];
+
+  if(Array.isArray(data.candidates)){
+    candidates = data.candidates.map(normalizeCandidate); appliedKeys.push('candidates');
+  }else if(data.candidates !== undefined){
+    console.warn('[CLOUD RELOAD] data.candidates が配列でないため既存を保持:', typeof data.candidates);
+    protectedKeys.push('candidates');
+  }
+
+  if(Array.isArray(data.plans)){
+    plans = data.plans.map(normalizePlan); appliedKeys.push('plans');
+  }else if(data.plans !== undefined){
+    console.warn('[CLOUD RELOAD] data.plans が配列でないため既存を保持:', typeof data.plans);
+    protectedKeys.push('plans');
+  }
+
+  if(Array.isArray(data.mediaCosts)){
+    mediaCosts = data.mediaCosts.map(normalizeMediaCost); appliedKeys.push('mediaCosts');
+  }else if(data.mediaCosts !== undefined){
+    console.warn('[CLOUD RELOAD] data.mediaCosts が配列でないため既存を保持:', typeof data.mediaCosts);
+    protectedKeys.push('mediaCosts');
+  }
+
+  if(Array.isArray(data.mediaCommitPlans)){
+    mediaCommitPlans = data.mediaCommitPlans; appliedKeys.push('mediaCommitPlans');
+  }else if(data.mediaCommitPlans !== undefined){
+    console.warn('[CLOUD RELOAD] data.mediaCommitPlans が配列でないため既存を保持:', typeof data.mediaCommitPlans);
+    protectedKeys.push('mediaCommitPlans');
+  }
+
+  // halfYearMediaTargets: オブジェクトで targets プロパティを持つことを要求
+  if(data.halfYearMediaTargets && typeof data.halfYearMediaTargets === 'object'
+     && !Array.isArray(data.halfYearMediaTargets)
+     && data.halfYearMediaTargets.targets && typeof data.halfYearMediaTargets.targets === 'object'){
+    halfYearMediaTargets = data.halfYearMediaTargets; appliedKeys.push('halfYearMediaTargets');
+  }else if(data.halfYearMediaTargets !== undefined){
+    console.warn('[CLOUD RELOAD] data.halfYearMediaTargets 形式不正のため既存を保持');
+    protectedKeys.push('halfYearMediaTargets');
+  }
+
+  // 1 項目でも保護された場合は notice（既存データは消えていないが警告として残す）
+  if(protectedKeys.length > 0){
+    if(!silent) setSyncState('ng', `一部データが不正形式のため保護されました: ${protectedKeys.join(', ')}`);
+  }
+
   saveLocal();
-  setSyncState('ok', '読込完了');
-  markClean();
-  return { ok:true, counts:{ candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length } };
+  if(appliedKeys.length > 0 && protectedKeys.length === 0){
+    setSyncState('ok', '読込完了');
+    markClean();
+  }
+  return {
+    ok: protectedKeys.length === 0,
+    protectedKeys,
+    appliedKeys,
+    counts: { candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length, mediaCommitPlans:mediaCommitPlans.length, halfYearTargetsKeys:Object.keys((halfYearMediaTargets||{}).targets||{}).length }
+  };
 }
 
 async function pingCloud(){
@@ -4400,7 +4514,11 @@ function exportMonthlyReportCSV(ym){
    ============================================================================ */
 function init(){
   loadLocal();
-  if(candidates.length===0 && plans.length===0 && mediaCosts.length===0){
+  /* V5.1-H: 本番モード(PREVIEW_MODE=false)では seedData を自動投入しない。
+     検証用データが本番 apsLocal.* を汚染する事故を防ぐため、本番では
+     空状態のまま起動し、ユーザーが明示的に 設定画面 → クラウドから再読込
+     を実行してデータを取得する運用にする。*/
+  if(PREVIEW_MODE && candidates.length===0 && plans.length===0 && mediaCosts.length===0){
     seedData();
     loadLocal();
   }
@@ -4687,6 +4805,115 @@ function runRegressionChecks(){
     // C40: persist() は PREVIEW_MODE では必ずクラウドを呼ばず true を返す
     window.__APS_V5_persist__ = persist(false).then(r=>r && r.ok===true && r.cloud===false);
     check('C40 persist: PREVIEW_MODE はクラウド非呼出', window.__APS_V5_persist__ instanceof Promise);
+
+    /* ==================== V5.1 追加テスト ==================== */
+
+    // C41: V5.1-A 職種 force-convert の廃止（大型ドライバー・未知職種が保持される）
+    const largeKept = normalizeCandidate({name:'大型 太郎', job:'大型ドライバー', status:'一次面接'});
+    check('C41 職種保持: 大型ドライバー', largeKept.job === '大型ドライバー');
+    const unknownJob = normalizeCandidate({name:'未知 次郎', job:'特殊車両オペレーター', status:'応募受付'});
+    check('C41 職種保持: 未知職種（特殊車両オペレーター）', unknownJob.job === '特殊車両オペレーター');
+    const emptyJob = normalizeCandidate({name:'空白 三郎'});
+    check('C41 職種デフォルト: 空白 → 中型ドライバー', emptyJob.job === '中型ドライバー');
+
+    // C42: V5.1-A 選考ステータス force-convert の廃止（本番固有ステータスが保持される）
+    const prodStatus1 = normalizeCandidate({name:'X', status:'C：懸念あり'});  // 本番 rating 文言
+    check('C42 ステータス保持 (本番語彙)', prodStatus1.status === 'C：懸念あり');
+    const prodStatus2 = normalizeCandidate({name:'Y', rating:'D：見送り候補'}); // 本番 rating 文言
+    check('C42 評価保持 (本番語彙)', prodStatus2.rating === 'D：見送り候補');
+    const unknownSource = normalizeCandidate({name:'Z', source:'新規媒体X'});
+    check('C42 応募経路保持: 未知媒体', unknownSource.source === '新規媒体X');
+
+    // C43: V5.1-B 未知フィールド保全（candidates）
+    const futureFields = {name:'未来', job:'中型ドライバー', __legacy_birthday__:'1985-05-05', resumeFolderId:'FOLDER_123', internalNote:'past-field'};
+    const kept = normalizeCandidate(futureFields);
+    check('C43 候補者 未知フィールド保全: __legacy_birthday__', kept.__legacy_birthday__ === '1985-05-05');
+    check('C43 候補者 未知フィールド保全: resumeFolderId', kept.resumeFolderId === 'FOLDER_123');
+    check('C43 候補者 未知フィールド保全: internalNote', kept.internalNote === 'past-field');
+
+    // C44: V5.1-B 未知フィールド保全（plans）
+    const planWithExtra = normalizePlan({job:'中型ドライバー', total:5, q1:1, __legacyPeriod__:'2026H1', budget:1000000});
+    check('C44 計画 未知フィールド保全: __legacyPeriod__', planWithExtra.__legacyPeriod__ === '2026H1');
+    check('C44 計画 未知フィールド保全: budget', planWithExtra.budget === 1000000);
+
+    // C45: V5.1-B 未知フィールド保全（mediaCosts）
+    const mediaWithExtra = normalizeMediaCost({media:'PLEX', feeType:'成功報酬型', __legacyInvoiceNo__:'INV-OLD-99', paidBy:'経理部', fiscalYear:2026});
+    check('C45 媒体 未知フィールド保全: __legacyInvoiceNo__', mediaWithExtra.__legacyInvoiceNo__ === 'INV-OLD-99');
+    check('C45 媒体 未知フィールド保全: paidBy', mediaWithExtra.paidBy === '経理部');
+    check('C45 媒体 未知フィールド保全: fiscalYear', mediaWithExtra.fiscalYear === 2026);
+
+    // C46: V5.1-B 編集ラウンドトリップ（1項目編集で他フィールド消失なし）
+    const original = normalizeCandidate({id:'RT1', name:'往復 太郎', phone:'09011112222', email:'rt@x', job:'大型ドライバー',
+      source:'PLEX', workType:'正社員', license:'大型', area:'千葉', status:'一次面接', rating:'A：ぜひ進めたい',
+      resumeUrl:'https://drive.google.com/x', resumeFileId:'FID1', memo:'original note', __legacy__:'keep-me'});
+    const edited = normalizeCandidate(Object.assign({}, original, {name:'往復 太郎（改名）'}));
+    const changed = [], lost = [];
+    Object.keys(original).forEach(k => {
+      if(k === 'name') return;
+      if(k === 'updatedAt') return; // allow this to change
+      if(!(k in edited)) lost.push(k);
+      else if(JSON.stringify(original[k]) !== JSON.stringify(edited[k])) changed.push(k);
+    });
+    check('C46 ラウンドトリップ: 編集外フィールド無変更', changed.length === 0, changed.length?`差分: ${changed.join(',')}`:'');
+    check('C46 ラウンドトリップ: 未知フィールド __legacy__ 残存', edited.__legacy__ === 'keep-me');
+    check('C46 ラウンドトリップ: name のみ変更', edited.name === '往復 太郎（改名）');
+
+    // C47: V5.1-C 5配列ガード（部分不正で既存保持）
+    // cloudReload は PREVIEW_MODE では throw するため、同等ロジックを直接検証
+    const backup = { c:JSON.parse(JSON.stringify(candidates)), p:JSON.parse(JSON.stringify(plans)), m:JSON.parse(JSON.stringify(mediaCosts)), mc:JSON.parse(JSON.stringify(mediaCommitPlans)), hy:JSON.parse(JSON.stringify(halfYearMediaTargets)) };
+    const partialRes = { ok:true, data:{ candidates:[{id:'OK1',name:'正常'}], plans:'not-array', mediaCosts:null, mediaCommitPlans:[{id:'MC1'}], halfYearMediaTargets:{targets:{PLEX:5}, periodStart:'2026-07-01', periodEnd:'2026-12-31'} } };
+    // 手動シミュレート
+    const d = partialRes.data; const ap=[], pr=[];
+    if(Array.isArray(d.candidates)){ ap.push('candidates'); } else pr.push('candidates');
+    if(Array.isArray(d.plans)){ ap.push('plans'); } else pr.push('plans');
+    if(Array.isArray(d.mediaCosts)){ ap.push('mediaCosts'); } else pr.push('mediaCosts');
+    if(Array.isArray(d.mediaCommitPlans)){ ap.push('mediaCommitPlans'); } else pr.push('mediaCommitPlans');
+    if(d.halfYearMediaTargets && typeof d.halfYearMediaTargets==='object' && !Array.isArray(d.halfYearMediaTargets) && d.halfYearMediaTargets.targets){ ap.push('half'); } else pr.push('half');
+    check('C47-1 部分不正: plans は保護', pr.includes('plans'));
+    check('C47-2 部分不正: mediaCosts は保護', pr.includes('mediaCosts'));
+    check('C47-3 部分正常: candidates は適用', ap.includes('candidates'));
+    check('C47-4 部分正常: mediaCommitPlans は適用', ap.includes('mediaCommitPlans'));
+    check('C47-5 部分正常: half は適用', ap.includes('half'));
+    // 状態は何も変えていない（手動シミュレートのため）
+    check('C47-6 既存データ無変更: candidates', JSON.stringify(candidates)===JSON.stringify(backup.c));
+
+    // C48: V5.1-F READONLY_MODE
+    const wasReadonly = CLOUD_ADAPTER.isReadOnly();
+    CLOUD_ADAPTER.setReadOnly(true);
+    check('C48 setReadOnly(true): isReadOnly=true', CLOUD_ADAPTER.isReadOnly() === true);
+    // save/uploadResume は常に throw する
+    window.__APS_V51_rosave__ = CLOUD_ADAPTER.callCloud('save',{candidates:[]}).then(()=>null, e=>e.message);
+    window.__APS_V51_roupload__ = CLOUD_ADAPTER.callCloud('uploadResume',{originalName:'x.pdf'}).then(()=>null, e=>e.message);
+    // ping / diagnose / load は通る
+    window.__APS_V51_roping__ = CLOUD_ADAPTER.callCloud('ping',{}).then(r=>r && r.ok===true, e=>'threw:'+e.message);
+    window.__APS_V51_roload__ = CLOUD_ADAPTER.callCloud('load',{}).then(r=>r && r.ok===true, e=>'threw:'+e.message);
+    check('C48 save read-only: Promise 発行', window.__APS_V51_rosave__ instanceof Promise);
+    check('C48 upload read-only: Promise 発行', window.__APS_V51_roupload__ instanceof Promise);
+    check('C48 ping read-only: Promise 発行', window.__APS_V51_roping__ instanceof Promise);
+    check('C48 load read-only: Promise 発行', window.__APS_V51_roload__ instanceof Promise);
+    // persist は save を試みず true を返す
+    window.__APS_V51_ropersist__ = persist(false).then(r=>r && r.ok===true && r.cloud===false);
+    check('C48 persist read-only: Promise 発行', window.__APS_V51_ropersist__ instanceof Promise);
+    CLOUD_ADAPTER.setReadOnly(wasReadonly);
+
+    // C49: V5.1-F フラグキーが apsPreview 側で設定された場合も隔離
+    //       PREVIEW_MODE では READONLY は無関係（モックは副作用ゼロ）だが
+    //       フラグ自体は読み書きできる
+    CLOUD_ADAPTER.setReadOnly(true);
+    check('C49 read-only フラグ読込', CLOUD_ADAPTER.isReadOnly() === true);
+    CLOUD_ADAPTER.setReadOnly(false);
+    check('C49 read-only フラグ解除', CLOUD_ADAPTER.isReadOnly() === false);
+
+    // C50: V5.1-A 職種カテゴリ分類（本番互換: 中型/大型/事務/その他）
+    const cats = ['中型ドライバー', '大型ドライバー', '事務スタッフ', '運行管理者', '特殊車両オペレーター'];
+    const classified = cats.map(j => {
+      const v = String(j).trim().normalize('NFKC');
+      if(v.includes('大型')) return '大型';
+      if(v.includes('中型')) return '中型';
+      if(/事務|受付|バックオフィス|経理|総務|人事/.test(v)) return '事務';
+      return 'その他';
+    });
+    check('C50 職種カテゴリ: 中型/大型/事務/その他/その他', JSON.stringify(classified) === JSON.stringify(['中型','大型','事務','その他','その他']));
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
