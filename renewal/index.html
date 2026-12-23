@@ -737,6 +737,130 @@ table.data tbody tr.row-selected td{color:var(--v3-ink)}
 .drawer-tab{color:var(--v3-ink-weak);font-weight:600}
 .drawer-tab.active{color:var(--v3-accent);border-bottom-color:var(--v3-accent)}
 
+/* ============================================================================
+   V4 Visual Quality Upgrade — information density, chart sizing, typography
+   Overrides V3 to address: tiny KPI numbers, small charts in big cards,
+   distant legends, over-wide trend charts, thin progress bars, loose spacing.
+   ============================================================================ */
+
+/* V4: KPI数値を主役に。高さをコンパクトに、数値大型、情報密度向上 */
+.kpi{padding:16px 18px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.kpi .k-label{font-size:12.5px;color:var(--v3-ink-weak);font-weight:600;letter-spacing:.01em;line-height:1.3}
+.kpi .k-value{font-size:36px;font-weight:700;color:var(--v3-ink);line-height:1;letter-spacing:-.025em;margin:2px 0}
+.kpi .k-value .k-unit{font-size:14px;color:var(--v3-ink-faint);font-weight:600;margin-left:3px}
+.kpi .k-sub{font-size:12px;color:var(--v3-ink-weak);line-height:1.3}
+.kpi .k-cta{font-size:11.5px;color:var(--v3-accent);font-weight:600;margin-top:2px}
+
+/* V4: KPI主要行の数値はさらに強調 */
+.kpi5 .kpi .k-value{font-size:40px}
+.kpi5 .kpi .k-label{font-size:13px}
+.kpi5 .kpi .k-sub{font-size:12px}
+
+/* V4: カード内部余白 統一 */
+.card{padding:18px 20px}
+.card-head{margin-bottom:12px}
+.card-head h3{font-size:17px;font-weight:700;color:var(--v3-ink);letter-spacing:-.005em}
+
+/* V4: ドーナツ大型化＋凡例グリッド近接配置 */
+.donut-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:4px 0}
+.donut-svg{flex-shrink:0}
+.donut-legend{display:grid;gap:6px;min-width:0}
+.donut-legend .dl-item{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:9px;align-items:center;font-size:13px;line-height:1.3;padding:3px 0;border-bottom:1px solid var(--v3-line-soft)}
+.donut-legend .dl-item:last-child{border-bottom:0}
+.donut-legend .dl-sw{width:12px;height:12px;border-radius:3px}
+.donut-legend .dl-label{color:var(--v3-ink);font-weight:600;font-size:12.5px;white-space:nowrap;overflow:visible;min-width:0;letter-spacing:-.01em}
+.donut-legend .dl-count{color:var(--v3-ink);font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;padding-left:8px}
+.donut-legend .dl-pct{color:var(--v3-ink-weak);font-size:12px;font-variant-numeric:tabular-nums;font-weight:600;min-width:38px;text-align:right}
+@media (max-width:1279px){ .donut-wrap{grid-template-columns:1fr;gap:12px;justify-items:center;text-align:left} .donut-legend{width:100%} }
+
+/* V4: ゲージ大型化＋数値を近接配置 */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+.gauge-svg{display:block}
+.gauge-value{text-align:center;margin-top:-30px}
+.gauge-value .gv-pct{font-size:40px;font-weight:700;color:var(--v3-ink);letter-spacing:-.02em;line-height:1}
+.gauge-value .gv-pct-unit{font-size:20px;color:var(--v3-ink-weak);margin-left:4px;font-weight:600}
+.gauge-value .gv-label{font-size:12.5px;color:var(--v3-ink-weak);margin-top:4px;font-weight:500}
+.gauge-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin-top:12px;padding-top:14px;border-top:1px solid var(--v3-line-soft)}
+.gauge-meta .gm-cell{text-align:center}
+.gauge-meta .gm-label{font-size:11px;color:var(--v3-ink-weak);font-weight:600;letter-spacing:.03em;text-transform:none}
+.gauge-meta .gm-val{font-size:20px;font-weight:700;color:var(--v3-ink);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.1}
+
+/* V4: プログレスバー太く＋ラベル大型化 */
+.hbar-list{display:flex;flex-direction:column;gap:14px}
+.hbar-item{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;min-width:0;padding:2px 0}
+.hbar-item .hb-label{font-size:13.5px;color:var(--v3-ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar-item .hb-track{background:var(--v3-surface-3);height:12px;border-radius:999px;position:relative;overflow:hidden}
+.hbar-item .hb-fill{position:absolute;left:0;top:0;bottom:0;background:var(--v3-accent);border-radius:999px;transition:width .3s}
+.hbar-item .hb-val{font-size:13.5px;color:var(--v3-ink);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;min-width:92px;text-align:right}
+.hbar-item .hb-val .hb-pct{color:var(--v3-ink-weak);font-weight:600;font-size:12px;margin-left:6px}
+
+/* V4: ファネル大型化 */
+.funnel-step{padding:16px 10px}
+.funnel-step .fn-count{font-size:28px;font-weight:700;color:var(--v3-nav);line-height:1.1;letter-spacing:-.02em}
+.funnel-step .fn-label{font-size:12.5px;color:var(--v3-ink-weak);font-weight:600;margin-top:6px}
+
+/* V4: アクションタイル大型化＋情報密度向上 */
+.action-tile{padding:14px 16px;grid-template-columns:40px 1fr auto;gap:12px;min-height:60px}
+.action-tile .at-icon{width:40px;height:40px;border-radius:10px}
+.action-tile .at-icon svg{width:20px;height:20px}
+.action-tile .at-label{font-size:12.5px;line-height:1.3}
+.action-tile .at-value{font-size:22px;font-weight:700;line-height:1.1;letter-spacing:-.01em;margin-top:2px}
+.action-tile .at-value .at-unit{font-size:12px;color:var(--v3-ink-weak);font-weight:600;margin-left:2px}
+.action-tile .at-sub{font-size:11.5px;color:var(--v3-ink-weak);text-align:right;line-height:1.3}
+
+/* V4: サイドバー文字サイズ適正化 */
+.nav-item{font-size:14px;padding:10px 20px;gap:12px}
+.nav-item .icon{width:20px;height:20px}
+.nav-item .icon svg{width:20px;height:20px}
+.nav-group-title{font-size:10.5px;padding:0 20px 7px}
+.sidebar-head .logo{font-size:17px}
+.sidebar-head{padding:18px 18px}
+
+/* V4: トップバー適正化 */
+.topbar{padding:13px 24px;min-height:56px}
+.topbar .breadcrumb{font-size:11.5px}
+.topbar .page-title{font-size:15.5px;margin-top:2px}
+
+/* V4: ページヘッダー */
+.page-head{margin-bottom:16px}
+.page-head h1{font-size:26px;line-height:1.2}
+.page-head .lead{font-size:13px;margin-top:5px}
+
+/* V4: compact KPI (応募者 7-col) 数値大型化 */
+.kpi-compact{padding:14px 16px;min-height:92px}
+.kpi-compact .kc-label{font-size:12px;color:var(--v3-ink-weak);font-weight:600}
+.kpi-compact .kc-value{font-size:28px;font-weight:700;line-height:1;letter-spacing:-.02em;margin-top:4px}
+.kpi-compact .kc-value .kc-unit{font-size:12px;margin-left:2px}
+.kpi-compact .kc-sub{font-size:11px;color:var(--v3-ink-faint);margin-top:4px}
+
+/* V4: ダッシュボード第3段の2カラム化 */
+.v4-trend{display:grid;gap:14px;grid-template-columns:2fr 1fr;margin-bottom:14px}
+@media (max-width:1279px){ .v4-trend{grid-template-columns:1fr} }
+
+/* V4: trend chart の縦横比を適正化 (card内で過大にならない) */
+.v4-trend-card{padding:18px 20px}
+.v4-trend-card .chart-wrap{margin-top:4px}
+.v4-trend-card svg{max-height:280px;width:100%;height:auto}
+
+/* V4: analytics chart cards — 複数を適切に並べる */
+.ana-trend-wrap svg{max-height:320px;width:100%;height:auto}
+
+/* V4: テーブル行高適正化 */
+table.data td{padding:12px 14px;font-size:13.5px;line-height:1.5}
+table.data th{padding:10px 14px;font-size:12px}
+
+/* V4: filter-row 整理 */
+.filter-row{padding:14px 16px;gap:12px}
+.filter-row .field label{font-size:11.5px}
+.filter-row input, .filter-row select{font-size:13px;padding:8px 10px}
+
+/* V4: ボタン適正化 */
+.btn{padding:9px 16px;font-size:13.5px;font-weight:600}
+.btn-small{padding:6px 11px;font-size:12px}
+
+/* V4: chip 視認性向上 */
+.chip{font-size:11.5px;padding:3px 10px;font-weight:700;border-radius:6px}
+
 /* Print styles (report page etc.) */
 @media print{
   :root{--prm-bg:#fff}
@@ -1525,8 +1649,8 @@ function closeDrawer(){
    V3 SVG chart helpers — pure, data-driven, no external deps
    ============================================================================ */
 function svgDonut(items, opts){
-  // items: [{label, value, color}]
-  const o = Object.assign({size:140, thickness:28, centerLabel:'', centerValue:''}, opts||{});
+  // V4: Larger default + better styling
+  const o = Object.assign({size:180, thickness:32, centerLabel:'', centerValue:'', centerSub:''}, opts||{});
   const total = items.reduce((s,i)=>s+Number(i.value||0),0);
   const r = (o.size - o.thickness) / 2;
   const cx = o.size/2, cy = o.size/2;
@@ -1537,22 +1661,23 @@ function svgDonut(items, opts){
     const pct = total>0 ? v/total : 0;
     const len = pct * C;
     const dash = `${len} ${C-len}`;
-    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="${o.thickness}" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="${o.thickness}" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`;
     offset += len;
     return el;
   }).join('');
-  const bg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--v3-surface-3)" stroke-width="${o.thickness}" />`;
-  const center = `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--v3-ink)">${escapeHTML(o.centerValue||'')}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--v3-ink-weak)">${escapeHTML(o.centerLabel||'')}</text>`;
+  const bg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--v3-surface-3)" stroke-width="${o.thickness}"/>`;
+  const centerValSize = Math.round(o.size * 0.18);
+  const centerLblSize = Math.round(o.size * 0.08);
+  const center = `<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="${centerValSize}" font-weight="700" fill="var(--v3-ink)" dominant-baseline="middle">${escapeHTML(o.centerValue||'')}</text><text x="${cx}" y="${cy+centerValSize*0.8}" text-anchor="middle" font-size="${centerLblSize}" font-weight="600" fill="var(--v3-ink-weak)">${escapeHTML(o.centerLabel||'')}</text>`;
   return `<svg class="donut-svg" width="${o.size}" height="${o.size}" viewBox="0 0 ${o.size} ${o.size}">${bg}${segs}${center}</svg>`;
 }
 function svgGauge(pct, opts){
-  // Semi-circle gauge, 0-100
-  const o = Object.assign({w:220, thickness:20, color:'var(--v3-accent)'}, opts||{});
-  const w = o.w, h = w/2 + 10, r = (w - o.thickness) / 2;
-  const cx = w/2, cy = w/2;
+  // V4: Larger default + thicker arc + cleaner shape
+  const o = Object.assign({w:240, thickness:24, color:'var(--v3-accent)'}, opts||{});
+  const w = o.w, h = w/2 + 14, r = (w - o.thickness) / 2;
+  const cx = w/2, cy = w/2 + 2;
   const clamped = Math.max(0, Math.min(100, Number(pct||0)));
-  // Semi-circle arc from 180 to 0 (left to right, top half)
-  const startAngle = Math.PI; // 180deg (left)
+  const startAngle = Math.PI;
   const endAngle = Math.PI - (clamped/100) * Math.PI;
   const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
   const x2 = cx + r * Math.cos(endAngle), y2 = cy + r * Math.sin(endAngle);
@@ -1567,8 +1692,8 @@ function svgGauge(pct, opts){
   </svg>`;
 }
 function svgAreaLine(series, opts){
-  // series: {labels:[], data:[{name,values,color,area}]}
-  const o = Object.assign({w:720, h:220, pad:{t:16,r:16,b:28,l:36}}, opts||{});
+  // V4: Better proportions (3:1 aspect), thicker lines, larger dots, larger labels
+  const o = Object.assign({w:640, h:260, pad:{t:20,r:20,b:34,l:44}}, opts||{});
   const {w,h,pad} = o;
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const labels = series.labels || [];
@@ -1579,26 +1704,25 @@ function svgAreaLine(series, opts){
   const stepX = n>1 ? iw/(n-1) : iw;
   const yScale = v => pad.t + ih - (v/niceMax)*ih;
   const xScale = i => pad.l + i*stepX;
-  // Y grid lines (5 steps)
-  const gridLines = Array.from({length:5}, (_,i)=>{
-    const v = Math.round(niceMax * (i+1)/5);
+  // Y grid lines (4 steps for cleaner look)
+  const gridLines = Array.from({length:4}, (_,i)=>{
+    const v = Math.round(niceMax * (i+1)/4);
     const y = yScale(v);
-    return `<line class="grid-line" x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}"/><text x="${pad.l-6}" y="${y+3}" text-anchor="end" font-size="10" fill="var(--v3-ink-faint)">${v}</text>`;
+    return `<line class="grid-line" x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/><text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${v}</text>`;
   }).join('');
-  // X labels
-  const xLabels = labels.map((lb,i)=>`<text x="${xScale(i)}" y="${pad.t+ih+16}" text-anchor="middle" font-size="10" fill="var(--v3-ink-weak)">${escapeHTML(lb)}</text>`).join('');
-  // Series paths
+  // X labels (larger font)
+  const xLabels = labels.map((lb,i)=>`<text x="${xScale(i)}" y="${pad.t+ih+20}" text-anchor="middle" font-size="12" fill="var(--v3-ink-mid)" font-weight="500">${escapeHTML(lb)}</text>`).join('');
+  // Series paths (thicker, better dots)
   const pathsHtml = series.data.map(d=>{
     const pts = d.values.map((v,i)=>`${xScale(i)},${yScale(v)}`).join(' L ');
     const linePath = `M ${pts}`;
-    const dots = d.values.map((v,i)=>`<circle cx="${xScale(i)}" cy="${yScale(v)}" r="3" fill="${d.color}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    const dots = d.values.map((v,i)=>`<circle cx="${xScale(i)}" cy="${yScale(v)}" r="4" fill="${d.color}" stroke="#fff" stroke-width="2"/>`).join('');
     const areaPath = d.area ? `M ${xScale(0)},${pad.t+ih} L ${pts} L ${xScale(n-1)},${pad.t+ih} Z` : '';
-    return `${areaPath ? `<path d="${areaPath}" fill="${d.color}" fill-opacity="0.1"/>` : ''}<path d="${linePath}" fill="none" stroke="${d.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+    return `${areaPath ? `<path d="${areaPath}" fill="${d.color}" fill-opacity="0.12"/>` : ''}<path d="${linePath}" fill="none" stroke="${d.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
   }).join('');
   return `<svg class="chart-svg" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${gridLines}${pathsHtml}${xLabels}</svg>`;
 }
 function svgHBar(items, opts){
-  // Horizontal bar (small inline usage) - rendered via .hbar-item HTML, keep for complex charts
   const o = Object.assign({}, opts||{});
   return items.map(it => {
     const pct = Math.min(100, Math.max(0, Number(it.pct||0)));
@@ -1752,16 +1876,16 @@ function renderDashboard(){
         <div class="card-head"><h3>応募経路別 構成</h3><a class="btn-link" href="#/analytics">分析 →</a></div>
         ${donutItems.length===0 ? '<div class="empty">応募経路データがありません</div>' : `
           <div class="donut-wrap">
-            ${svgDonut(donutItems, {size:140, thickness:26, centerValue:String(totalCount), centerLabel:'総応募'})}
+            ${svgDonut(donutItems, {size:168, thickness:30, centerValue:String(totalCount), centerLabel:'総応募'})}
             <div class="donut-legend">${donutItems.map(it=>{const pct=totalCount>0?Math.round(it.value/totalCount*100):0;return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`}).join('')}</div>
           </div>`}
       </div>
       <div class="card">
         <div class="card-head"><h3>採用目標達成率</h3><a class="btn-link" href="#/plan">詳細 →</a></div>
         <div class="gauge-wrap">
-          ${svgGauge(achieveRate, {w:220, thickness:22, color: achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
+          ${svgGauge(achieveRate, {w:240, thickness:26, color: achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
           <div class="gauge-value">
-            <div class="gv-pct">${achieveRate}<span style="font-size:18px;color:var(--v3-ink-weak);margin-left:4px">%</span></div>
+            <div class="gv-pct">${achieveRate}<span class="gv-pct-unit">%</span></div>
             <div class="gv-label">期間達成率</div>
           </div>
           <div class="gauge-meta">
@@ -1773,59 +1897,59 @@ function renderDashboard(){
       </div>
     </div>
 
-    <!-- 採用活動の推移（折線/面グラフ） -->
-    <div class="card" style="margin-bottom:14px">
-      <div class="card-head"><h3>採用活動の推移（直近6ヶ月）</h3>
-        <div style="display:flex;gap:14px;font-size:12px;color:var(--v3-ink-mid)">
-          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c1);border-radius:2px;vertical-align:middle;margin-right:5px"></span>応募</span>
-          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c3);border-radius:2px;vertical-align:middle;margin-right:5px"></span>面接</span>
-          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c4);border-radius:2px;vertical-align:middle;margin-right:5px"></span>内定承諾</span>
+    <!-- V4: 第3段 2カラム — 採用活動推移（左2fr）＋ 対応サマリー＋選考ファネル（右1fr） -->
+    <div class="v4-trend">
+      <div class="card v4-trend-card">
+        <div class="card-head"><h3>採用活動の推移（直近6ヶ月）</h3>
+          <div style="display:flex;gap:16px;font-size:12.5px;color:var(--v3-ink-mid);font-weight:600">
+            <span><span style="display:inline-block;width:12px;height:12px;background:#2563EB;border-radius:3px;vertical-align:middle;margin-right:6px"></span>応募</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#0D9488;border-radius:3px;vertical-align:middle;margin-right:6px"></span>面接</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#16A34A;border-radius:3px;vertical-align:middle;margin-right:6px"></span>内定承諾</span>
+          </div>
         </div>
-      </div>
-      ${svgAreaLine({labels:monthLabels, data:[
-        {name:'応募',values:monthlyApplied,color:'#2563EB',area:true},
-        {name:'面接',values:monthlyInterview,color:'#0D9488',area:false},
-        {name:'内定承諾',values:monthlyAccepted,color:'#16A34A',area:false}
-      ]}, {w:960, h:240})}
-    </div>
-
-    <!-- 選考ファネル + 対応サマリー -->
-    <div class="dash-funnel">
-      <div class="card">
-        <div class="card-head"><h3>選考ファネル</h3><a class="btn-link" href="#/pipeline">選考進捗 →</a></div>
-        <div class="funnel">
-          <div class="funnel-step"><div class="fn-count">${fn.応募}</div><div class="fn-label">応募</div></div>
-          <div class="funnel-step"><div class="fn-count">${fn.書類}</div><div class="fn-label">書類選考</div></div>
-          <div class="funnel-step"><div class="fn-count">${fn.面接}</div><div class="fn-label">面接</div></div>
-          <div class="funnel-step"><div class="fn-count">${fn.内定}</div><div class="fn-label">内定</div></div>
-          <div class="funnel-step"><div class="fn-count">${fn.承諾}</div><div class="fn-label">内定承諾</div></div>
-          <div class="funnel-step"><div class="fn-count">${fn.入社}</div><div class="fn-label">入社</div></div>
-        </div>
+        ${svgAreaLine({labels:monthLabels, data:[
+          {name:'応募',values:monthlyApplied,color:'#2563EB',area:true},
+          {name:'面接',values:monthlyInterview,color:'#0D9488',area:false},
+          {name:'内定承諾',values:monthlyAccepted,color:'#16A34A',area:false}
+        ]}, {w:640, h:260})}
       </div>
       <div class="card">
         <div class="card-head"><h3>対応が必要な業務</h3></div>
-        <div style="display:grid;gap:8px">
+        <div style="display:grid;gap:10px">
           <div class="action-tile ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
             <div class="at-icon">${ICONS.tasks}</div>
             <div class="at-body"><div class="at-label">新規応募・未対応</div><div class="at-value">${newUnhandled}<span class="at-unit">件</span></div></div>
-            <div class="at-sub">3日以内応募</div>
+            <div class="at-sub">3日以内</div>
           </div>
           <div class="action-tile ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
             <div class="at-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg></div>
             <div class="at-body"><div class="at-label">対応期限超過</div><div class="at-value">${overdue}<span class="at-unit">件</span></div></div>
-            <div class="at-sub">次回対応日超過</div>
+            <div class="at-sub">期限&lt;今日</div>
           </div>
           <div class="action-tile clickable" data-link="#/candidates?preset=todayInterview">
             <div class="at-icon">${ICONS.interviews}</div>
             <div class="at-body"><div class="at-label">本日の面接</div><div class="at-value">${todayInterviews}<span class="at-unit">件</span></div></div>
-            <div class="at-sub">今週 ${weekInterviews} 件</div>
+            <div class="at-sub">今週${weekInterviews}件</div>
           </div>
           <div class="action-tile ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
             <div class="at-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg></div>
             <div class="at-body"><div class="at-label">内定承諾待ち</div><div class="at-value">${awaitingAccept}<span class="at-unit">件</span></div></div>
-            <div class="at-sub">内定出し済み</div>
+            <div class="at-sub">内定出済</div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 選考ファネル -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><h3>選考ファネル</h3><a class="btn-link" href="#/pipeline">選考進捗を開く →</a></div>
+      <div class="funnel">
+        <div class="funnel-step"><div class="fn-count">${fn.応募}</div><div class="fn-label">応募</div></div>
+        <div class="funnel-step"><div class="fn-count">${fn.書類}</div><div class="fn-label">書類選考</div></div>
+        <div class="funnel-step"><div class="fn-count">${fn.面接}</div><div class="fn-label">面接</div></div>
+        <div class="funnel-step"><div class="fn-count">${fn.内定}</div><div class="fn-label">内定</div></div>
+        <div class="funnel-step"><div class="fn-count">${fn.承諾}</div><div class="fn-label">内定承諾</div></div>
+        <div class="funnel-step"><div class="fn-count">${fn.入社}</div><div class="fn-label">入社</div></div>
       </div>
     </div>
 
@@ -3106,51 +3230,56 @@ function openHalfYearEdit(){
    PAGE: 採用分析
    ============================================================================ */
 function svgTrendChart(trend){
-  // 2軸: 左=応募/面接/承諾 (棒グループ+ライン)、右=総費用（線）
-  const W=760, H=260, mL=50, mR=60, mT=16, mB=36;
+  // V4: 2軸グループ棒+費用線。より強いアスペクト比、太いバー、クリアな凡例
+  const W=720, H=320, mL=52, mR=68, mT=24, mB=42;
   const innerW=W-mL-mR, innerH=H-mT-mB;
   const n=trend.length; if(n===0) return '<div class="empty">データなし</div>';
   const maxBar=Math.max(1, ...trend.flatMap(t=>[t.applied,t.interview,t.accepted]));
   const maxCost=Math.max(1, ...trend.map(t=>t.cost));
-  const bw = Math.min(26, innerW/n/4);
   const grp = innerW/n;
-  const yTicks=5;
+  const bw = Math.max(4, Math.min(14, grp/4.2));
+  const yTicks=4;
   const svgParts=[];
-  // Grid
+  // Grid + 左軸ラベル
   for(let i=0;i<=yTicks;i++){
     const y=mT+innerH*i/yTicks;
-    svgParts.push(`<line class="grid-line" x1="${mL}" y1="${y}" x2="${mL+innerW}" y2="${y}"/>`);
+    svgParts.push(`<line class="grid-line" x1="${mL}" y1="${y}" x2="${mL+innerW}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/>`);
     const v=Math.round(maxBar*(yTicks-i)/yTicks);
-    svgParts.push(`<text class="axis-label" x="${mL-6}" y="${y+3}" text-anchor="end">${v}</text>`);
-    // right axis — cost
+    svgParts.push(`<text x="${mL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${v}</text>`);
     const vc=Math.round(maxCost*(yTicks-i)/yTicks);
-    svgParts.push(`<text class="axis-label" x="${mL+innerW+6}" y="${y+3}" text-anchor="start" fill="var(--prm-red-ink)">¥${vc.toLocaleString()}</text>`);
+    const vcText = vc >= 10000 ? `¥${Math.round(vc/10000)}万` : `¥${vc.toLocaleString()}`;
+    svgParts.push(`<text x="${mL+innerW+8}" y="${y+4}" text-anchor="start" font-size="11" fill="#1F3A5F" font-weight="500">${vcText}</text>`);
   }
-  // Bars (applied/interview/accepted)
-  const colors=['var(--prm-blue-accent)','var(--prm-amber-accent)','var(--prm-green-accent)'];
+  // 棒 (応募/面接/承諾) - V4パレット
+  const colors=['#2563EB','#0D9488','#16A34A'];
   const keys=['applied','interview','accepted'];
   trend.forEach((t,i)=>{
-    const x0=mL+grp*i + grp/2 - bw*1.5;
+    const x0=mL+grp*i + grp/2 - bw*1.6;
     keys.forEach((k,j)=>{
-      const v=t[k]; const h=innerH*(v/maxBar);
-      svgParts.push(`<rect class="bar" x="${x0+bw*j}" y="${mT+innerH-h}" width="${bw-2}" height="${h}" fill="${colors[j]}"><title>${t.ym} ${k}:${v}</title></rect>`);
+      const v=t[k]; const h = maxBar>0 ? innerH*(v/maxBar) : 0;
+      svgParts.push(`<rect x="${x0+bw*1.05*j}" y="${mT+innerH-h}" width="${bw}" height="${h}" rx="2" fill="${colors[j]}"><title>${t.ym} ${['応募','面接','承諾'][j]}:${v}</title></rect>`);
     });
-    svgParts.push(`<text class="axis-label" x="${mL+grp*i+grp/2}" y="${H-mB+16}" text-anchor="middle">${t.ym}</text>`);
+    // X軸ラベル — 短縮（12ヶ月分なので MM月のみ）
+    const [yr,mo] = t.ym.split('-');
+    const lbl = `${Number(mo)}月`;
+    svgParts.push(`<text x="${mL+grp*i+grp/2}" y="${H-mB+18}" text-anchor="middle" font-size="11" fill="var(--v3-ink-mid)" font-weight="500">${lbl}</text>`);
   });
-  // Cost line (right axis)
-  const pts=trend.map((t,i)=>{ const x=mL+grp*i+grp/2; const y=mT+innerH*(1-t.cost/maxCost); return [x,y]; });
+  // 費用線（右軸）V4ネイビー
+  const pts=trend.map((t,i)=>{ const x=mL+grp*i+grp/2; const y = maxCost>0 ? mT+innerH*(1-t.cost/maxCost) : mT+innerH; return [x,y]; });
   const path='M '+pts.map(p=>p.join(',')).join(' L ');
-  svgParts.push(`<path class="cost-line" d="${path}"/>`);
-  pts.forEach(p=>svgParts.push(`<circle class="cost-dot" cx="${p[0]}" cy="${p[1]}" r="3"/>`));
-  // Axes
-  svgParts.push(`<line class="axis" x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT+innerH}"/>`);
-  svgParts.push(`<line class="axis" x1="${mL}" y1="${mT+innerH}" x2="${mL+innerW}" y2="${mT+innerH}"/>`);
-  return `<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}">${svgParts.join('')}</svg></div>
-    <div class="chart-legend">
-      <span><span class="sw" style="background:var(--prm-blue-accent)"></span>応募</span>
-      <span><span class="sw" style="background:var(--prm-amber-accent)"></span>面接</span>
-      <span><span class="sw" style="background:var(--prm-green-accent)"></span>承諾</span>
-      <span><span class="sw" style="background:var(--prm-red)"></span>総費用（右軸）</span>
+  svgParts.push(`<path d="${path}" fill="none" stroke="#1F3A5F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+  pts.forEach(p=>svgParts.push(`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#1F3A5F" stroke="#fff" stroke-width="2"/>`));
+  // 軸線（非表示に近いよう控えめ）
+  svgParts.push(`<line x1="${mL}" y1="${mT+innerH}" x2="${mL+innerW}" y2="${mT+innerH}" stroke="var(--v3-line)" stroke-width="1"/>`);
+  // 軸単位
+  svgParts.push(`<text x="${mL}" y="${mT-8}" text-anchor="start" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（名）</text>`);
+  svgParts.push(`<text x="${mL+innerW}" y="${mT-8}" text-anchor="end" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（費用）</text>`);
+  return `<div class="chart-wrap"><svg class="chart-svg" width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${svgParts.join('')}</svg></div>
+    <div class="chart-legend" style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--v3-ink-mid);font-weight:600">
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#2563EB;border-radius:2px"></span>応募</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#0D9488;border-radius:2px"></span>面接</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#16A34A;border-radius:2px"></span>承諾</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:14px;height:3px;background:#1F3A5F"></span>総費用（右軸）</span>
     </div>`;
 }
 function svgBarChart(rows, labelKey, valueKey, color){
@@ -3259,16 +3388,16 @@ function renderAnalytics(){
         <div class="card-head"><h3>応募経路別 構成比</h3></div>
         ${donutData.length===0 ? '<div class="empty">データなし</div>' : `
           <div class="donut-wrap">
-            ${svgDonut(donutData, {size:160, thickness:30, centerValue:String(totalApplied), centerLabel:'総応募'})}
+            ${svgDonut(donutData, {size:200, thickness:38, centerValue:String(totalApplied), centerLabel:'総応募'})}
             <div class="donut-legend">${donutData.map(it=>{const pct=totalApplied>0?Math.round(it.value/totalApplied*100):0;return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`}).join('')}</div>
           </div>`}
       </div>
       <div class="card">
         <div class="card-head"><h3>採用目標達成率（期間）</h3></div>
         <div class="gauge-wrap">
-          ${svgGauge(achieveRate, {w:220, thickness:22, color:achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
+          ${svgGauge(achieveRate, {w:240, thickness:26, color:achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
           <div class="gauge-value">
-            <div class="gv-pct">${achieveRate}<span style="font-size:18px;color:var(--v3-ink-weak);margin-left:4px">%</span></div>
+            <div class="gv-pct">${achieveRate}<span class="gv-pct-unit">%</span></div>
             <div class="gv-label">${totalAccepted} / ${planTotalSum} 名</div>
           </div>
           <div class="gauge-meta">
