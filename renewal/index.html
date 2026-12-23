@@ -429,6 +429,303 @@ table.data th.sortable .sort-arrow{color:var(--prm-blue);margin-left:4px;font-si
 .topbar-hamburger{display:none;width:34px;height:34px;border:1px solid var(--prm-line);border-radius:8px;background:var(--prm-white);align-items:center;justify-content:center;flex-shrink:0;font-size:18px;color:var(--prm-ink-mid)}
 .topbar-hamburger:hover{background:var(--prm-sub-bg)}
 
+/* ============================================================================
+   V3 Enterprise Design System — overlays PRM tokens for cleaner SaaS aesthetic
+   Reference: HRConnex Recruitment Board / Diplotix Candidates / AIRecruit360 / Pipeline Kanban
+   Palette: cool neutral surfaces + navy primary + bright blue action + semantic status
+   ============================================================================ */
+:root{
+  --v3-app-bg:#F5F7FA;
+  --v3-surface:#FFFFFF;
+  --v3-surface-2:#F8FAFC;
+  --v3-surface-3:#F1F5F9;
+  --v3-ink:#172033;
+  --v3-ink-mid:#475569;
+  --v3-ink-weak:#64748B;
+  --v3-ink-faint:#94A3B8;
+  --v3-line:#E5EAF0;
+  --v3-line-soft:#EEF2F7;
+  --v3-nav:#1F3A5F;
+  --v3-nav-ink:#0F2440;
+  --v3-accent:#2563EB;
+  --v3-accent-dark:#1D4ED8;
+  --v3-accent-soft:#DBEAFE;
+  --v3-ok:#16A34A;
+  --v3-ok-ink:#166534;
+  --v3-ok-soft:#DCFCE7;
+  --v3-warn:#D97706;
+  --v3-warn-ink:#92400E;
+  --v3-warn-soft:#FEF3C7;
+  --v3-danger:#DC2626;
+  --v3-danger-ink:#991B1B;
+  --v3-danger-soft:#FEE2E2;
+  --v3-brand-red:#E60012;
+  --v3-teal:#0D9488;
+  --v3-teal-soft:#CCFBF1;
+  --v3-purple:#7C3AED;
+  --v3-purple-soft:#EDE9FE;
+  --v3-emerald:#059669;
+  --v3-emerald-soft:#D1FAE5;
+  /* Chart palette (categorical, high contrast) */
+  --v3-c1:#2563EB; --v3-c2:#1F3A5F; --v3-c3:#0D9488; --v3-c4:#16A34A;
+  --v3-c5:#D97706; --v3-c6:#8B5CF6; --v3-c7:#EC4899; --v3-c8:#64748B;
+  --v3-shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --v3-shadow-md:0 2px 8px rgba(15,23,42,.06);
+  --v3-shadow-lg:0 8px 24px rgba(15,23,42,.08);
+}
+
+/* === Surface overrides === */
+html,body{background:var(--v3-app-bg);color:var(--v3-ink)}
+
+/* Sidebar: white, navy ink */
+.sidebar{background:var(--v3-surface);border-right:1px solid var(--v3-line)}
+.sidebar-head{background:var(--v3-surface);color:var(--v3-ink);border-bottom:1px solid var(--v3-line);padding:16px 18px}
+.sidebar-head .logo{color:var(--v3-nav);font-weight:800;font-size:17px;letter-spacing:.01em}
+.sidebar-head .logo-sub{color:var(--v3-ink-faint);font-size:10px;letter-spacing:.14em;font-weight:700;margin-top:3px}
+.sidebar-head .collapse{color:var(--v3-ink-weak);background:var(--v3-surface-2);border-radius:6px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.sidebar-head .collapse:hover{background:var(--v3-surface-3);color:var(--v3-ink)}
+.nav-group-title{color:var(--v3-ink-faint);font-size:10px;font-weight:700;letter-spacing:.12em;padding:0 20px 6px;text-transform:uppercase}
+.nav-item{color:var(--v3-ink-mid);font-weight:500;font-size:13.5px;border-left:3px solid transparent;padding:9px 20px;gap:11px}
+.nav-item:hover{background:var(--v3-surface-2);color:var(--v3-ink);text-decoration:none}
+.nav-item.active{background:#EFF6FF;color:var(--v3-accent);border-left-color:var(--v3-accent);font-weight:700}
+.nav-item .icon{color:var(--v3-ink-faint);width:18px;height:18px}
+.nav-item.active .icon{color:var(--v3-accent)}
+.nav-item .icon svg{width:18px;height:18px;display:block}
+.sidebar-foot{color:var(--v3-ink-faint);font-size:10.5px;border-top:1px solid var(--v3-line-soft);padding:12px 20px}
+
+/* Topbar: cleaner */
+.topbar{background:var(--v3-surface);border-bottom:1px solid var(--v3-line);padding:12px 24px}
+.topbar .breadcrumb{color:var(--v3-ink-faint);font-size:11.5px}
+.topbar .page-title{color:var(--v3-ink);font-weight:700;font-size:15.5px}
+.sync-pill{background:var(--v3-surface-2);border-color:var(--v3-line);color:var(--v3-ink-weak);font-size:11.5px}
+.sync-pill.off .dot{background:var(--v3-warn)}
+.preview-badge{background:var(--v3-warn-soft);color:var(--v3-warn-ink);border-color:#FDE68A;font-weight:700}
+.topbar-btn{background:var(--v3-surface);border-color:var(--v3-line);color:var(--v3-ink-mid);font-weight:600}
+.topbar-btn:hover{background:var(--v3-surface-2);border-color:var(--v3-ink-faint)}
+.topbar-hamburger{border-color:var(--v3-line);color:var(--v3-ink-mid)}
+
+/* Content area */
+.page-head h1{color:var(--v3-ink);font-weight:700;font-size:26px;letter-spacing:-.015em}
+.page-head .lead{color:var(--v3-ink-weak);font-size:13.5px;margin-top:6px}
+
+/* === Cards === */
+.card{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;box-shadow:var(--v3-shadow-sm)}
+.card-head{margin-bottom:14px}
+.card-head h3{color:var(--v3-ink);font-size:16.5px;font-weight:700;letter-spacing:-.005em}
+.card-head .head-sub{color:var(--v3-ink-weak);font-size:12px}
+
+/* === KPI === */
+.kpi{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;box-shadow:var(--v3-shadow-sm);padding:16px 18px}
+.kpi .k-label{color:var(--v3-ink-weak);font-weight:600;font-size:12px;letter-spacing:0}
+.kpi .k-value{color:var(--v3-ink);font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.kpi .k-value .k-unit{color:var(--v3-ink-faint);font-weight:600;font-size:13px}
+.kpi .k-sub{color:var(--v3-ink-weak);font-size:11.5px}
+.kpi .k-cta{color:var(--v3-accent);font-size:11.5px;font-weight:600;margin-top:6px}
+.kpi.accent-navy{border-top:3px solid var(--v3-nav)}
+.kpi.accent-blue{border-top:3px solid var(--v3-accent)}
+.kpi.accent-teal{border-top:3px solid var(--v3-teal)}
+.kpi.accent-green{border-top:3px solid var(--v3-ok)}
+.kpi.accent-amber{border-top:3px solid var(--v3-warn)}
+.kpi.urgent{border-top:3px solid var(--v3-danger)}
+.kpi.urgent .k-value{color:var(--v3-danger-ink)}
+.kpi.clickable:hover{border-color:var(--v3-accent);box-shadow:var(--v3-shadow-md)}
+
+/* === KPI with trend delta === */
+.kpi-delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin-top:4px}
+.kpi-delta.up{background:var(--v3-ok-soft);color:var(--v3-ok-ink)}
+.kpi-delta.down{background:var(--v3-danger-soft);color:var(--v3-danger-ink)}
+.kpi-delta.flat{background:var(--v3-surface-3);color:var(--v3-ink-weak)}
+
+/* === Compact KPI (dashboard 6-col row) === */
+.kpi-compact{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:10px;padding:12px 14px;box-shadow:var(--v3-shadow-sm);min-width:0}
+.kpi-compact .kc-label{color:var(--v3-ink-weak);font-size:11.5px;font-weight:600}
+.kpi-compact .kc-value{color:var(--v3-ink);font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin-top:2px}
+.kpi-compact .kc-value .kc-unit{color:var(--v3-ink-faint);font-size:12px;font-weight:600;margin-left:2px}
+.kpi-compact .kc-sub{color:var(--v3-ink-faint);font-size:10.5px;margin-top:3px}
+.kpi-compact.urgent{border-top:2px solid var(--v3-danger)}
+
+/* === Action tiles V3 === */
+.action-tile{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:10px;box-shadow:var(--v3-shadow-sm)}
+.action-tile:hover{border-color:var(--v3-accent);box-shadow:var(--v3-shadow-md)}
+.action-tile.urgent{border-left:4px solid var(--v3-danger)}
+.action-tile .at-icon{background:var(--v3-accent-soft);color:var(--v3-accent)}
+.action-tile.urgent .at-icon{background:var(--v3-danger-soft);color:var(--v3-danger)}
+.action-tile .at-icon svg{width:18px;height:18px}
+.action-tile .at-label{color:var(--v3-ink-weak);font-weight:600}
+.action-tile .at-value{color:var(--v3-ink);font-weight:700}
+.action-tile.urgent .at-value{color:var(--v3-danger-ink)}
+
+/* === Buttons === */
+.btn-primary{background:var(--v3-accent);color:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(37,99,235,.2)}
+.btn-primary:hover{background:var(--v3-accent-dark)}
+.btn-ghost{background:var(--v3-surface);color:var(--v3-ink);border-color:var(--v3-line);font-weight:600}
+.btn-ghost:hover{background:var(--v3-surface-2);border-color:var(--v3-ink-faint)}
+.btn-link{color:var(--v3-accent);font-weight:600}
+.btn-navy{background:var(--v3-nav);color:#fff;border-color:transparent}
+.btn-navy:hover{background:var(--v3-nav-ink)}
+
+/* === Chips === */
+.chip{font-weight:600;font-size:11px;padding:3px 10px}
+.chip-blue{background:var(--v3-accent-soft);color:#1E40AF;border-color:#BFDBFE}
+.chip-green{background:var(--v3-ok-soft);color:var(--v3-ok-ink);border-color:#86EFAC}
+.chip-teal{background:var(--v3-teal-soft);color:#115E59;border-color:#5EEAD4}
+.chip-amber{background:var(--v3-warn-soft);color:var(--v3-warn-ink);border-color:#FDE68A}
+.chip-red{background:var(--v3-danger-soft);color:var(--v3-danger-ink);border-color:#FECACA}
+.chip-indigo{background:var(--v3-purple-soft);color:#5B21B6;border-color:#C4B5FD}
+.chip-navy{background:#E0E7FF;color:var(--v3-nav);border-color:#C7D2FE}
+.chip-gray{background:var(--v3-surface-3);color:var(--v3-ink-mid);border-color:var(--v3-line)}
+
+/* === Tables === */
+.table-wrap{border:1px solid var(--v3-line);border-radius:10px;background:var(--v3-surface);box-shadow:var(--v3-shadow-sm)}
+table.data th{background:var(--v3-surface-2);color:var(--v3-ink-weak);font-weight:600;font-size:12px;border-bottom:1px solid var(--v3-line);padding:11px 14px;text-transform:none;letter-spacing:0}
+table.data td{padding:13px 14px;border-bottom:1px solid var(--v3-line-soft);color:var(--v3-ink);font-size:13.5px}
+table.data tbody tr:hover{background:var(--v3-surface-2)}
+
+/* === Filter row === */
+.filter-row{background:var(--v3-surface);border-color:var(--v3-line);box-shadow:var(--v3-shadow-sm);border-radius:12px}
+.filter-row .field label{color:var(--v3-ink-weak);font-size:11px;font-weight:600}
+.filter-row input,.filter-row select{border-color:var(--v3-line);color:var(--v3-ink);font-size:13px;padding:8px 10px}
+.filter-row input:focus,.filter-row select:focus{outline:2px solid var(--v3-accent-soft);border-color:var(--v3-accent)}
+
+/* === Progress bars (refined) === */
+.bar{background:var(--v3-surface-3);height:8px}
+.bar>span{background:var(--v3-accent)}
+.bar.good>span{background:var(--v3-ok)}
+.bar.warn>span{background:var(--v3-warn)}
+.bar.danger>span{background:var(--v3-danger)}
+
+/* === Funnel refined === */
+.funnel-step{background:var(--v3-surface);border:1px solid var(--v3-line);box-shadow:var(--v3-shadow-sm)}
+.funnel-step .fn-count{color:var(--v3-nav);font-size:24px;font-weight:700}
+.funnel-step .fn-label{color:var(--v3-ink-weak);font-size:11.5px;font-weight:600}
+
+/* === Horizontal bar list (採用枠別進捗 etc.) === */
+.hbar-list{display:flex;flex-direction:column;gap:12px}
+.hbar-item{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;min-width:0}
+.hbar-item .hb-label{font-size:13px;color:var(--v3-ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar-item .hb-track{background:var(--v3-surface-3);height:10px;border-radius:999px;position:relative;overflow:hidden}
+.hbar-item .hb-fill{position:absolute;left:0;top:0;bottom:0;background:var(--v3-accent);border-radius:999px;transition:width .3s}
+.hbar-item .hb-fill.good{background:var(--v3-ok)}
+.hbar-item .hb-fill.warn{background:var(--v3-warn)}
+.hbar-item .hb-fill.danger{background:var(--v3-danger)}
+.hbar-item .hb-fill.navy{background:var(--v3-nav)}
+.hbar-item .hb-val{font-size:12.5px;color:var(--v3-ink-mid);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.hbar-item .hb-val .hb-split{color:var(--v3-ink-faint);font-weight:500;margin:0 2px}
+.hbar-item .hb-val .hb-pct{color:var(--v3-ink-faint);font-weight:500;font-size:11.5px;margin-left:4px}
+
+/* === Donut chart === */
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.donut-svg{flex-shrink:0}
+.donut-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.donut-legend .dl-item{display:grid;grid-template-columns:10px 1fr auto auto;gap:8px;align-items:center;font-size:12px}
+.donut-legend .dl-sw{width:10px;height:10px;border-radius:2px}
+.donut-legend .dl-label{color:var(--v3-ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donut-legend .dl-count{color:var(--v3-ink-mid);font-variant-numeric:tabular-nums;font-weight:700}
+.donut-legend .dl-pct{color:var(--v3-ink-faint);font-size:11px;font-variant-numeric:tabular-nums}
+
+/* === Gauge (semi-circle) === */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.gauge-svg{display:block}
+.gauge-value{text-align:center}
+.gauge-value .gv-pct{font-size:36px;font-weight:700;color:var(--v3-ink);letter-spacing:-.02em;line-height:1}
+.gauge-value .gv-label{font-size:12px;color:var(--v3-ink-weak);margin-top:4px}
+.gauge-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px;padding-top:12px;border-top:1px solid var(--v3-line-soft)}
+.gauge-meta .gm-cell{text-align:center}
+.gauge-meta .gm-label{font-size:10.5px;color:var(--v3-ink-weak);font-weight:600}
+.gauge-meta .gm-val{font-size:16px;font-weight:700;color:var(--v3-ink);margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* === Candidates workspace layout (3-col) === */
+.workspace{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.workspace > *{min-width:0}
+.ws-side{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;padding:16px;box-shadow:var(--v3-shadow-sm);position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto}
+.ws-side h4{font-size:12px;color:var(--v3-ink-weak);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.ws-side .ws-field{margin-bottom:12px}
+.ws-side .ws-field label{display:block;font-size:11.5px;color:var(--v3-ink-weak);font-weight:600;margin-bottom:4px}
+.ws-side .ws-field input,.ws-side .ws-field select{width:100%;padding:7px 10px;border:1px solid var(--v3-line);border-radius:6px;font-size:12.5px;background:var(--v3-surface)}
+.ws-side .ws-field input:focus,.ws-side .ws-field select:focus{outline:2px solid var(--v3-accent-soft);border-color:var(--v3-accent)}
+.ws-side .ws-checkbox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--v3-ink-mid);margin-top:6px}
+.ws-main{display:flex;flex-direction:column;gap:12px}
+.ws-detail{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;box-shadow:var(--v3-shadow-sm);position:sticky;top:76px;max-height:calc(100vh - 90px);overflow-y:auto;padding:0}
+.ws-detail .wd-head{padding:16px 16px 12px;border-bottom:1px solid var(--v3-line-soft)}
+.ws-detail .wd-name{font-size:16px;font-weight:700;color:var(--v3-ink)}
+.ws-detail .wd-sub{font-size:12px;color:var(--v3-ink-weak);margin-top:2px}
+.ws-detail .wd-badges{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.ws-detail .wd-section{padding:12px 16px;border-top:1px solid var(--v3-line-soft)}
+.ws-detail .wd-section:first-of-type{border-top:0}
+.ws-detail .wd-sec-title{font-size:11px;color:var(--v3-ink-weak);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.ws-detail .wd-field{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:4px 0}
+.ws-detail .wd-field .wd-k{color:var(--v3-ink-weak)}
+.ws-detail .wd-field .wd-v{color:var(--v3-ink);font-weight:600;text-align:right}
+.ws-detail .wd-foot{padding:12px 16px;border-top:1px solid var(--v3-line-soft);display:flex;gap:6px}
+.ws-detail .wd-empty{padding:40px 20px;text-align:center;color:var(--v3-ink-faint);font-size:12.5px}
+
+/* Row selection highlight */
+table.data tbody tr.row-selected{background:var(--v3-accent-soft) !important}
+table.data tbody tr.row-selected td{color:var(--v3-ink)}
+
+@media (max-width:1439px){ .workspace{grid-template-columns:230px minmax(0,1fr) 300px} }
+@media (max-width:1279px){ .workspace{grid-template-columns:220px minmax(0,1fr)} .ws-detail{display:none} .cand-kpi{grid-template-columns:repeat(4,minmax(0,1fr)) !important} }
+@media (max-width:899px){ .workspace{grid-template-columns:1fr} .ws-side{position:static;max-height:none} .cand-kpi{grid-template-columns:repeat(3,minmax(0,1fr)) !important} }
+@media (max-width:640px){ .cand-kpi{grid-template-columns:repeat(2,minmax(0,1fr)) !important} }
+@media (max-width:1439px){ .ana-kpi{grid-template-columns:repeat(3,minmax(0,1fr)) !important} }
+@media (max-width:899px){ .ana-kpi{grid-template-columns:repeat(2,minmax(0,1fr)) !important} .ana-viz2{grid-template-columns:1fr !important} }
+
+/* === Kanban V3: color-coded columns === */
+.kanban{gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kanban-col{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;padding:0;overflow:hidden;box-shadow:var(--v3-shadow-sm);display:flex;flex-direction:column;min-height:160px}
+.kanban-col .kc-head{padding:12px 14px;border-top:3px solid var(--v3-ink-faint);display:flex;justify-content:space-between;align-items:center;background:var(--v3-surface-2)}
+.kanban-col .kc-head .kc-title{font-size:13px;font-weight:700;color:var(--v3-ink);display:flex;align-items:center;gap:7px}
+.kanban-col .kc-head .kc-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--v3-ink-faint)}
+.kanban-col .kc-head .kc-count{background:var(--v3-surface);color:var(--v3-ink-mid);padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--v3-line)}
+.kanban-col .kc-body{padding:10px;flex:1;overflow-y:auto;max-height:calc(100vh - 220px)}
+.kanban-col.kcol-blue{border-top:3px solid var(--v3-accent)} .kanban-col.kcol-blue .kc-head{border-top-color:var(--v3-accent)} .kanban-col.kcol-blue .kc-title::before{background:var(--v3-accent)}
+.kanban-col.kcol-amber{border-top:3px solid var(--v3-warn)} .kanban-col.kcol-amber .kc-head{border-top-color:var(--v3-warn)} .kanban-col.kcol-amber .kc-title::before{background:var(--v3-warn)}
+.kanban-col.kcol-purple{border-top:3px solid var(--v3-purple)} .kanban-col.kcol-purple .kc-head{border-top-color:var(--v3-purple)} .kanban-col.kcol-purple .kc-title::before{background:var(--v3-purple)}
+.kanban-col.kcol-teal{border-top:3px solid var(--v3-teal)} .kanban-col.kcol-teal .kc-head{border-top-color:var(--v3-teal)} .kanban-col.kcol-teal .kc-title::before{background:var(--v3-teal)}
+.kanban-col.kcol-green{border-top:3px solid var(--v3-ok)} .kanban-col.kcol-green .kc-head{border-top-color:var(--v3-ok)} .kanban-col.kcol-green .kc-title::before{background:var(--v3-ok)}
+.kanban-col.kcol-emerald{border-top:3px solid var(--v3-emerald)} .kanban-col.kcol-emerald .kc-head{border-top-color:var(--v3-emerald)} .kanban-col.kcol-emerald .kc-title::before{background:var(--v3-emerald)}
+.kanban-col.kcol-red{border-top:3px solid var(--v3-danger)} .kanban-col.kcol-red .kc-head{border-top-color:var(--v3-danger)} .kanban-col.kcol-red .kc-title::before{background:var(--v3-danger)}
+.kanban-col.kcol-gray{border-top:3px solid var(--v3-ink-faint)} .kanban-col.kcol-gray .kc-head{border-top-color:var(--v3-ink-faint)}
+.kanban-card{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:8px;padding:11px;margin-bottom:8px;box-shadow:var(--v3-shadow-sm);cursor:pointer;transition:.1s}
+.kanban-card:hover{border-color:var(--v3-accent);box-shadow:var(--v3-shadow-md);transform:translateY(-1px)}
+.kanban-card .kc-name{font-weight:700;color:var(--v3-ink);font-size:13px;margin-bottom:3px}
+.kanban-card .kc-job{color:var(--v3-ink-weak);font-size:11.5px;margin-bottom:6px}
+.kanban-card .kc-meta{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:7px;border-top:1px solid var(--v3-line-soft)}
+.kanban-card .kc-meta-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--v3-ink-weak)}
+.kanban-card .kc-meta-row .kc-v{color:var(--v3-ink);font-weight:600}
+.kanban-card .kc-foot{margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+
+/* === Analytics chart cards === */
+.chart-card{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;padding:20px;box-shadow:var(--v3-shadow-sm)}
+.chart-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.chart-title h3{font-size:15px;font-weight:700;color:var(--v3-ink)}
+.chart-title .chart-sub{font-size:11.5px;color:var(--v3-ink-weak)}
+.chart-svg text{fill:var(--v3-ink-weak);font-size:10px}
+.chart-svg .axis{stroke:var(--v3-line-soft);stroke-width:1}
+.chart-svg .grid-line{stroke:var(--v3-line-soft);stroke-dasharray:2 3}
+.chart-svg .bar{fill:var(--v3-accent)}
+.chart-svg .bar.navy{fill:var(--v3-nav)}
+.chart-svg .bar.teal{fill:var(--v3-teal)}
+.chart-svg .bar.green{fill:var(--v3-ok)}
+.chart-svg .line-path{fill:none;stroke:var(--v3-accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart-svg .area-path{fill:var(--v3-accent);fill-opacity:.12;stroke:none}
+.chart-svg .line-dot{fill:var(--v3-accent);stroke:#fff;stroke-width:2}
+.chart-svg .cost-line{stroke:var(--v3-warn);stroke-width:2.5;fill:none}
+.chart-svg .cost-dot{fill:var(--v3-warn);stroke:#fff;stroke-width:2}
+
+/* === Section titles === */
+.section-title{font-size:13px;font-weight:700;color:var(--v3-ink-weak);letter-spacing:.06em;text-transform:uppercase;margin:4px 0 10px}
+
+/* === Modal / Drawer refinements === */
+.modal{box-shadow:var(--v3-shadow-lg);border-radius:14px}
+.modal-head{border-color:var(--v3-line-soft)}
+.modal-head h3{color:var(--v3-ink);font-weight:700}
+.drawer{box-shadow:-12px 0 40px rgba(15,23,42,.14)}
+.drawer-head{border-color:var(--v3-line-soft)}
+.drawer-head h3{color:var(--v3-ink);font-weight:700}
+.drawer-tab{color:var(--v3-ink-weak);font-weight:600}
+.drawer-tab.active{color:var(--v3-accent);border-bottom-color:var(--v3-accent)}
+
 /* Print styles (report page etc.) */
 @media print{
   :root{--prm-bg:#fff}
@@ -1051,28 +1348,43 @@ function getAllHalfYearProgress(opts){
 }
 
 /* ---------------- Routing ---------------- */
+/* Inline stroke-based line icons (1.5 stroke, 18x18, currentColor) — unified across sidebar */
+const ICONS = {
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  candidates:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M15 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  pipeline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>',
+  interviews:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  media:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  costs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 2 5-7"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+  data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.15.66.4.88.72A1.65 1.65 0 0 0 21 11h0a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+};
 const ROUTES = [
   { group:'概況', items:[
-    { id:'dashboard', label:'ダッシュボード', icon:'■', render:renderDashboard }
+    { id:'dashboard', label:'ダッシュボード', icon:ICONS.dashboard, render:renderDashboard }
   ]},
   { group:'日々の採用業務', items:[
-    { id:'candidates', label:'応募者管理', icon:'人', render:renderCandidates },
-    { id:'pipeline', label:'選考進捗管理', icon:'⇄', render:renderPipeline },
-    { id:'interviews', label:'面接スケジュール', icon:'日', render:renderInterviews },
-    { id:'tasks', label:'対応タスク', icon:'✓', render:renderTasks }
+    { id:'candidates', label:'応募者管理', icon:ICONS.candidates, render:renderCandidates },
+    { id:'pipeline', label:'選考進捗管理', icon:ICONS.pipeline, render:renderPipeline },
+    { id:'interviews', label:'面接スケジュール', icon:ICONS.interviews, render:renderInterviews },
+    { id:'tasks', label:'対応タスク', icon:ICONS.tasks, render:renderTasks }
   ]},
   { group:'採用計画・媒体管理', items:[
-    { id:'plan', label:'採用計画', icon:'目', render:renderPlan },
-    { id:'media', label:'求人媒体・紹介会社', icon:'媒', render:renderMedia },
-    { id:'costs', label:'採用費用管理', icon:'¥', render:renderCosts }
+    { id:'plan', label:'採用計画', icon:ICONS.plan, render:renderPlan },
+    { id:'media', label:'求人媒体・紹介会社', icon:ICONS.media, render:renderMedia },
+    { id:'costs', label:'採用費用管理', icon:ICONS.costs, render:renderCosts }
   ]},
   { group:'分析・レポート', items:[
-    { id:'analytics', label:'採用分析', icon:'分', render:renderAnalytics },
-    { id:'report', label:'月次レポート', icon:'報', render:renderReport }
+    { id:'analytics', label:'採用分析', icon:ICONS.analytics, render:renderAnalytics },
+    { id:'report', label:'月次レポート', icon:ICONS.report, render:renderReport }
   ]},
   { group:'設定・管理', items:[
-    { id:'data', label:'データ管理', icon:'▦', render:renderData },
-    { id:'settings', label:'システム設定', icon:'齒', render:renderSettings }
+    { id:'data', label:'データ管理', icon:ICONS.data, render:renderData },
+    { id:'settings', label:'システム設定', icon:ICONS.settings, render:renderSettings }
   ]}
 ];
 function allRoutes(){ return ROUTES.flatMap(g=>g.items); }
@@ -1095,7 +1407,7 @@ function renderSidebar(){
       <div class="nav-group-title">${escapeHTML(g.group)}</div>
       ${g.items.map(it => `
         <a href="#/${it.id}" class="nav-item ${it.id===cur?'active':''}" data-nav="${it.id}">
-          <span class="icon">${escapeHTML(it.icon||'')}</span>
+          <span class="icon">${it.icon||''}</span>
           <span>${escapeHTML(it.label)}</span>
         </a>`).join('')}
     </div>
@@ -1198,6 +1510,96 @@ function closeDrawer(){
 /* ============================================================================
    PAGE: ダッシュボード
    ============================================================================ */
+/* ============================================================================
+   V3 SVG chart helpers — pure, data-driven, no external deps
+   ============================================================================ */
+function svgDonut(items, opts){
+  // items: [{label, value, color}]
+  const o = Object.assign({size:140, thickness:28, centerLabel:'', centerValue:''}, opts||{});
+  const total = items.reduce((s,i)=>s+Number(i.value||0),0);
+  const r = (o.size - o.thickness) / 2;
+  const cx = o.size/2, cy = o.size/2;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+  const segs = items.map((it, idx) => {
+    const v = Number(it.value||0);
+    const pct = total>0 ? v/total : 0;
+    const len = pct * C;
+    const dash = `${len} ${C-len}`;
+    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="${o.thickness}" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+    offset += len;
+    return el;
+  }).join('');
+  const bg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--v3-surface-3)" stroke-width="${o.thickness}" />`;
+  const center = `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--v3-ink)">${escapeHTML(o.centerValue||'')}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--v3-ink-weak)">${escapeHTML(o.centerLabel||'')}</text>`;
+  return `<svg class="donut-svg" width="${o.size}" height="${o.size}" viewBox="0 0 ${o.size} ${o.size}">${bg}${segs}${center}</svg>`;
+}
+function svgGauge(pct, opts){
+  // Semi-circle gauge, 0-100
+  const o = Object.assign({w:220, thickness:20, color:'var(--v3-accent)'}, opts||{});
+  const w = o.w, h = w/2 + 10, r = (w - o.thickness) / 2;
+  const cx = w/2, cy = w/2;
+  const clamped = Math.max(0, Math.min(100, Number(pct||0)));
+  // Semi-circle arc from 180 to 0 (left to right, top half)
+  const startAngle = Math.PI; // 180deg (left)
+  const endAngle = Math.PI - (clamped/100) * Math.PI;
+  const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
+  const x2 = cx + r * Math.cos(endAngle), y2 = cy + r * Math.sin(endAngle);
+  const largeArc = clamped > 50 ? 1 : 0;
+  const bgX1 = cx - r, bgY1 = cy;
+  const bgX2 = cx + r, bgY2 = cy;
+  const bgPath = `M ${bgX1} ${bgY1} A ${r} ${r} 0 0 1 ${bgX2} ${bgY2}`;
+  const fillPath = clamped>0 ? `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2}` : '';
+  return `<svg class="gauge-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <path d="${bgPath}" fill="none" stroke="var(--v3-surface-3)" stroke-width="${o.thickness}" stroke-linecap="round"/>
+    ${fillPath ? `<path d="${fillPath}" fill="none" stroke="${o.color}" stroke-width="${o.thickness}" stroke-linecap="round"/>` : ''}
+  </svg>`;
+}
+function svgAreaLine(series, opts){
+  // series: {labels:[], data:[{name,values,color,area}]}
+  const o = Object.assign({w:720, h:220, pad:{t:16,r:16,b:28,l:36}}, opts||{});
+  const {w,h,pad} = o;
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const labels = series.labels || [];
+  const allVals = series.data.flatMap(d=>d.values);
+  const maxV = Math.max(1, ...allVals);
+  const niceMax = Math.ceil(maxV/5)*5 || 5;
+  const n = labels.length || 1;
+  const stepX = n>1 ? iw/(n-1) : iw;
+  const yScale = v => pad.t + ih - (v/niceMax)*ih;
+  const xScale = i => pad.l + i*stepX;
+  // Y grid lines (5 steps)
+  const gridLines = Array.from({length:5}, (_,i)=>{
+    const v = Math.round(niceMax * (i+1)/5);
+    const y = yScale(v);
+    return `<line class="grid-line" x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}"/><text x="${pad.l-6}" y="${y+3}" text-anchor="end" font-size="10" fill="var(--v3-ink-faint)">${v}</text>`;
+  }).join('');
+  // X labels
+  const xLabels = labels.map((lb,i)=>`<text x="${xScale(i)}" y="${pad.t+ih+16}" text-anchor="middle" font-size="10" fill="var(--v3-ink-weak)">${escapeHTML(lb)}</text>`).join('');
+  // Series paths
+  const pathsHtml = series.data.map(d=>{
+    const pts = d.values.map((v,i)=>`${xScale(i)},${yScale(v)}`).join(' L ');
+    const linePath = `M ${pts}`;
+    const dots = d.values.map((v,i)=>`<circle cx="${xScale(i)}" cy="${yScale(v)}" r="3" fill="${d.color}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    const areaPath = d.area ? `M ${xScale(0)},${pad.t+ih} L ${pts} L ${xScale(n-1)},${pad.t+ih} Z` : '';
+    return `${areaPath ? `<path d="${areaPath}" fill="${d.color}" fill-opacity="0.1"/>` : ''}<path d="${linePath}" fill="none" stroke="${d.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  }).join('');
+  return `<svg class="chart-svg" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${gridLines}${pathsHtml}${xLabels}</svg>`;
+}
+function svgHBar(items, opts){
+  // Horizontal bar (small inline usage) - rendered via .hbar-item HTML, keep for complex charts
+  const o = Object.assign({}, opts||{});
+  return items.map(it => {
+    const pct = Math.min(100, Math.max(0, Number(it.pct||0)));
+    const cls = pct>=80?'good':pct>=40?'':'warn';
+    return `<div class="hbar-item">
+      <div class="hb-label" title="${escapeHTML(it.label)}">${escapeHTML(it.label)}</div>
+      <div class="hb-track"><div class="hb-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="hb-val">${it.value||''}<span class="hb-pct">${pct}%</span></div>
+    </div>`;
+  }).join('');
+}
+
 function renderDashboard(){
   const ym=todayYM();
   const totalCount=candidates.length;
@@ -1264,6 +1666,29 @@ function renderDashboard(){
   // 最近の応募者
   const recent=[...candidates].sort((a,b)=>String(b.appliedAt||'').localeCompare(String(a.appliedAt||''))).slice(0,6);
 
+  // 媒体別ドーナツ用パレット + 月次トレンド
+  const PALETTE = ['var(--v3-c1)','var(--v3-c2)','var(--v3-c3)','var(--v3-c4)','var(--v3-c5)','var(--v3-c6)','var(--v3-c7)','var(--v3-c8)'];
+  const donutItems = sourceRows.slice(0,8).map(([name,o],i)=>({label:name,value:o.applied,color:PALETTE[i]}));
+
+  // 月次応募推移（過去6ヶ月, 既存データから集計）
+  const months=[];
+  const d=new Date(); d.setDate(1);
+  for(let i=5;i>=0;i--){ const dd=new Date(d.getFullYear(), d.getMonth()-i, 1); months.push(`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}`); }
+  const monthlyApplied = months.map(m => candidates.filter(c=>getCandidateAppliedYM(c)===m).length);
+  const monthlyInterview = months.map(m => candidates.filter(c=>c.interviewAt && c.interviewAt.slice(0,7)===m).length);
+  const monthlyAccepted = months.map(m => candidates.filter(c=>['内定承諾','入社決定'].includes(c.status) && getCandidateAppliedYM(c)===m).length);
+  const monthLabels = months.map(m => m.slice(5)+'月');
+
+  // 採用枠別進捗（4枠 + 全体）
+  const slotStats = getSlotStats();
+  const slotPlanned = {};
+  plans.forEach(p => { const k = p.job.includes('大型')?'大型正社員':p.job.includes('中型')?'中型正社員':p.job.includes('事務')?'事務AL':'ドライバーAL'; slotPlanned[k]=(slotPlanned[k]||0)+p.total; });
+  const slotBars = ['中型正社員','大型正社員','ドライバーAL','事務AL'].map(k=>{
+    const target = slotPlanned[k]||0; const act = slotStats[k].accepted;
+    const pct = target>0 ? Math.round(act/target*100) : 0;
+    return {label:k, value:`${act}/${target}名`, pct};
+  });
+
   $('pageRoot').innerHTML = `
     <div class="page-head">
       <div>
@@ -1271,67 +1696,92 @@ function renderDashboard(){
         <div class="lead">${escapeHTML(nowDateTime().slice(0,10))} 現在 ｜ 対象期間 ${escapeHTML(halfYearMediaTargets.periodStart||'-')} 〜 ${escapeHTML(halfYearMediaTargets.periodEnd||'-')}</div>
       </div>
       <div class="page-actions">
-        <button class="btn btn-ghost" onclick="location.hash='#/report'">月次レポートを開く</button>
+        <button class="btn btn-primary" onclick="location.hash='#/candidates'">＋ 新規応募者を登録</button>
+        <button class="btn btn-ghost" onclick="location.hash='#/report'">月次レポート</button>
       </div>
     </div>
 
-    <!-- セクション1: 主要KPI（4列固定） -->
-    <div class="kpi-grid" style="margin-bottom:16px">
+    <!-- 主要KPI（5項目コンパクト） -->
+    <div style="display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px" class="kpi5">
       <div class="kpi accent-navy clickable" data-link="#/candidates">
         <div class="k-label">総応募者数</div>
         <div class="k-value">${totalCount}<span class="k-unit">名</span></div>
-        <div class="k-sub">今月 ${monthApplied} 名（応募日ベース）</div>
-        <div class="k-cta">応募者一覧を開く →</div>
+        <div class="k-sub">今月 ${monthApplied} 名</div>
       </div>
       <div class="kpi accent-blue clickable" data-link="#/candidates?preset=inProgress">
         <div class="k-label">選考中</div>
         <div class="k-value">${inProgress}<span class="k-unit">名</span></div>
         <div class="k-sub">書類〜最終面接</div>
-        <div class="k-cta">該当者を見る →</div>
       </div>
       <div class="kpi accent-teal clickable" data-link="#/candidates?preset=scheduledInterview">
         <div class="k-label">面接予定</div>
         <div class="k-value">${scheduledInterviews}<span class="k-unit">名</span></div>
         <div class="k-sub">本日以降</div>
-        <div class="k-cta">該当者を見る →</div>
       </div>
-      <div class="kpi accent-blue clickable" data-link="#/candidates?preset=acceptedTotal">
+      <div class="kpi accent-green clickable" data-link="#/candidates?preset=acceptedTotal">
         <div class="k-label">内定承諾</div>
         <div class="k-value">${accepted}<span class="k-unit">名</span></div>
         <div class="k-sub">承諾＋入社決定</div>
-        <div class="k-cta">該当者を見る →</div>
+      </div>
+      <div class="kpi accent-navy clickable" data-link="#/plan">
+        <div class="k-label">採用目標達成率</div>
+        <div class="k-value">${achieveRate}<span class="k-unit">%</span></div>
+        <div class="k-sub">${accepted} / ${targetTotal} 名</div>
       </div>
     </div>
 
-    <!-- セクション2: 対応サマリー（優先対応がひと目で分かる横並び） -->
-    <div class="action-summary" style="margin-bottom:16px">
-      <div class="action-tile ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
-        <div class="at-icon">⚑</div>
-        <div class="at-body"><div class="at-label">新規応募・未対応</div><div class="at-value">${newUnhandled}<span class="at-unit">件</span></div></div>
-        <div class="at-sub">3日以内応募／応募受付</div>
-      </div>
-      <div class="action-tile ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
-        <div class="at-icon">！</div>
-        <div class="at-body"><div class="at-label">対応期限超過</div><div class="at-value">${overdue}<span class="at-unit">件</span></div></div>
-        <div class="at-sub">次回対応日 &lt; 今日</div>
-      </div>
-      <div class="action-tile clickable" data-link="#/candidates?preset=todayInterview">
-        <div class="at-icon">面</div>
-        <div class="at-body"><div class="at-label">本日の面接</div><div class="at-value">${todayInterviews}<span class="at-unit">件</span></div></div>
-        <div class="at-sub">今週 ${weekInterviews} 件</div>
-      </div>
-      <div class="action-tile ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
-        <div class="at-icon">承</div>
-        <div class="at-body"><div class="at-label">内定承諾待ち</div><div class="at-value">${awaitingAccept}<span class="at-unit">件</span></div></div>
-        <div class="at-sub">ステータス=内定</div>
-      </div>
-    </div>
-
-    <!-- 2段目: 採用進捗 -->
-    <div class="grid-2" style="margin-bottom:16px">
+    <!-- 採用状況ビジュアルサマリー（採用枠進捗 + 応募経路ドーナツ + ゲージ） -->
+    <div style="display:grid;gap:14px;grid-template-columns:1.1fr 1fr 0.95fr;margin-bottom:14px" class="viz3">
       <div class="card">
-        <div class="card-head"><h3>選考ファネル</h3>
-          <a class="btn-link" href="#/pipeline">選考進捗を開く →</a></div>
+        <div class="card-head"><h3>採用枠別 採用進捗</h3><a class="btn-link" href="#/plan">採用計画 →</a></div>
+        <div class="hbar-list">${svgHBar(slotBars)}</div>
+        ${(function(){const other=slotStats['その他'].applied; return other>0 ? `<div class="notice info" style="margin-top:12px;font-size:12px">4枠外の応募者：<strong>${other}名</strong></div>` : '';})()}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>応募経路別 構成</h3><a class="btn-link" href="#/analytics">分析 →</a></div>
+        ${donutItems.length===0 ? '<div class="empty">応募経路データがありません</div>' : `
+          <div class="donut-wrap">
+            ${svgDonut(donutItems, {size:140, thickness:26, centerValue:String(totalCount), centerLabel:'総応募'})}
+            <div class="donut-legend">${donutItems.map(it=>{const pct=totalCount>0?Math.round(it.value/totalCount*100):0;return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`}).join('')}</div>
+          </div>`}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>採用目標達成率</h3><a class="btn-link" href="#/plan">詳細 →</a></div>
+        <div class="gauge-wrap">
+          ${svgGauge(achieveRate, {w:220, thickness:22, color: achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
+          <div class="gauge-value">
+            <div class="gv-pct">${achieveRate}<span style="font-size:18px;color:var(--v3-ink-weak);margin-left:4px">%</span></div>
+            <div class="gv-label">期間達成率</div>
+          </div>
+          <div class="gauge-meta">
+            <div class="gm-cell"><div class="gm-label">目標</div><div class="gm-val">${targetTotal}</div></div>
+            <div class="gm-cell"><div class="gm-label">承諾</div><div class="gm-val" style="color:var(--v3-ok)">${accepted}</div></div>
+            <div class="gm-cell"><div class="gm-label">残り</div><div class="gm-val">${Math.max(0,targetTotal-accepted)}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 採用活動の推移（折線/面グラフ） -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><h3>採用活動の推移（直近6ヶ月）</h3>
+        <div style="display:flex;gap:14px;font-size:12px;color:var(--v3-ink-mid)">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c1);border-radius:2px;vertical-align:middle;margin-right:5px"></span>応募</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c3);border-radius:2px;vertical-align:middle;margin-right:5px"></span>面接</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--v3-c4);border-radius:2px;vertical-align:middle;margin-right:5px"></span>内定承諾</span>
+        </div>
+      </div>
+      ${svgAreaLine({labels:monthLabels, data:[
+        {name:'応募',values:monthlyApplied,color:'#2563EB',area:true},
+        {name:'面接',values:monthlyInterview,color:'#0D9488',area:false},
+        {name:'内定承諾',values:monthlyAccepted,color:'#16A34A',area:false}
+      ]}, {w:960, h:240})}
+    </div>
+
+    <!-- 選考ファネル + 対応サマリー -->
+    <div style="display:grid;gap:14px;grid-template-columns:1.4fr 1fr;margin-bottom:14px" class="dash-funnel">
+      <div class="card">
+        <div class="card-head"><h3>選考ファネル</h3><a class="btn-link" href="#/pipeline">選考進捗 →</a></div>
         <div class="funnel">
           <div class="funnel-step"><div class="fn-count">${fn.応募}</div><div class="fn-label">応募</div></div>
           <div class="funnel-step"><div class="fn-count">${fn.書類}</div><div class="fn-label">書類選考</div></div>
@@ -1342,115 +1792,98 @@ function renderDashboard(){
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h3>採用目標達成状況</h3>
-          <a class="btn-link" href="#/plan">採用計画を開く →</a></div>
-        <div class="stack">
-          <div class="row-sb"><div><span class="muted">期間目標</span></div><div class="strong">${targetTotal} 名</div></div>
-          <div class="row-sb"><div><span class="muted">承諾＋入社</span></div><div class="strong" style="color:var(--prm-green)">${accepted} 名</div></div>
-          <div class="row-sb"><div><span class="muted">達成率</span></div><div class="strong">${achieveRate}%</div></div>
-          <div class="bar ${achieveRate>=70?'good':achieveRate>=30?'warn':'danger'}"><span style="width:${Math.min(100,achieveRate)}%"></span></div>
+        <div class="card-head"><h3>対応が必要な業務</h3></div>
+        <div style="display:grid;gap:8px">
+          <div class="action-tile ${newUnhandled>0?'urgent':''} clickable" data-link="#/candidates?preset=newUnhandled">
+            <div class="at-icon">${ICONS.tasks}</div>
+            <div class="at-body"><div class="at-label">新規応募・未対応</div><div class="at-value">${newUnhandled}<span class="at-unit">件</span></div></div>
+            <div class="at-sub">3日以内応募</div>
+          </div>
+          <div class="action-tile ${overdue>0?'urgent':''} clickable" data-link="#/candidates?preset=overdue">
+            <div class="at-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg></div>
+            <div class="at-body"><div class="at-label">対応期限超過</div><div class="at-value">${overdue}<span class="at-unit">件</span></div></div>
+            <div class="at-sub">次回対応日超過</div>
+          </div>
+          <div class="action-tile clickable" data-link="#/candidates?preset=todayInterview">
+            <div class="at-icon">${ICONS.interviews}</div>
+            <div class="at-body"><div class="at-label">本日の面接</div><div class="at-value">${todayInterviews}<span class="at-unit">件</span></div></div>
+            <div class="at-sub">今週 ${weekInterviews} 件</div>
+          </div>
+          <div class="action-tile ${awaitingAccept>0?'urgent':''} clickable" data-link="#/candidates?preset=awaitingAccept">
+            <div class="at-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div class="at-body"><div class="at-label">内定承諾待ち</div><div class="at-value">${awaitingAccept}<span class="at-unit">件</span></div></div>
+            <div class="at-sub">内定出し済み</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 3段目: 急ぎのタスク / これからの予定 -->
-    <div class="grid-2" style="margin-bottom:16px">
+    <!-- 急ぎのタスク + これからの面接 -->
+    <div class="grid-2" style="margin-bottom:14px">
       <div class="card">
-        <div class="card-head"><h3>急ぎのタスク</h3>
-          <a class="btn-link" href="#/tasks">対応タスクを開く →</a></div>
+        <div class="card-head"><h3>急ぎのタスク</h3><a class="btn-link" href="#/tasks">対応タスク →</a></div>
         ${taskRows.length===0 ? '<div class="empty">期限が近いタスクはありません</div>' : `
           <div class="table-wrap">
             <table class="data"><thead><tr><th>期限</th><th>応募者</th><th>ステータス</th><th>担当</th></tr></thead>
             <tbody>${taskRows.map(c=>`
               <tr data-candidate-id="${escapeHTML(c.id)}" style="cursor:pointer">
                 <td class="nowrap">${c.nextDate<todayISO()?'<span class="chip chip-red">'+escapeHTML(c.nextDate)+'</span>':escapeHTML(c.nextDate||'-')}</td>
-                <td>${escapeHTML(c.name)}</td>
+                <td class="strong">${escapeHTML(c.name)}</td>
                 <td><span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span></td>
                 <td>${escapeHTML(c.owner||'-')}</td>
               </tr>`).join('')}</tbody></table>
           </div>`}
       </div>
       <div class="card">
-        <div class="card-head"><h3>これからの面接</h3>
-          <a class="btn-link" href="#/interviews">面接スケジュールを開く →</a></div>
+        <div class="card-head"><h3>これからの面接</h3><a class="btn-link" href="#/interviews">面接スケジュール →</a></div>
         ${comingInterviews.length===0 ? '<div class="empty">予定されている面接はありません</div>' : `
           <div class="table-wrap">
             <table class="data"><thead><tr><th>日時</th><th>応募者</th><th>希望職種</th></tr></thead>
             <tbody>${comingInterviews.map(c=>`
               <tr data-candidate-id="${escapeHTML(c.id)}" style="cursor:pointer">
-                <td class="nowrap">${escapeHTML((c.interviewAt||'').replace('T',' '))}</td>
-                <td>${escapeHTML(c.name)}</td>
+                <td class="nowrap"><span style="color:var(--v3-accent);font-weight:700">${escapeHTML((c.interviewAt||'').replace('T',' '))}</span></td>
+                <td class="strong">${escapeHTML(c.name)}</td>
                 <td>${escapeHTML(c.job)}</td>
               </tr>`).join('')}</tbody></table>
           </div>`}
       </div>
     </div>
 
-    <!-- 採用枠別（中型正社員・大型正社員・ドライバーAL・事務AL） -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>採用枠別 採用状況</h3>
-        <small class="muted">中型正社員・大型正社員・ドライバーAL・事務AL の4枠比較</small></div>
-      <div class="kpi-grid">
-        ${(function(){const s=getSlotStats(); return ['中型正社員','大型正社員','ドライバーAL','事務AL'].map(k=>`
-          <div class="kpi accent-navy clickable" data-link="#/candidates?preset=slot&slot=${encodeURIComponent(k)}">
-            <div class="k-label">${escapeHTML(k)}</div>
-            <div class="k-value">${s[k].accepted}<span class="k-unit">/${s[k].applied}名</span></div>
-            <div class="k-sub">面接 ${s[k].interview} / 応募 ${s[k].applied}</div>
-            <div class="k-cta">該当者を見る →</div>
-          </div>`).join('')})()}
-      </div>
-      ${(function(){const s=getSlotStats(); const other=s['その他'].applied;
-        return other>0 ? `<div class="notice info" style="margin-top:10px;font-size:12px">上記4枠に分類されない応募者：<strong>${other}名</strong>（職種／雇用形態の設定をご確認ください）</div>` : '';
-      })()}
-    </div>
-
-    <!-- 4段目: 応募経路別 -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>応募経路別パフォーマンス</h3>
-        <a class="btn-link" href="#/analytics">採用分析を開く →</a></div>
-      ${sourceRows.length===0 ? '<div class="empty">応募経路データがありません</div>' : `
-        <div class="table-wrap">
-          <table class="data"><thead><tr><th>経路</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">承諾率</th></tr></thead>
-          <tbody>${sourceRows.map(([src,o])=>`
-            <tr><td class="strong">${escapeHTML(src)}</td>
-              <td class="num">${o.applied}</td><td class="num">${o.interview}</td>
-              <td class="num" style="color:var(--prm-green)">${o.accepted}</td>
-              <td class="num">${o.joined}</td>
-              <td class="num">${o.applied>0?Math.round(o.accepted/o.applied*100)+'%':'-'}</td>
-            </tr>`).join('')}</tbody></table>
-        </div>`}
-    </div>
-
-    <!-- 5段目: 計画・費用 -->
-    <div class="grid-2" style="margin-bottom:16px">
+    <!-- 採用計画・費用サマリー -->
+    <div class="grid-2" style="margin-bottom:14px">
       <div class="card">
-        <div class="card-head"><h3>職種別採用進捗</h3>
-          <a class="btn-link" href="#/plan">採用計画を開く →</a></div>
+        <div class="card-head"><h3>職種別採用進捗</h3><a class="btn-link" href="#/plan">採用計画 →</a></div>
         ${jobProgress.length===0 ? '<div class="empty">採用計画が未登録です</div>' : `
-          <div class="stack">${jobProgress.map(p=>`
-            <div>
-              <div class="row-sb"><div class="strong">${escapeHTML(p.job)}</div>
-                <div><span style="color:var(--prm-green)">${p.hired}</span> / ${p.total} 名（${p.rate}%）</div></div>
-              <div class="bar ${p.rate>=70?'good':p.rate>=30?'warn':'danger'}" style="margin-top:6px"><span style="width:${Math.min(100,p.rate)}%"></span></div>
+          <div class="hbar-list">${jobProgress.map(p=>`
+            <div class="hbar-item">
+              <div class="hb-label">${escapeHTML(p.job)}</div>
+              <div class="hb-track"><div class="hb-fill ${p.rate>=70?'good':p.rate>=30?'':'warn'}" style="width:${Math.min(100,p.rate)}%"></div></div>
+              <div class="hb-val">${p.hired}/${p.total}名<span class="hb-pct">${p.rate}%</span></div>
             </div>`).join('')}</div>`}
       </div>
       <div class="card">
-        <div class="card-head"><h3>採用費用サマリー（${ym}）</h3>
-          <a class="btn-link" href="#/costs">採用費用管理を開く →</a></div>
-        <div class="stack">
-          <div class="row-sb"><div class="muted">今月総費用</div><div>${yenKpi(costThis.total)}</div></div>
-          <div class="row-sb"><div class="muted">求人広告費（Indeed等）</div><div>${yen(costThis.ad)}</div></div>
-          <div class="row-sb"><div class="muted">紹介手数料（PLEX等）</div><div>${yen(costThis.fee)}</div></div>
-          <div class="row-sb"><div class="muted">期間累計（実績）</div><div>${yen(period.actual.total)}</div></div>
-          <div class="row-sb"><div class="muted">予定（未来月）</div><div>${yen(period.forecast.total)}</div></div>
+        <div class="card-head"><h3>採用費用サマリー（${ym}）</h3><a class="btn-link" href="#/costs">費用管理 →</a></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div style="padding:12px;background:var(--v3-surface-2);border-radius:8px">
+            <div style="font-size:11.5px;color:var(--v3-ink-weak);font-weight:600">今月総費用</div>
+            <div style="font-size:24px;font-weight:700;color:var(--v3-ink);margin-top:4px;font-variant-numeric:tabular-nums">${formatMoney(costThis.total)}</div>
+          </div>
+          <div style="padding:12px;background:var(--v3-surface-2);border-radius:8px">
+            <div style="font-size:11.5px;color:var(--v3-ink-weak);font-weight:600">期間累計</div>
+            <div style="font-size:24px;font-weight:700;color:var(--v3-ink);margin-top:4px;font-variant-numeric:tabular-nums">${formatMoney(period.actual.total)}</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--v3-line-soft)"><span style="color:var(--v3-ink-weak)">求人広告費（Indeed等）</span><span style="font-variant-numeric:tabular-nums;font-weight:600">${formatMoney(costThis.ad)}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--v3-line-soft)"><span style="color:var(--v3-ink-weak)">紹介手数料（PLEX等）</span><span style="font-variant-numeric:tabular-nums;font-weight:600">${formatMoney(costThis.fee)}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--v3-ink-weak)">予定（未来月）</span><span style="font-variant-numeric:tabular-nums;font-weight:600">${formatMoney(period.forecast.total)}</span></div>
         </div>
       </div>
     </div>
 
-    <!-- 6段目: 最近の応募者 -->
+    <!-- 最近の応募者 -->
     <div class="card">
-      <div class="card-head"><h3>最近の応募者</h3>
-        <a class="btn-link" href="#/candidates">応募者管理を開く →</a></div>
+      <div class="card-head"><h3>最近の応募者</h3><a class="btn-link" href="#/candidates">応募者管理 →</a></div>
       ${recent.length===0 ? '<div class="empty">応募者がいません。右上「サンプル投入」でデモデータを入れられます</div>' : `
         <div class="table-wrap">
           <table class="data"><thead><tr><th>応募日</th><th>氏名</th><th>希望職種</th><th>経路</th><th>ステータス</th></tr></thead>
@@ -1464,6 +1897,13 @@ function renderDashboard(){
             </tr>`).join('')}</tbody></table>
         </div>`}
     </div>
+
+    <style>
+      @media (max-width:1439px){ .kpi5{grid-template-columns:repeat(5,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr 1fr} }
+      @media (max-width:1279px){ .kpi5{grid-template-columns:repeat(3,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr} .viz3 > *:last-child{grid-column:1/-1} .dash-funnel{grid-template-columns:1fr} }
+      @media (max-width:899px){ .kpi5{grid-template-columns:repeat(2,minmax(0,1fr))} .viz3{grid-template-columns:1fr} }
+      @media (max-width:640px){ .kpi5{grid-template-columns:1fr} }
+    </style>
   `;
 
   // Row click → drawer
@@ -1555,14 +1995,37 @@ function renderCandidates(){
   const sources=[...new Set(candidates.map(c=>c.source).filter(Boolean))].sort();
   const owners=[...new Set(candidates.map(c=>c.owner).filter(Boolean))].sort();
   const filterActive=Object.keys(LIST_FILTER_DEFAULT).some(k=>!['sortKey','sortDir','page','pageSize','scrollY'].includes(k) && JSON.stringify(listFilter[k])!==JSON.stringify(LIST_FILTER_DEFAULT[k]));
+  // KPI サマリー（参考画像2 のステータス別カード）
+  const kpiRows = [
+    {k:'総応募者', n:candidates.length, color:'navy', link:''},
+    {k:'新規応募', n:candidates.filter(c=>c.status==='応募受付').length, color:'blue', link:'?preset=newUnhandled'},
+    {k:'書類選考', n:candidates.filter(c=>c.status==='書類選考中').length, color:'amber', link:''},
+    {k:'面接', n:candidates.filter(c=>['面接日程調整中','面接日程設定済み','面接実施済み','一次面接','職場見学','二次面接','最終面接'].includes(c.status)).length, color:'purple', link:''},
+    {k:'内定', n:candidates.filter(c=>c.status==='内定').length, color:'teal', link:'?preset=awaitingAccept'},
+    {k:'内定承諾', n:candidates.filter(c=>c.status==='内定承諾').length, color:'green', link:''},
+    {k:'入社', n:candidates.filter(c=>c.status==='入社決定').length, color:'emerald', link:''}
+  ];
   const html = `
     <div class="page-head">
-      <div><h1>応募者管理</h1><div class="lead">${candidates.length}名を検索・絞り込み・編集</div></div>
+      <div><h1>応募者管理</h1><div class="lead">${candidates.length}名を検索・絞り込み・編集 ｜ 行クリックで詳細パネル（右側ドロワー）</div></div>
       <div class="page-actions">
         <button class="btn btn-ghost" id="btnExportCands">CSV出力</button>
         <button class="btn btn-primary" id="btnNewCand">＋ 新規登録</button>
       </div>
     </div>
+
+    <!-- 応募者KPIサマリー（参考画像2 ステータス別） -->
+    <div style="display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px" class="cand-kpi">
+      ${kpiRows.map(k=>{
+        const bgColor = k.color==='navy'?'var(--v3-nav)':k.color==='blue'?'var(--v3-accent)':k.color==='amber'?'var(--v3-warn)':k.color==='purple'?'var(--v3-purple)':k.color==='teal'?'var(--v3-teal)':k.color==='green'?'var(--v3-ok)':'var(--v3-emerald)';
+        return `<div class="kpi-compact" style="border-top:3px solid ${bgColor};${k.link?'cursor:pointer':''}" ${k.link?`onclick="location.hash='#/candidates${k.link}'"`:''}>
+          <div class="kc-label">${escapeHTML(k.k)}</div>
+          <div class="kc-value">${k.n}<span class="kc-unit">名</span></div>
+          <div class="kc-sub">${candidates.length>0?Math.round(k.n/candidates.length*100):0}% of total</div>
+        </div>`;
+      }).join('')}
+    </div>
+
     <div class="filter-row">
       <div class="field"><label>検索（氏名/メール/電話/メモ）</label><input type="search" id="fQ" value="${escapeHTML(listFilter.q)}" placeholder="例: 検証"></div>
       <div class="field"><label>希望職種</label><select id="fJob"><option value="">すべて</option>${JOBS.map(j=>`<option ${listFilter.job===j?'selected':''} value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('')}</select></div>
@@ -1915,14 +2378,21 @@ function openCandidateDrawer(id){
 let pipelineView = localStorage.getItem(STORAGE.pipelineView) || 'kanban';
 let pipelineFilter = { job:'', owner:'', source:'' };
 function renderPipeline(){
+  // V3: 個別ステータス別・色付きカラム
   const cols = [
-    { k:'応募受付', s:['応募受付'] },
-    { k:'選考中',   s:['書類選考中','面接日程調整中','面接日程設定済み'] },
-    { k:'面接',    s:['面接実施済み','一次面接','職場見学','二次面接','最終面接'] },
-    { k:'内定・入社', s:['内定','内定承諾','入社決定'] }
+    { k:'応募受付',   s:['応募受付'], color:'blue' },
+    { k:'書類選考',   s:['書類選考中'], color:'amber' },
+    { k:'面接',       s:['面接日程調整中','面接日程設定済み','面接実施済み','一次面接','職場見学','二次面接','最終面接'], color:'purple' },
+    { k:'内定',       s:['内定'], color:'teal' },
+    { k:'内定承諾',   s:['内定承諾'], color:'green' },
+    { k:'入社',       s:['入社決定'], color:'emerald' },
+    { k:'不採用／辞退', s:['不採用','辞退','面接不参加','応募先変更','ユーザー辞退（連絡がとれなくなったも含む）','保留'], color:'gray' }
   ];
   const owners=[...new Set(candidates.map(c=>c.owner).filter(Boolean))].sort();
   const sources=[...new Set(candidates.map(c=>c.source).filter(Boolean))].sort();
+  // サマリーバー（色付きステータス人数）
+  const sumCounts = cols.map(col => ({...col, n: pipelineFiltered(col.s).length}));
+  const total = sumCounts.reduce((s,c)=>s+c.n,0);
   const html = `
     <div class="page-head">
       <div><h1>選考進捗管理</h1><div class="lead">ステータス別に応募者を把握し、進捗を動かします</div></div>
@@ -1931,6 +2401,17 @@ function renderPipeline(){
         <button class="btn ${pipelineView==='list'?'btn-primary':'btn-ghost'}" data-view="list">リスト</button>
       </div>
     </div>
+
+    <!-- ステータス別サマリーバー -->
+    <div class="card pad-tight" style="margin-bottom:14px;padding:14px 18px">
+      <div style="display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px"><div style="font-size:11.5px;color:var(--v3-ink-weak);font-weight:600">合計</div><div style="font-size:20px;font-weight:700;color:var(--v3-ink)">${total}<span style="font-size:12px;color:var(--v3-ink-weak);margin-left:3px">名</span></div></div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          ${sumCounts.map(c=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--v3-${c.color==='blue'?'accent':c.color==='amber'?'warn':c.color==='purple'?'purple':c.color==='teal'?'teal':c.color==='green'?'ok':c.color==='emerald'?'emerald':'ink-faint'})"></span><span style="color:var(--v3-ink-mid);font-weight:600">${escapeHTML(c.k)}</span><span style="color:var(--v3-ink);font-weight:700;font-variant-numeric:tabular-nums">${c.n}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
     <div class="filter-row">
       <div class="field"><label>職種</label><select id="pfJob"><option value="">すべて</option>${JOBS.map(j=>`<option ${pipelineFilter.job===j?'selected':''} value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('')}</select></div>
       <div class="field"><label>担当者</label><select id="pfOwner"><option value="">すべて</option>${owners.map(o=>`<option ${pipelineFilter.owner===o?'selected':''} value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select></div>
@@ -1961,21 +2442,34 @@ function pipelineFiltered(statusList){
   });
 }
 function renderKanban(cols){
+  const today = todayISO();
   return `<div class="kanban">
     ${cols.map(col=>{
       const items=pipelineFiltered(col.s);
-      return `<div class="kanban-col">
-        <h4>${escapeHTML(col.k)} <span class="count">${items.length}</span></h4>
-        ${items.length===0?'<div class="empty" style="padding:16px">該当なし</div>':
-          items.map(c=>`<div class="kanban-card" data-candidate-id="${escapeHTML(c.id)}">
-            <div class="kc-name">${escapeHTML(c.name)}</div>
-            <div class="kc-meta">
-              <div>${escapeHTML(c.job)} / ${escapeHTML(c.source)}</div>
-              <div><span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span></div>
-              ${c.interviewAt?`<div>面接: ${escapeHTML(c.interviewAt.replace('T',' '))}</div>`:''}
-              ${c.nextDate?`<div>次回: ${c.nextDate<todayISO()?'<span style="color:var(--prm-red-ink)">'+escapeHTML(c.nextDate)+' 超過</span>':escapeHTML(c.nextDate)}</div>`:''}
-              ${c.owner?`<div>担当: ${escapeHTML(c.owner)}</div>`:''}
-            </div></div>`).join('')}
+      const colorCls = col.color ? `kcol-${col.color}` : 'kcol-gray';
+      return `<div class="kanban-col ${colorCls}">
+        <div class="kc-head">
+          <div class="kc-title">${escapeHTML(col.k)}</div>
+          <div class="kc-count">${items.length}</div>
+        </div>
+        <div class="kc-body">
+          ${items.length===0?'<div class="empty" style="padding:24px 10px">該当なし</div>':
+            items.map(c=>{
+              const overdue = c.nextDate && c.nextDate<today;
+              return `<div class="kanban-card" data-candidate-id="${escapeHTML(c.id)}">
+                <div class="kc-name">${escapeHTML(c.name)}</div>
+                <div class="kc-job">${escapeHTML(c.job||'-')} ・ ${escapeHTML(c.source||'未設定')}</div>
+                <div class="kc-meta">
+                  ${c.interviewAt?`<div class="kc-meta-row"><span>面接</span><span class="kc-v">${escapeHTML(c.interviewAt.replace('T',' '))}</span></div>`:''}
+                  ${c.nextDate?`<div class="kc-meta-row"><span>次回</span><span class="kc-v" ${overdue?'style="color:var(--v3-danger);"':''}>${escapeHTML(c.nextDate)}${overdue?' 超過':''}</span></div>`:''}
+                  ${c.owner?`<div class="kc-meta-row"><span>担当</span><span class="kc-v">${escapeHTML(c.owner)}</span></div>`:''}
+                </div>
+                <div class="kc-foot">
+                  <span class="chip chip-${STATUS_CHIP[c.status]||'gray'}">${escapeHTML(c.status)}</span>
+                </div>
+              </div>`;
+            }).join('')}
+        </div>
       </div>`;
     }).join('')}
   </div>`;
@@ -2725,8 +3219,61 @@ function renderAnalytics(){
   candidates.forEach(c=>{ statusMap.set(c.status, (statusMap.get(c.status)||0)+1); });
   const statusRows=[...statusMap.entries()].map(([k,v])=>({label:k, count:v}));
 
+  // V3: 期間KPI + 達成率
+  const totalApplied = trend.reduce((s,t)=>s+t.applied,0);
+  const totalInterviewed = trend.reduce((s,t)=>s+t.interview,0);
+  const totalAccepted = trend.reduce((s,t)=>s+t.accepted,0);
+  const totalJoined = trend.reduce((s,t)=>s+t.joined,0);
+  const totalCost = trend.reduce((s,t)=>s+t.cost,0);
+  const perAcceptedCost = totalAccepted>0 ? Math.round(totalCost/totalAccepted) : 0;
+  const planTotalSum = plans.reduce((s,p)=>s+p.total,0);
+  const achieveRate = planTotalSum>0 ? Math.round(totalAccepted/planTotalSum*1000)/10 : 0;
+
+  // V3: 媒体別構成ドーナツ
+  const PALETTE2 = ['#2563EB','#1F3A5F','#0D9488','#16A34A','#D97706','#8B5CF6','#EC4899','#64748B'];
+  const donutData = srcRows.slice(0,8).map((r,i)=>({label:r.media, value:r.applied, color:PALETTE2[i]}));
+
   $('pageRoot').innerHTML = `
-    <div class="page-head"><div><h1>採用分析</h1><div class="lead">月別・経路別・職種別の実績と費用対効果を把握します（直近12ヶ月）</div></div></div>
+    <div class="page-head">
+      <div><h1>採用分析</h1><div class="lead">直近12ヶ月の月別・経路別・職種別の実績と費用対効果</div></div>
+    </div>
+
+    <!-- 主要KPI（6項目） -->
+    <div style="display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px" class="ana-kpi">
+      <div class="kpi accent-navy"><div class="k-label">期間応募数</div><div class="k-value">${totalApplied}<span class="k-unit">名</span></div><div class="k-sub">直近12ヶ月</div></div>
+      <div class="kpi accent-blue"><div class="k-label">面接実施</div><div class="k-value">${totalInterviewed}<span class="k-unit">名</span></div><div class="k-sub">書類通過者</div></div>
+      <div class="kpi accent-teal"><div class="k-label">内定承諾</div><div class="k-value">${totalAccepted}<span class="k-unit">名</span></div><div class="k-sub">承諾＋入社</div></div>
+      <div class="kpi accent-green"><div class="k-label">入社決定</div><div class="k-value">${totalJoined}<span class="k-unit">名</span></div><div class="k-sub">最終完了</div></div>
+      <div class="kpi accent-amber"><div class="k-label">期間総費用</div><div class="k-value" style="font-size:22px">${formatMoney(totalCost)}</div><div class="k-sub">広告＋紹介</div></div>
+      <div class="kpi accent-navy"><div class="k-label">採用単価（承諾）</div><div class="k-value" style="font-size:22px">${perAcceptedCost>0?formatMoney(perAcceptedCost):'—'}</div><div class="k-sub">費用÷承諾数</div></div>
+    </div>
+
+    <!-- 媒体別構成 + 達成率 -->
+    <div style="display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:14px" class="ana-viz2">
+      <div class="card">
+        <div class="card-head"><h3>応募経路別 構成比</h3></div>
+        ${donutData.length===0 ? '<div class="empty">データなし</div>' : `
+          <div class="donut-wrap">
+            ${svgDonut(donutData, {size:160, thickness:30, centerValue:String(totalApplied), centerLabel:'総応募'})}
+            <div class="donut-legend">${donutData.map(it=>{const pct=totalApplied>0?Math.round(it.value/totalApplied*100):0;return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`}).join('')}</div>
+          </div>`}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>採用目標達成率（期間）</h3></div>
+        <div class="gauge-wrap">
+          ${svgGauge(achieveRate, {w:220, thickness:22, color:achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
+          <div class="gauge-value">
+            <div class="gv-pct">${achieveRate}<span style="font-size:18px;color:var(--v3-ink-weak);margin-left:4px">%</span></div>
+            <div class="gv-label">${totalAccepted} / ${planTotalSum} 名</div>
+          </div>
+          <div class="gauge-meta">
+            <div class="gm-cell"><div class="gm-label">目標</div><div class="gm-val">${planTotalSum}</div></div>
+            <div class="gm-cell"><div class="gm-label">承諾</div><div class="gm-val" style="color:var(--v3-ok)">${totalAccepted}</div></div>
+            <div class="gm-cell"><div class="gm-label">残り</div><div class="gm-val">${Math.max(0,planTotalSum-totalAccepted)}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>月別応募・面接・承諾と総費用</h3></div>
