@@ -881,6 +881,64 @@ table.data th{padding:10px 14px;font-size:12px}
   .bar>span{background:#666 !important;-webkit-print-color-adjust:exact}
   .funnel,.grid-2,.grid-3,.kpi-grid{display:grid !important}
 }
+
+/* ============================================================================
+   V5.3 Analytics redesign — scope: only the analytics page sections below use
+   these classes. Chart SVGs never exceed natural dimensions anymore.
+   ============================================================================ */
+.ana-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:var(--v3-surface-2);border:1px solid var(--v3-line-soft);border-radius:8px;margin-bottom:14px}
+.ana-toolbar .ta-label{font-size:12px;color:var(--v3-ink-weak);font-weight:600}
+.ana-toolbar select,.ana-toolbar input[type=date]{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--v3-line);border-radius:6px;background:#fff;color:var(--v3-ink);min-width:140px}
+.ana-toolbar .ta-sep{width:1px;background:var(--v3-line-soft);align-self:stretch;margin:2px 4px}
+.ana-toolbar .ta-note{font-size:11.5px;color:var(--v3-ink-faint);margin-left:auto}
+
+/* V5.3: 主要KPI = 大型カード 3つ、補足KPI = 小型 6つ */
+.ana-kpi-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:12px}
+.ana-kpi-main .kpi{min-height:118px;padding:16px 18px;background:var(--v3-surface);border:1px solid var(--v3-line-soft);border-left-width:4px;border-radius:10px;display:flex;flex-direction:column;justify-content:center}
+.ana-kpi-main .kpi .k-label{font-size:12.5px;color:var(--v3-ink-weak);font-weight:700;letter-spacing:.02em}
+.ana-kpi-main .kpi .k-value{font-size:34px;font-weight:800;color:var(--v3-ink);letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+.ana-kpi-main .kpi .k-value .k-unit{font-size:14px;font-weight:600;color:var(--v3-ink-weak);margin-left:4px}
+.ana-kpi-main .kpi .k-value.money{font-size:24px}
+.ana-kpi-main .kpi .k-sub{font-size:11.5px;color:var(--v3-ink-faint);margin-top:6px;font-weight:600}
+
+.ana-kpi-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.ana-kpi-sub .kpi{min-height:92px;padding:12px 14px;background:var(--v3-surface);border:1px solid var(--v3-line-soft);border-radius:8px;display:flex;flex-direction:column;justify-content:center}
+.ana-kpi-sub .kpi .k-label{font-size:11.5px;color:var(--v3-ink-weak);font-weight:700}
+.ana-kpi-sub .kpi .k-value{font-size:22px;font-weight:700;color:var(--v3-ink);line-height:1.1;margin-top:4px}
+.ana-kpi-sub .kpi .k-value .k-unit{font-size:12px;font-weight:600;color:var(--v3-ink-weak);margin-left:3px}
+.ana-kpi-sub .kpi .k-value.money{font-size:17px}
+.ana-kpi-sub .kpi .k-sub{font-size:11px;color:var(--v3-ink-faint);margin-top:3px}
+
+/* V5.3: チャートカード共通。高さを 280-360px に固定、SVG は自然寸法を越えない */
+.chart-card{padding:16px 18px 18px;background:var(--v3-surface);border:1px solid var(--v3-line-soft);border-radius:10px;overflow:hidden}
+.chart-card .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.chart-card .chart-head h3{font-size:15px;font-weight:700;color:var(--v3-ink);margin:0}
+.chart-card .chart-head .chart-sub{font-size:11.5px;color:var(--v3-ink-faint);font-weight:600}
+.chart-card .chart-canvas{width:100%;max-width:100%;overflow:hidden;position:relative}
+.chart-card .chart-canvas svg.chart-svg-v53{display:block;width:100%;height:auto;max-height:260px}
+.chart-card .chart-legend-v53{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--v3-line-soft);font-size:12.5px;color:var(--v3-ink-mid);font-weight:600}
+.chart-card .chart-legend-v53 .leg-item{display:inline-flex;align-items:center;gap:6px}
+.chart-card .chart-legend-v53 .leg-sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.chart-card .chart-legend-v53 .leg-sw.line{width:16px;height:3px;border-radius:0}
+.chart-card .empty-v53{height:200px;display:flex;align-items:center;justify-content:center;color:var(--v3-ink-faint);font-size:13px;background:var(--v3-surface-2);border-radius:6px}
+
+/* V5.3: 2カラム/3カラム。コンテンツ量に応じて */
+.ana-row-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:14px}
+.ana-row-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+@media(min-width:1280px){
+  .ana-row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  .ana-row-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* V5.3: 詳細テーブル */
+.ana-detail-table .data{font-size:12.5px}
+.ana-detail-table .data th{background:var(--v3-surface-2);color:var(--v3-ink);font-weight:700;padding:10px 12px;font-size:12px;border-bottom:2px solid var(--v3-line)}
+.ana-detail-table .data td{padding:9px 12px}
+.ana-detail-table .data tfoot td{font-weight:700;background:var(--v3-surface-2);border-top:2px solid var(--v3-line)}
+.ana-detail-table .data td.num,.ana-detail-table .data th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ana-detail-table .data td.strong{font-weight:600;color:var(--v3-ink)}
 </style>
 </head>
 <body>
@@ -972,7 +1030,8 @@ const STORAGE = {
   sidebar: PREVIEW_PREFIX + 'sidebarCollapsed',
   listFilter: PREVIEW_PREFIX + 'listFilter.v1',
   pipelineView: PREVIEW_PREFIX + 'pipelineView',
-  interviewView: PREVIEW_PREFIX + 'interviewView'
+  interviewView: PREVIEW_PREFIX + 'interviewView',
+  analyticsFilter: PREVIEW_PREFIX + 'analyticsFilter.v1'
 };
 // production keys deliberately NOT referenced
 
@@ -3569,58 +3628,233 @@ function openHalfYearEdit(){
 /* ============================================================================
    PAGE: 採用分析
    ============================================================================ */
-function svgTrendChart(trend){
-  // V4: 2軸グループ棒+費用線。より強いアスペクト比、太いバー、クリアな凡例
-  const W=720, H=320, mL=52, mR=68, mT=24, mB=42;
-  const innerW=W-mL-mR, innerH=H-mT-mB;
-  const n=trend.length; if(n===0) return '<div class="empty">データなし</div>';
-  const maxBar=Math.max(1, ...trend.flatMap(t=>[t.applied,t.interview,t.accepted]));
-  const maxCost=Math.max(1, ...trend.map(t=>t.cost));
-  const grp = innerW/n;
-  const bw = Math.max(4, Math.min(14, grp/4.2));
-  const yTicks=4;
-  const svgParts=[];
-  // Grid + 左軸ラベル
-  for(let i=0;i<=yTicks;i++){
-    const y=mT+innerH*i/yTicks;
-    svgParts.push(`<line class="grid-line" x1="${mL}" y1="${y}" x2="${mL+innerW}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/>`);
-    const v=Math.round(maxBar*(yTicks-i)/yTicks);
-    svgParts.push(`<text x="${mL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${v}</text>`);
-    const vc=Math.round(maxCost*(yTicks-i)/yTicks);
-    const vcText = vc >= 10000 ? `¥${Math.round(vc/10000)}万` : `¥${vc.toLocaleString()}`;
-    svgParts.push(`<text x="${mL+innerW+8}" y="${y+4}" text-anchor="start" font-size="11" fill="#1F3A5F" font-weight="500">${vcText}</text>`);
+/* ============================================================================
+   V5.3 Analytics support: period calculator + new chart engine
+   ============================================================================ */
+function analyticsFilterState(){
+  try{
+    const raw = localStorage.getItem(STORAGE.analyticsFilter);
+    if(raw){ const o=JSON.parse(raw); if(o && typeof o==='object') return Object.assign({period:'last6',job:'',source:'',from:'',to:''}, o); }
+  }catch{}
+  return {period:'last6', job:'', source:'', from:'', to:''};
+}
+function saveAnalyticsFilter(state){
+  try{ localStorage.setItem(STORAGE.analyticsFilter, JSON.stringify(state||{})); }catch{}
+}
+/* 期間切替: 6オプション + 任意期間。戻り値 = 連続する YYYY-MM 配列（終端含む） */
+function monthsForAnalyticsPeriod(state){
+  const now = new Date();
+  const ymOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const stepBack = n => {
+    const months = [];
+    for(let i=n-1;i>=0;i--){ const d=new Date(now.getFullYear(), now.getMonth()-i, 1); months.push(ymOf(d)); }
+    return months;
+  };
+  const fiscalRange = (year) => {
+    // 日本の年度 = 4月開始、翌年3月終了
+    const months=[];
+    for(let i=0;i<12;i++){ const d=new Date(year,3+i,1); months.push(ymOf(d)); }
+    return months;
+  };
+  switch(state.period){
+    case 'last3': return stepBack(3);
+    case 'last6': return stepBack(6);
+    case 'last12': return stepBack(12);
+    case 'fy_this': {
+      const thisFY = (now.getMonth()>=3) ? now.getFullYear() : now.getFullYear()-1;
+      return fiscalRange(thisFY);
+    }
+    case 'fy_prev': {
+      const thisFY = (now.getMonth()>=3) ? now.getFullYear() : now.getFullYear()-1;
+      return fiscalRange(thisFY-1);
+    }
+    case 'custom': {
+      if(!state.from || !state.to) return stepBack(6);
+      const months=[];
+      const [fy,fm] = state.from.split('-').map(Number);
+      const [ty,tm] = state.to.split('-').map(Number);
+      let d = new Date(fy, fm-1, 1);
+      const end = new Date(ty, tm-1, 1);
+      while(d <= end){ months.push(ymOf(d)); d.setMonth(d.getMonth()+1); if(months.length>60) break; }
+      return months;
+    }
+    case 'all': {
+      // 既存の全期間互換: 直近 24ヶ月
+      return stepBack(24);
+    }
+    default: return stepBack(6);
   }
-  // 棒 (応募/面接/承諾) - V4パレット
-  const colors=['#2563EB','#0D9488','#16A34A'];
-  const keys=['applied','interview','accepted'];
-  trend.forEach((t,i)=>{
-    const x0=mL+grp*i + grp/2 - bw*1.6;
-    keys.forEach((k,j)=>{
-      const v=t[k]; const h = maxBar>0 ? innerH*(v/maxBar) : 0;
-      svgParts.push(`<rect x="${x0+bw*1.05*j}" y="${mT+innerH-h}" width="${bw}" height="${h}" rx="2" fill="${colors[j]}"><title>${t.ym} ${['応募','面接','承諾'][j]}:${v}</title></rect>`);
+}
+function periodLabelFor(state){
+  const m = monthsForAnalyticsPeriod(state);
+  if(m.length===0) return '—';
+  return `${m[0]} 〜 ${m[m.length-1]}（${m.length}ヶ月）`;
+}
+
+/* --- V5.3 Chart engine: 固定 viewBox、最大高さ CSS で抑制 --- */
+function v53GroupedBarChart(months, series, opts){
+  /* months: ['2026-05',...]
+     series: [{ key:'applied', label:'応募', color:'#2563EB' }, ...]
+     opts.getValue(month, key) returns numeric value
+  */
+  const o = Object.assign({w:720, h:260, pad:{t:18,r:18,b:40,l:44}, unit:'名'}, opts||{});
+  const {w,h,pad} = o;
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const n = months.length; if(n===0) return '<div class="empty-v53">データがありません</div>';
+  const vals = [];
+  months.forEach(m => series.forEach(s => vals.push(Number(o.getValue(m, s.key))||0)));
+  const rawMax = Math.max(1, ...vals);
+  // nice max: 5の倍数
+  const nice = (v) => { const steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000]; for(const s of steps){ if(v<=s*5) return s*5; } return Math.ceil(v/1000)*1000; };
+  const niceMax = nice(rawMax);
+  const grp = iw/n;
+  const bw = Math.max(6, Math.min(24, (grp-6)/series.length));
+  const groupInner = bw*series.length;
+  const parts=[];
+  // Y grid + labels (5 ticks)
+  for(let i=0;i<=5;i++){
+    const y = pad.t + ih*(1-i/5);
+    const v = Math.round(niceMax*i/5);
+    parts.push(`<line x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/>`);
+    parts.push(`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${v}</text>`);
+  }
+  // Unit label (top-left)
+  parts.push(`<text x="${pad.l-4}" y="${pad.t-4}" text-anchor="start" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（${o.unit}）</text>`);
+  // Bars + X labels
+  months.forEach((m,i)=>{
+    const groupX = pad.l + grp*i + (grp-groupInner)/2;
+    series.forEach((s,j)=>{
+      const v = Number(o.getValue(m, s.key))||0;
+      const bh = niceMax>0 ? ih*(v/niceMax) : 0;
+      const x = groupX + bw*j;
+      const y = pad.t + ih - bh;
+      parts.push(`<rect x="${x}" y="${y}" width="${bw-1}" height="${bh}" rx="2" fill="${s.color}"><title>${m} ${s.label}: ${v}</title></rect>`);
+      if(bh > 20 && v > 0){
+        parts.push(`<text x="${x+(bw-1)/2}" y="${y-3}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${s.color}">${v}</text>`);
+      }
     });
-    // X軸ラベル — 短縮（12ヶ月分なので MM月のみ）
-    const [yr,mo] = t.ym.split('-');
-    const lbl = `${Number(mo)}月`;
-    svgParts.push(`<text x="${mL+grp*i+grp/2}" y="${H-mB+18}" text-anchor="middle" font-size="11" fill="var(--v3-ink-mid)" font-weight="500">${lbl}</text>`);
+    const [yr,mo] = m.split('-');
+    parts.push(`<text x="${pad.l+grp*i+grp/2}" y="${pad.t+ih+18}" text-anchor="middle" font-size="11.5" fill="var(--v3-ink-mid)" font-weight="500">${Number(mo)}月</text>`);
   });
-  // 費用線（右軸）V4ネイビー
-  const pts=trend.map((t,i)=>{ const x=mL+grp*i+grp/2; const y = maxCost>0 ? mT+innerH*(1-t.cost/maxCost) : mT+innerH; return [x,y]; });
-  const path='M '+pts.map(p=>p.join(',')).join(' L ');
-  svgParts.push(`<path d="${path}" fill="none" stroke="#1F3A5F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`);
-  pts.forEach(p=>svgParts.push(`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#1F3A5F" stroke="#fff" stroke-width="2"/>`));
-  // 軸線（非表示に近いよう控えめ）
-  svgParts.push(`<line x1="${mL}" y1="${mT+innerH}" x2="${mL+innerW}" y2="${mT+innerH}" stroke="var(--v3-line)" stroke-width="1"/>`);
-  // 軸単位
-  svgParts.push(`<text x="${mL}" y="${mT-8}" text-anchor="start" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（名）</text>`);
-  svgParts.push(`<text x="${mL+innerW}" y="${mT-8}" text-anchor="end" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（費用）</text>`);
-  return `<div class="chart-wrap"><svg class="chart-svg" width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${svgParts.join('')}</svg></div>
-    <div class="chart-legend" style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--v3-ink-mid);font-weight:600">
-      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#2563EB;border-radius:2px"></span>応募</span>
-      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#0D9488;border-radius:2px"></span>面接</span>
-      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:12px;height:12px;background:#16A34A;border-radius:2px"></span>承諾</span>
-      <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-block;width:14px;height:3px;background:#1F3A5F"></span>総費用（右軸）</span>
-    </div>`;
+  // Baseline
+  parts.push(`<line x1="${pad.l}" y1="${pad.t+ih}" x2="${pad.l+iw}" y2="${pad.t+ih}" stroke="var(--v3-line)" stroke-width="1"/>`);
+  return `<svg class="chart-svg-v53" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${o.ariaLabel||'bar chart'}">${parts.join('')}</svg>`;
+}
+function v53CostChart(months, opts){
+  /* 月別費用の棒グラフ。opts.getValue(month) → 金額(円) */
+  const o = Object.assign({w:720, h:260, pad:{t:18,r:20,b:40,l:64}, color:'#1F3A5F'}, opts||{});
+  const {w,h,pad} = o;
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const n = months.length; if(n===0) return '<div class="empty-v53">データがありません</div>';
+  const vals = months.map(m => Number(o.getValue(m))||0);
+  const rawMax = Math.max(1, ...vals);
+  const niceCost = (v) => { const mag = Math.pow(10, Math.floor(Math.log10(v))); const norm = v/mag; let f; if(norm<=1)f=1;else if(norm<=2)f=2;else if(norm<=5)f=5;else f=10; return f*mag; };
+  const niceMax = niceCost(rawMax);
+  const grp = iw/n;
+  const bw = Math.max(16, Math.min(54, grp*0.6));
+  const parts=[];
+  // Y grid + labels
+  for(let i=0;i<=5;i++){
+    const y = pad.t + ih*(1-i/5);
+    const v = Math.round(niceMax*i/5);
+    const vText = v>=100000000 ? `¥${(v/100000000).toFixed(1)}億` : v>=10000 ? `¥${Math.round(v/10000).toLocaleString()}万` : `¥${v.toLocaleString()}`;
+    parts.push(`<line x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/>`);
+    parts.push(`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${vText}</text>`);
+  }
+  parts.push(`<text x="${pad.l-4}" y="${pad.t-4}" text-anchor="start" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（円）</text>`);
+  months.forEach((m,i)=>{
+    const v = Number(o.getValue(m))||0;
+    const bh = niceMax>0 ? ih*(v/niceMax) : 0;
+    const x = pad.l + grp*i + (grp-bw)/2;
+    const y = pad.t + ih - bh;
+    parts.push(`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${o.color}"><title>${m}: ¥${v.toLocaleString()}</title></rect>`);
+    if(bh>24 && v>0){
+      const label = v>=10000 ? `${Math.round(v/10000)}万` : `${v.toLocaleString()}`;
+      parts.push(`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="11" font-weight="700" fill="${o.color}">${label}</text>`);
+    }
+    const [yr,mo] = m.split('-');
+    parts.push(`<text x="${pad.l+grp*i+grp/2}" y="${pad.t+ih+18}" text-anchor="middle" font-size="11.5" fill="var(--v3-ink-mid)" font-weight="500">${Number(mo)}月</text>`);
+  });
+  parts.push(`<line x1="${pad.l}" y1="${pad.t+ih}" x2="${pad.l+iw}" y2="${pad.t+ih}" stroke="var(--v3-line)" stroke-width="1"/>`);
+  return `<svg class="chart-svg-v53" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${o.ariaLabel||'cost chart'}">${parts.join('')}</svg>`;
+}
+function v53LineChart(months, opts){
+  /* 単価推移など、折線1本 */
+  const o = Object.assign({w:720, h:260, pad:{t:18,r:20,b:40,l:64}, color:'#D97706', unit:'円'}, opts||{});
+  const {w,h,pad} = o;
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const n = months.length; if(n===0) return '<div class="empty-v53">データがありません</div>';
+  const vals = months.map(m => { const v = Number(o.getValue(m)); return isFinite(v) && v>0 ? v : null; });
+  const defined = vals.filter(v=>v!=null);
+  if(defined.length===0) return '<div class="empty-v53">算出可能なデータがありません（分母が0）</div>';
+  const rawMax = Math.max(1, ...defined);
+  const niceMax = (() => { const mag = Math.pow(10, Math.floor(Math.log10(rawMax))); const norm = rawMax/mag; let f; if(norm<=1)f=1;else if(norm<=2)f=2;else if(norm<=5)f=5;else f=10; return f*mag; })();
+  const stepX = n>1 ? iw/(n-1) : iw;
+  const yScale = v => pad.t + ih - (v/niceMax)*ih;
+  const xScale = i => pad.l + i*stepX;
+  const parts=[];
+  for(let i=0;i<=5;i++){
+    const y = pad.t + ih*(1-i/5);
+    const v = Math.round(niceMax*i/5);
+    const vText = o.unit==='円' ? (v>=10000 ? `¥${Math.round(v/10000)}万` : `¥${v.toLocaleString()}`) : String(v);
+    parts.push(`<line x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4" stroke-width="1"/>`);
+    parts.push(`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">${vText}</text>`);
+  }
+  // Build segments between defined points (avoid interpolating over missing data)
+  let currentSeg = [];
+  const segs = [];
+  vals.forEach((v,i)=>{
+    if(v==null){ if(currentSeg.length) segs.push(currentSeg); currentSeg = []; }
+    else currentSeg.push({x:xScale(i), y:yScale(v), v});
+  });
+  if(currentSeg.length) segs.push(currentSeg);
+  segs.forEach(seg => {
+    if(seg.length>1){
+      const d = 'M '+seg.map(p=>`${p.x},${p.y}`).join(' L ');
+      parts.push(`<path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+    }
+    seg.forEach(p => parts.push(`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${o.color}" stroke="#fff" stroke-width="2"><title>¥${p.v.toLocaleString()}</title></circle>`));
+  });
+  months.forEach((m,i)=>{
+    const [yr,mo] = m.split('-');
+    parts.push(`<text x="${xScale(i)}" y="${pad.t+ih+18}" text-anchor="middle" font-size="11.5" fill="var(--v3-ink-mid)" font-weight="500">${Number(mo)}月</text>`);
+  });
+  parts.push(`<line x1="${pad.l}" y1="${pad.t+ih}" x2="${pad.l+iw}" y2="${pad.t+ih}" stroke="var(--v3-line)" stroke-width="1"/>`);
+  parts.push(`<text x="${pad.l-4}" y="${pad.t-4}" text-anchor="start" font-size="10.5" fill="var(--v3-ink-faint)" font-weight="500">（${o.unit}）</text>`);
+  return `<svg class="chart-svg-v53" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${o.ariaLabel||'line chart'}">${parts.join('')}</svg>`;
+}
+function v53HorizontalBarChart(rows, opts){
+  /* rows: [{label, value, highlight?}], opts.color */
+  const o = Object.assign({w:720, color:'#2563EB', unit:''}, opts||{});
+  const n = rows.length; if(n===0) return '<div class="empty-v53">データがありません</div>';
+  const rowH = 32;
+  const h = Math.min(260, Math.max(100, 20 + n*rowH));
+  const mL = 140, mR = 54, mT = 10;
+  const iw = o.w - mL - mR;
+  const maxV = Math.max(1, ...rows.map(r=>Number(r.value)||0));
+  const parts=[];
+  rows.forEach((r,i)=>{
+    const y = mT + i*rowH;
+    const v = Number(r.value)||0;
+    const bw = iw*(v/maxV);
+    const label = String(r.label||'').length>14 ? String(r.label).slice(0,13)+'…' : r.label;
+    parts.push(`<text x="${mL-6}" y="${y+rowH*0.65}" text-anchor="end" font-size="12" fill="var(--v3-ink)" font-weight="600">${escapeHTML(label)}</text>`);
+    parts.push(`<rect x="${mL}" y="${y+8}" width="${bw}" height="${rowH-16}" rx="3" fill="${r.highlight?'#16A34A':o.color}"><title>${r.label}: ${v}${o.unit}</title></rect>`);
+    parts.push(`<text x="${mL+bw+4}" y="${y+rowH*0.65}" text-anchor="start" font-size="12" fill="var(--v3-ink-mid)" font-weight="700" font-variant-numeric="tabular-nums">${v}${o.unit?' '+o.unit:''}</text>`);
+  });
+  return `<svg class="chart-svg-v53" viewBox="0 0 ${o.w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${o.ariaLabel||'horizontal bar chart'}">${parts.join('')}</svg>`;
+}
+/* 後方互換: 既存の svgTrendChart は renderDashboard 他で使われていないが保険として stub */
+function svgTrendChart(trend){
+  // V5.3 以降 renderAnalytics は直接新エンジンを使う。残る呼び出し箇所用のフォールバック
+  const months = trend.map(t=>t.ym);
+  return `<div class="chart-card" style="padding:0;border:none;background:transparent">
+    <div class="chart-canvas">${v53GroupedBarChart(months, [
+      {key:'applied', label:'応募', color:'#2563EB'},
+      {key:'interview', label:'面接', color:'#0D9488'},
+      {key:'accepted', label:'承諾', color:'#16A34A'}
+    ], { getValue:(m,k)=>{ const t=trend.find(x=>x.ym===m); return t?(t[k]||0):0; }, ariaLabel:'月別応募・面接・承諾'})}</div>
+  </div>`;
 }
 function svgBarChart(rows, labelKey, valueKey, color){
   const W=720, H=Math.max(140, rows.length*32+40), mL=130, mR=48, mT=10, mB=20;
@@ -3639,103 +3873,222 @@ function svgBarChart(rows, labelKey, valueKey, color){
   return `<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg></div>`;
 }
 function renderAnalytics(){
-  // 月別推移（直近12ヶ月）
-  const months=[];
-  for(let i=11;i>=0;i--){
-    const d=new Date(); d.setMonth(d.getMonth()-i);
-    months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
-  }
+  /* ===== V5.3 Analytics: 期間/職種/経路フィルター + 5段構成 ===== */
+  const st = analyticsFilterState();
+  const months = monthsForAnalyticsPeriod(st);
+  const jobFilter = st.job || '';
+  const sourceFilter = st.source || '';
+
+  // 候補者フィルター適用（期間 + 職種 + 経路）
+  const monthsSet = new Set(months);
+  const inPeriod = c => { const ym = (c.appliedAt||'').slice(0,7); return monthsSet.has(ym); };
+  const matchJob = c => !jobFilter || c.job === jobFilter;
+  const matchSrc = c => !sourceFilter || normalizeMediaName(c.source||'') === sourceFilter;
+  const cFilt = candidates.filter(c => inPeriod(c) && matchJob(c) && matchSrc(c));
+
+  // 月別統計（既存 getActivityStats を利用）
   const trend = months.map(ym => {
-    const s=getActivityStats(ym,'','');
-    const c=computeMonthCosts(mediaCosts,ym);
-    return { ym, applied:s.applied.length, interview:s.interviewed.length, accepted:s.accepted.length, joined:s.joined.length, cost:c.total };
-  });
-  // 媒体別
-  const srcMap=new Map();
-  candidates.forEach(c=>{
-    const s=normalizeMediaName(c.source||'(未設定)');
-    if(!srcMap.has(s))srcMap.set(s,{applied:0,interview:0,accepted:0,joined:0});
-    const o=srcMap.get(s); o.applied++;
-    if(['一次面接','職場見学','二次面接','最終面接','内定','内定承諾','入社決定'].includes(c.status))o.interview++;
-    if(['内定承諾','入社決定'].includes(c.status))o.accepted++;
-    if(c.status==='入社決定')o.joined++;
-  });
-  const srcRows=[...srcMap.entries()].sort((a,b)=>b[1].applied-a[1].applied).map(([s,o])=>({media:s,...o}));
-  // 媒体別費用
-  const mediaCostMap=new Map();
-  mediaCosts.forEach(m=>{
-    const key=normalizeMediaKey(m.source||m.media||'','');
-    const total=(m.invoiceTotal||m.fixedListingCost||0);
-    mediaCostMap.set(key,(mediaCostMap.get(key)||0)+total);
-  });
-  // 単価計算（期間全体）
-  const unitCosts = srcRows.map(r=>{
-    const cost=mediaCostMap.get(normalizeMediaKey(r.media,''))||0;
+    const s = getActivityStats(ym, jobFilter, sourceFilter);
+    const c = computeMonthCosts(mediaCosts, ym);
     return {
-      media:r.media,
-      applied:r.applied, interview:r.interview, accepted:r.accepted, joined:r.joined,
-      cost,
-      perApplied: r.applied>0 && cost>0 ? Math.round(cost/r.applied) : null,
-      perInterview: r.interview>0 && cost>0 ? Math.round(cost/r.interview) : null,
-      perAccepted: r.accepted>0 && cost>0 ? Math.round(cost/r.accepted) : null,
-      perJoined: r.joined>0 && cost>0 ? Math.round(cost/r.joined) : null
+      ym,
+      applied: s.applied.length,
+      interview: s.interviewed.length,
+      accepted: s.accepted.length,
+      joined: s.joined.length,
+      offered: (s.offered||[]).length||0,
+      cost: c.total,
+      costFixed: c.fixed||0,
+      costSuccess: c.success||0
     };
   });
-  // 職種別（計画達成率）
-  const jobProgress = plans.map(p=>{
-    const hired=candidates.filter(c=>c.job===p.job && ['内定承諾','入社決定'].includes(c.status)).length;
-    const applied=candidates.filter(c=>c.job===p.job).length;
-    const rate=p.total>0?Math.round(hired/p.total*1000)/10:0;
-    return {job:p.job, target:p.total, applied, hired, rate};
-  });
-  // ステータス内訳
-  const statusMap=new Map();
-  candidates.forEach(c=>{ statusMap.set(c.status, (statusMap.get(c.status)||0)+1); });
-  const statusRows=[...statusMap.entries()].map(([k,v])=>({label:k, count:v}));
 
-  // V3: 期間KPI + 達成率
-  const totalApplied = trend.reduce((s,t)=>s+t.applied,0);
-  const totalInterviewed = trend.reduce((s,t)=>s+t.interview,0);
-  const totalAccepted = trend.reduce((s,t)=>s+t.accepted,0);
-  const totalJoined = trend.reduce((s,t)=>s+t.joined,0);
-  const totalCost = trend.reduce((s,t)=>s+t.cost,0);
-  const perAcceptedCost = totalAccepted>0 ? Math.round(totalCost/totalAccepted) : 0;
-  const planTotalSum = plans.reduce((s,p)=>s+p.total,0);
+  // 経路別集計（期間+職種内）
+  const srcMap = new Map();
+  cFilt.forEach(c => {
+    const s = normalizeMediaName(c.source||'(未設定)');
+    if(!srcMap.has(s)) srcMap.set(s, {applied:0,interview:0,accepted:0,joined:0});
+    const o = srcMap.get(s); o.applied++;
+    if(['一次面接','職場見学','二次面接','最終面接','内定','内定承諾','入社決定'].includes(c.status)) o.interview++;
+    if(['内定承諾','入社決定'].includes(c.status)) o.accepted++;
+    if(c.status==='入社決定') o.joined++;
+  });
+  const srcRows = [...srcMap.entries()].sort((a,b)=>b[1].applied-a[1].applied).map(([s,o])=>({media:s,...o}));
+
+  // 媒体別費用（期間内）
+  const mediaCostMap = new Map();
+  mediaCosts.forEach(m => {
+    const ym = (m.month||'').slice(0,7);
+    if(!monthsSet.has(ym)) return;
+    const key = normalizeMediaKey(m.source||m.media||'', '');
+    const total = (m.invoiceTotal||m.fixedListingCost||0);
+    mediaCostMap.set(key, (mediaCostMap.get(key)||0) + total);
+  });
+
+  // 単価計算
+  const unitCosts = srcRows.map(r => {
+    const cost = mediaCostMap.get(normalizeMediaKey(r.media,'')) || 0;
+    return {
+      media: r.media,
+      applied: r.applied, interview: r.interview, accepted: r.accepted, joined: r.joined,
+      cost,
+      perApplied:   r.applied>0   && cost>0 ? Math.round(cost/r.applied)   : null,
+      perInterview: r.interview>0 && cost>0 ? Math.round(cost/r.interview) : null,
+      perAccepted:  r.accepted>0  && cost>0 ? Math.round(cost/r.accepted)  : null,
+      perJoined:    r.joined>0    && cost>0 ? Math.round(cost/r.joined)    : null
+    };
+  });
+
+  // 職種別達成率（期間フィルター適用）
+  const jobProgress = plans.map(p => {
+    const hired   = cFilt.filter(c => c.job===p.job && ['内定承諾','入社決定'].includes(c.status)).length;
+    const applied = cFilt.filter(c => c.job===p.job).length;
+    const rate = p.total>0 ? Math.round(hired/p.total*1000)/10 : 0;
+    return {job:p.job, target:p.total, applied, hired, rate, remaining: Math.max(0, p.total-hired)};
+  });
+
+  // 期間合計
+  const totalApplied   = trend.reduce((s,t)=>s+t.applied,0);
+  const totalInterview = trend.reduce((s,t)=>s+t.interview,0);
+  const totalOffered   = trend.reduce((s,t)=>s+t.offered,0);
+  const totalAccepted  = trend.reduce((s,t)=>s+t.accepted,0);
+  const totalJoined    = trend.reduce((s,t)=>s+t.joined,0);
+  const totalCost      = trend.reduce((s,t)=>s+t.cost,0);
+  const perAppliedCost  = totalApplied>0  && totalCost>0 ? Math.round(totalCost/totalApplied)  : 0;
+  const perAcceptedCost = totalAccepted>0 && totalCost>0 ? Math.round(totalCost/totalAccepted) : 0;
+  const perJoinedCost   = totalJoined>0   && totalCost>0 ? Math.round(totalCost/totalJoined)   : 0;
+  const planTotalSum = plans.reduce((s,p)=>s+(p.total||0),0);
   const achieveRate = planTotalSum>0 ? Math.round(totalAccepted/planTotalSum*1000)/10 : 0;
 
-  // V3: 媒体別構成ドーナツ
+  // 経路別構成（ドーナツ用 TOP8）
   const PALETTE2 = ['#2563EB','#1F3A5F','#0D9488','#16A34A','#D97706','#8B5CF6','#EC4899','#64748B'];
   const donutData = srcRows.slice(0,8).map((r,i)=>({label:r.media, value:r.applied, color:PALETTE2[i]}));
 
+  // 職種・経路のユニーク一覧（フィルター候補）
+  const allJobs = [...new Set(candidates.map(c=>c.job).filter(Boolean))].sort();
+  const allSources = [...new Set(candidates.map(c=>normalizeMediaName(c.source||'')).filter(Boolean))].sort();
+
+  // ---------- HTML 組立 ----------
   $('pageRoot').innerHTML = `
     <div class="page-head">
-      <div><h1>採用分析</h1><div class="lead">直近12ヶ月の月別・経路別・職種別の実績と費用対効果</div></div>
+      <div>
+        <h1>採用分析</h1>
+        <div class="lead">期間・職種・応募経路を切り替えて、採用活動と費用対効果を分析します。</div>
+      </div>
     </div>
 
-    <!-- 主要KPI（6項目） -->
-    <div class="ana-kpi">
-      <div class="kpi accent-navy"><div class="k-label">期間応募数</div><div class="k-value">${totalApplied}<span class="k-unit">名</span></div><div class="k-sub">直近12ヶ月</div></div>
-      <div class="kpi accent-blue"><div class="k-label">面接実施</div><div class="k-value">${totalInterviewed}<span class="k-unit">名</span></div><div class="k-sub">書類通過者</div></div>
-      <div class="kpi accent-teal"><div class="k-label">内定承諾</div><div class="k-value">${totalAccepted}<span class="k-unit">名</span></div><div class="k-sub">承諾＋入社</div></div>
-      <div class="kpi accent-green"><div class="k-label">入社決定</div><div class="k-value">${totalJoined}<span class="k-unit">名</span></div><div class="k-sub">最終完了</div></div>
-      <div class="kpi accent-amber"><div class="k-label">期間総費用</div><div class="k-value" style="font-size:22px">${formatMoney(totalCost)}</div><div class="k-sub">広告＋紹介</div></div>
-      <div class="kpi accent-navy"><div class="k-label">採用単価（承諾）</div><div class="k-value" style="font-size:22px">${perAcceptedCost>0?formatMoney(perAcceptedCost):'—'}</div><div class="k-sub">費用÷承諾数</div></div>
+    <!-- V5.3 Toolbar -->
+    <div class="ana-toolbar">
+      <span class="ta-label">期間</span>
+      <select id="anaPeriod">
+        <option value="last3" ${st.period==='last3'?'selected':''}>直近3か月</option>
+        <option value="last6" ${st.period==='last6'?'selected':''}>直近6か月</option>
+        <option value="last12" ${st.period==='last12'?'selected':''}>直近12か月</option>
+        <option value="fy_this" ${st.period==='fy_this'?'selected':''}>当年度（4月〜）</option>
+        <option value="fy_prev" ${st.period==='fy_prev'?'selected':''}>前年度</option>
+        <option value="all" ${st.period==='all'?'selected':''}>全期間（直近24ヶ月）</option>
+        <option value="custom" ${st.period==='custom'?'selected':''}>任意期間</option>
+      </select>
+      ${st.period==='custom' ? `
+        <input type="month" id="anaFrom" value="${escapeHTML(st.from||'')}" />
+        <span style="font-size:12px;color:var(--v3-ink-weak)">〜</span>
+        <input type="month" id="anaTo" value="${escapeHTML(st.to||'')}" />
+      ` : ''}
+      <span class="ta-sep"></span>
+      <span class="ta-label">職種</span>
+      <select id="anaJob">
+        <option value="">すべて</option>
+        ${allJobs.map(j => `<option value="${escapeHTML(j)}" ${st.job===j?'selected':''}>${escapeHTML(j)}</option>`).join('')}
+      </select>
+      <span class="ta-label">応募経路</span>
+      <select id="anaSource">
+        <option value="">すべて</option>
+        ${allSources.map(s => `<option value="${escapeHTML(s)}" ${st.source===s?'selected':''}>${escapeHTML(s)}</option>`).join('')}
+      </select>
+      <button class="btn btn-ghost btn-small" id="anaReset" title="フィルターをリセット">リセット</button>
+      <span class="ta-note">対象：${periodLabelFor(st)}</span>
     </div>
 
-    <!-- 媒体別構成 + 達成率 -->
-    <div class="ana-viz2">
-      <div class="card">
-        <div class="card-head"><h3>応募経路別 構成比</h3></div>
-        ${donutData.length===0 ? '<div class="empty">データなし</div>' : `
+    <!-- 主要KPI 3項目 -->
+    <div class="ana-kpi-main">
+      <div class="kpi accent-navy"><div class="k-label">期間応募数</div><div class="k-value">${totalApplied}<span class="k-unit">名</span></div><div class="k-sub">${months.length}ヶ月累計</div></div>
+      <div class="kpi accent-teal"><div class="k-label">内定承諾数</div><div class="k-value">${totalAccepted}<span class="k-unit">名</span></div><div class="k-sub">内定を承諾した人数</div></div>
+      <div class="kpi accent-amber"><div class="k-label">採用費用</div><div class="k-value money">${formatMoney(totalCost)}</div><div class="k-sub">広告＋紹介料の合算</div></div>
+    </div>
+
+    <!-- 補足KPI 6項目 -->
+    <div class="ana-kpi-sub">
+      <div class="kpi"><div class="k-label">面接実施</div><div class="k-value">${totalInterview}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">内定数</div><div class="k-value">${totalOffered}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">入社決定</div><div class="k-value">${totalJoined}<span class="k-unit">名</span></div></div>
+      <div class="kpi"><div class="k-label">応募単価</div><div class="k-value money">${perAppliedCost>0?formatMoney(perAppliedCost):'<span class="muted" style="font-size:14px">—</span>'}</div></div>
+      <div class="kpi"><div class="k-label">内定承諾単価</div><div class="k-value money">${perAcceptedCost>0?formatMoney(perAcceptedCost):'<span class="muted" style="font-size:14px">—</span>'}</div></div>
+      <div class="kpi"><div class="k-label">入社単価</div><div class="k-value money">${perJoinedCost>0?formatMoney(perJoinedCost):'<span class="muted" style="font-size:14px">—</span>'}</div></div>
+    </div>
+
+    <!-- 2段目: 採用活動の推移 + 採用費用の推移 -->
+    <div class="ana-row-2">
+      <div class="chart-card">
+        <div class="chart-head"><h3>採用活動の推移（月別）</h3><span class="chart-sub">応募・面接・内定承諾</span></div>
+        <div class="chart-canvas">${v53GroupedBarChart(months, [
+          {key:'applied', label:'応募', color:'#2563EB'},
+          {key:'interview', label:'面接', color:'#0D9488'},
+          {key:'accepted', label:'内定承諾', color:'#16A34A'}
+        ], {
+          getValue:(m,k)=>{ const t=trend.find(x=>x.ym===m); return t?(t[k]||0):0; },
+          unit:'名',
+          ariaLabel:'月別の応募・面接・内定承諾'
+        })}</div>
+        <div class="chart-legend-v53">
+          <span class="leg-item"><span class="leg-sw" style="background:#2563EB"></span>応募</span>
+          <span class="leg-item"><span class="leg-sw" style="background:#0D9488"></span>面接</span>
+          <span class="leg-item"><span class="leg-sw" style="background:#16A34A"></span>内定承諾</span>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><h3>採用費用の推移（月別）</h3><span class="chart-sub">広告＋紹介料の合算</span></div>
+        <div class="chart-canvas">${v53CostChart(months, {
+          getValue: m => { const t=trend.find(x=>x.ym===m); return t?t.cost:0; },
+          color:'#1F3A5F',
+          ariaLabel:'月別採用費用'
+        })}</div>
+        <div class="chart-legend-v53">
+          <span class="leg-item"><span class="leg-sw" style="background:#1F3A5F"></span>月次採用費用（円）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3段目: 経路構成 + 職種別進捗 + 達成率ゲージ -->
+    <div class="ana-row-3">
+      <div class="chart-card">
+        <div class="chart-head"><h3>応募経路別 構成比</h3><span class="chart-sub">期間内 ${totalApplied}名</span></div>
+        ${donutData.length===0 ? '<div class="empty-v53">該当期間に応募データがありません</div>' : `
           <div class="donut-wrap">
-            ${svgDonut(donutData, {size:200, thickness:38, centerValue:String(totalApplied), centerLabel:'総応募'})}
-            <div class="donut-legend">${donutData.map(it=>{const pct=totalApplied>0?Math.round(it.value/totalApplied*100):0;return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`}).join('')}</div>
+            ${svgDonut(donutData, {size:180, thickness:34, centerValue:String(totalApplied), centerLabel:'総応募'})}
+            <div class="donut-legend">${donutData.map(it => {
+              const pct = totalApplied>0 ? Math.round(it.value/totalApplied*100) : 0;
+              return `<div class="dl-item"><span class="dl-sw" style="background:${it.color}"></span><span class="dl-label">${escapeHTML(it.label)}</span><span class="dl-count">${it.value}</span><span class="dl-pct">${pct}%</span></div>`;
+            }).join('')}</div>
           </div>`}
       </div>
-      <div class="card">
-        <div class="card-head"><h3>採用目標達成率（期間）</h3></div>
+      <div class="chart-card">
+        <div class="chart-head"><h3>職種別 採用目標達成率</h3><span class="chart-sub">期間内の承諾÷目標</span></div>
+        ${jobProgress.length===0 ? '<div class="empty-v53">採用計画が未登録です</div>' : `
+          <div class="ana-detail-table"><table class="data">
+            <thead><tr><th>職種</th><th class="num">目標</th><th class="num">承諾</th><th class="num">達成率</th><th>進捗</th></tr></thead>
+            <tbody>${jobProgress.map(r => `<tr>
+              <td class="strong">${escapeHTML(r.job)}</td>
+              <td class="num">${r.target}</td>
+              <td class="num" style="color:var(--v3-ok);font-weight:700">${r.hired}</td>
+              <td class="num">${r.rate}%</td>
+              <td><div class="bar ${r.rate>=70?'good':r.rate>=30?'warn':'danger'}" style="min-width:60px"><span style="width:${Math.min(100,r.rate)}%"></span></div></td>
+            </tr>`).join('')}</tbody>
+          </table></div>`}
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><h3>全体 目標達成率</h3><span class="chart-sub">期間承諾÷計画合計</span></div>
         <div class="gauge-wrap">
-          ${svgGauge(achieveRate, {w:240, thickness:26, color:achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
+          ${svgGauge(achieveRate, {w:200, thickness:24, color:achieveRate>=70?'var(--v3-ok)':achieveRate>=30?'var(--v3-warn)':'var(--v3-danger)'})}
           <div class="gauge-value">
             <div class="gv-pct">${achieveRate}<span class="gv-pct-unit">%</span></div>
             <div class="gv-label">${totalAccepted} / ${planTotalSum} 名</div>
@@ -3749,79 +4102,109 @@ function renderAnalytics(){
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>月別応募・面接・承諾と総費用</h3></div>
-      ${svgTrendChart(trend)}
-    </div>
-
-    <div class="grid-2" style="margin-bottom:16px">
-      <div class="card">
-        <div class="card-head"><h3>応募経路別 応募数</h3></div>
-        ${svgBarChart(srcRows, 'media', 'applied', 'var(--prm-blue-accent)')}
+    <!-- 4段目: 媒体別応募数 + 媒体別承諾数 -->
+    <div class="ana-row-2">
+      <div class="chart-card">
+        <div class="chart-head"><h3>媒体別 応募数</h3><span class="chart-sub">期間内</span></div>
+        <div class="chart-canvas">${v53HorizontalBarChart(srcRows.slice(0,12).map(r=>({label:r.media, value:r.applied})), {color:'#2563EB', unit:'名', ariaLabel:'媒体別応募数'})}</div>
       </div>
-      <div class="card">
-        <div class="card-head"><h3>応募経路別 承諾数</h3></div>
-        ${svgBarChart(srcRows, 'media', 'accepted', 'var(--prm-green-accent)')}
+      <div class="chart-card">
+        <div class="chart-head"><h3>媒体別 内定承諾数</h3><span class="chart-sub">期間内</span></div>
+        <div class="chart-canvas">${v53HorizontalBarChart(srcRows.slice(0,12).map(r=>({label:r.media, value:r.accepted, highlight:true})), {color:'#16A34A', unit:'名', ariaLabel:'媒体別内定承諾数'})}</div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>媒体別KPI（応募→承諾まで）</h3></div>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>媒体</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">承諾率</th><th class="num">費用</th><th class="num">応募単価</th><th class="num">面接単価</th><th class="num">承諾単価</th><th class="num">入社単価</th></tr></thead>
-        <tbody>${unitCosts.map(r=>`<tr>
-          <td class="strong">${escapeHTML(r.media)}</td>
-          <td class="num">${r.applied}</td><td class="num">${r.interview}</td>
-          <td class="num" style="color:var(--prm-green)">${r.accepted}</td>
-          <td class="num">${r.joined}</td>
-          <td class="num">${r.applied>0?Math.round(r.accepted/r.applied*100)+'%':'-'}</td>
-          <td class="num">${yen(r.cost)}</td>
-          <td class="num">${r.perApplied?yen(r.perApplied):'<span class="muted">算出不可</span>'}</td>
-          <td class="num">${r.perInterview?yen(r.perInterview):'<span class="muted">算出不可</span>'}</td>
-          <td class="num">${r.perAccepted?yen(r.perAccepted):'<span class="muted">算出不可</span>'}</td>
-          <td class="num">${r.perJoined?yen(r.perJoined):'<span class="muted">算出不可</span>'}</td>
-        </tr>`).join('')}</tbody>
-      </table></div>
-      <div class="notice info" style="margin-top:8px;font-size:12px"><strong>算出根拠：</strong>現在データの応募経路・ステータス現値から集計しています。過去の選考通過率を正確に算出するには時系列履歴が必要なため、ここではスナップショット値を表示しています。</div>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:16px">
-      <div class="card">
-        <div class="card-head"><h3>職種別 採用目標達成率</h3></div>
+    <!-- 5段目: 媒体別費用対効果 詳細テーブル -->
+    <div class="chart-card" style="margin-bottom:14px">
+      <div class="chart-head"><h3>媒体別 費用対効果 詳細</h3><span class="chart-sub">応募・面接・承諾・入社の単価比較</span></div>
+      <div class="ana-detail-table">
         <div class="table-wrap"><table class="data">
-          <thead><tr><th>職種</th><th class="num">目標</th><th class="num">応募</th><th class="num">承諾</th><th class="num">達成率</th><th>進捗</th></tr></thead>
-          <tbody>${jobProgress.length===0?'<tr><td colspan="6"><div class="empty">計画が未登録</div></td></tr>':
-            jobProgress.map(r=>`<tr>
-              <td class="strong">${escapeHTML(r.job)}</td>
-              <td class="num">${r.target}</td><td class="num">${r.applied}</td>
-              <td class="num" style="color:var(--prm-green)">${r.hired}</td>
-              <td class="num">${r.rate}%</td>
-              <td><div class="bar ${r.rate>=70?'good':r.rate>=30?'warn':'danger'}"><span style="width:${Math.min(100,r.rate)}%"></span></div></td>
-            </tr>`).join('')}</tbody>
+          <thead><tr>
+            <th>媒体</th>
+            <th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th>
+            <th class="num">承諾率</th>
+            <th class="num">費用</th>
+            <th class="num">応募単価</th><th class="num">面接単価</th><th class="num">承諾単価</th><th class="num">入社単価</th>
+          </tr></thead>
+          <tbody>${unitCosts.length===0?'<tr><td colspan="11"><div class="empty-v53">該当期間にデータがありません</div></td></tr>':unitCosts.map(r => `<tr>
+            <td class="strong">${escapeHTML(r.media)}</td>
+            <td class="num">${r.applied}</td><td class="num">${r.interview}</td>
+            <td class="num" style="color:var(--v3-ok);font-weight:700">${r.accepted}</td>
+            <td class="num">${r.joined}</td>
+            <td class="num">${r.applied>0?Math.round(r.accepted/r.applied*100)+'%':'—'}</td>
+            <td class="num">${yen(r.cost)}</td>
+            <td class="num">${r.perApplied?yen(r.perApplied):'<span class="muted">—</span>'}</td>
+            <td class="num">${r.perInterview?yen(r.perInterview):'<span class="muted">—</span>'}</td>
+            <td class="num">${r.perAccepted?yen(r.perAccepted):'<span class="muted">—</span>'}</td>
+            <td class="num">${r.perJoined?yen(r.perJoined):'<span class="muted">—</span>'}</td>
+          </tr>`).join('')}</tbody>
+          ${unitCosts.length>0 ? `<tfoot><tr>
+            <td>合計</td>
+            <td class="num">${totalApplied}</td><td class="num">${totalInterview}</td>
+            <td class="num" style="color:var(--v3-ok)">${totalAccepted}</td>
+            <td class="num">${totalJoined}</td>
+            <td class="num">${totalApplied>0?Math.round(totalAccepted/totalApplied*100)+'%':'—'}</td>
+            <td class="num">${yen(totalCost)}</td>
+            <td class="num">${perAppliedCost>0?yen(perAppliedCost):'—'}</td>
+            <td class="num">—</td>
+            <td class="num">${perAcceptedCost>0?yen(perAcceptedCost):'—'}</td>
+            <td class="num">${perJoinedCost>0?yen(perJoinedCost):'—'}</td>
+          </tr></tfoot>`:''}
+        </table></div>
+        <div class="notice info" style="margin-top:10px;font-size:11.5px">
+          <strong>算出根拠：</strong>期間内に請求/計上された広告費・成功報酬の合計を、期間内の応募・面接・承諾・入社件数で割っています。分母が0の場合は「—」表示です（既存仕様通り）。
+        </div>
+      </div>
+    </div>
+
+    <!-- 6段目: 月次推移 詳細テーブル -->
+    <div class="chart-card">
+      <div class="chart-head"><h3>月次推移 詳細（テーブル）</h3><span class="chart-sub">各月の実数と費用</span></div>
+      <div class="ana-detail-table">
+        <div class="table-wrap"><table class="data">
+          <thead><tr>
+            <th>月</th>
+            <th class="num">応募</th><th class="num">面接</th><th class="num">内定</th><th class="num">承諾</th><th class="num">入社</th>
+            <th class="num">総費用</th><th class="num">応募単価</th><th class="num">承諾単価</th>
+          </tr></thead>
+          <tbody>${trend.map(t => `<tr>
+            <td>${escapeHTML(t.ym)}</td>
+            <td class="num">${t.applied}</td><td class="num">${t.interview}</td>
+            <td class="num">${t.offered}</td>
+            <td class="num" style="color:var(--v3-ok);font-weight:700">${t.accepted}</td>
+            <td class="num">${t.joined}</td>
+            <td class="num">${yen(t.cost)}</td>
+            <td class="num">${t.cost>0&&t.applied>0?yen(Math.round(t.cost/t.applied)):'<span class="muted">—</span>'}</td>
+            <td class="num">${t.cost>0&&t.accepted>0?yen(Math.round(t.cost/t.accepted)):'<span class="muted">—</span>'}</td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr>
+            <td>合計</td>
+            <td class="num">${totalApplied}</td><td class="num">${totalInterview}</td>
+            <td class="num">${totalOffered}</td>
+            <td class="num" style="color:var(--v3-ok)">${totalAccepted}</td>
+            <td class="num">${totalJoined}</td>
+            <td class="num">${yen(totalCost)}</td>
+            <td class="num">${perAppliedCost>0?yen(perAppliedCost):'—'}</td>
+            <td class="num">${perAcceptedCost>0?yen(perAcceptedCost):'—'}</td>
+          </tr></tfoot>
         </table></div>
       </div>
-      <div class="card">
-        <div class="card-head"><h3>選考ステータス内訳（現在値スナップショット）</h3></div>
-        ${svgBarChart(statusRows, 'label', 'count', 'var(--prm-indigo-accent)')}
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>月別推移（テーブル）</h3></div>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>月</th><th class="num">応募</th><th class="num">面接</th><th class="num">承諾</th><th class="num">入社</th><th class="num">総費用</th><th class="num">応募単価</th><th class="num">承諾単価</th></tr></thead>
-        <tbody>${trend.map(t=>`<tr>
-          <td>${escapeHTML(t.ym)}</td>
-          <td class="num">${t.applied}</td><td class="num">${t.interview}</td>
-          <td class="num" style="color:var(--prm-green)">${t.accepted}</td>
-          <td class="num">${t.joined}</td>
-          <td class="num">${yen(t.cost)}</td>
-          <td class="num">${t.cost>0&&t.applied>0?yen(Math.round(t.cost/t.applied)):'<span class="muted">-</span>'}</td>
-          <td class="num">${t.cost>0&&t.accepted>0?yen(Math.round(t.cost/t.accepted)):'<span class="muted">-</span>'}</td>
-        </tr>`).join('')}</tbody>
-      </table></div>
     </div>
   `;
+
+  // ---------- Toolbar handlers ----------
+  const applyFilter = (patch) => {
+    const next = Object.assign({}, st, patch);
+    saveAnalyticsFilter(next);
+    renderAnalytics();
+  };
+  const $$ = id => document.getElementById(id);
+  if($$('anaPeriod')) $$('anaPeriod').addEventListener('change', e => applyFilter({period: e.target.value, from: e.target.value==='custom'?(st.from||''):'', to: e.target.value==='custom'?(st.to||''):''}));
+  if($$('anaJob'))    $$('anaJob').addEventListener('change',    e => applyFilter({job: e.target.value}));
+  if($$('anaSource')) $$('anaSource').addEventListener('change', e => applyFilter({source: e.target.value}));
+  if($$('anaFrom'))   $$('anaFrom').addEventListener('change',   e => applyFilter({from: e.target.value}));
+  if($$('anaTo'))     $$('anaTo').addEventListener('change',     e => applyFilter({to: e.target.value}));
+  if($$('anaReset'))  $$('anaReset').addEventListener('click',   () => applyFilter({period:'last6', job:'', source:'', from:'', to:''}));
 }
 
 /* ============================================================================
