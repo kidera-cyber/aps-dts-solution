@@ -670,6 +670,17 @@ table.data tbody tr.row-selected td{color:var(--v3-ink)}
 @media (max-width:1439px){ .ana-kpi{grid-template-columns:repeat(3,minmax(0,1fr)) !important} }
 @media (max-width:899px){ .ana-kpi{grid-template-columns:repeat(2,minmax(0,1fr)) !important} .ana-viz2{grid-template-columns:1fr !important} }
 
+/* V3 Dashboard grids — defined here so media queries can override inline sizing */
+.kpi5{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}
+.viz3{display:grid;gap:14px;grid-template-columns:1.1fr 1fr 0.95fr;margin-bottom:14px}
+.dash-funnel{display:grid;gap:14px;grid-template-columns:1.4fr 1fr;margin-bottom:14px}
+.cand-kpi{display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px}
+.ana-kpi{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px}
+.ana-viz2{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:14px}
+@media (max-width:1279px){ .kpi5{grid-template-columns:repeat(3,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr} .viz3 > *:last-child{grid-column:1/-1} .dash-funnel{grid-template-columns:1fr} }
+@media (max-width:899px){ .kpi5{grid-template-columns:repeat(2,minmax(0,1fr))} .viz3{grid-template-columns:1fr} .dash-funnel{grid-template-columns:1fr} }
+@media (max-width:640px){ .kpi5{grid-template-columns:1fr} }
+
 /* === Kanban V3: color-coded columns === */
 .kanban{gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .kanban-col{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;padding:0;overflow:hidden;box-shadow:var(--v3-shadow-sm);display:flex;flex-direction:column;min-height:160px}
@@ -1702,7 +1713,7 @@ function renderDashboard(){
     </div>
 
     <!-- 主要KPI（5項目コンパクト） -->
-    <div style="display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px" class="kpi5">
+    <div class="kpi5">
       <div class="kpi accent-navy clickable" data-link="#/candidates">
         <div class="k-label">総応募者数</div>
         <div class="k-value">${totalCount}<span class="k-unit">名</span></div>
@@ -1731,7 +1742,7 @@ function renderDashboard(){
     </div>
 
     <!-- 採用状況ビジュアルサマリー（採用枠進捗 + 応募経路ドーナツ + ゲージ） -->
-    <div style="display:grid;gap:14px;grid-template-columns:1.1fr 1fr 0.95fr;margin-bottom:14px" class="viz3">
+    <div class="viz3">
       <div class="card">
         <div class="card-head"><h3>採用枠別 採用進捗</h3><a class="btn-link" href="#/plan">採用計画 →</a></div>
         <div class="hbar-list">${svgHBar(slotBars)}</div>
@@ -1779,7 +1790,7 @@ function renderDashboard(){
     </div>
 
     <!-- 選考ファネル + 対応サマリー -->
-    <div style="display:grid;gap:14px;grid-template-columns:1.4fr 1fr;margin-bottom:14px" class="dash-funnel">
+    <div class="dash-funnel">
       <div class="card">
         <div class="card-head"><h3>選考ファネル</h3><a class="btn-link" href="#/pipeline">選考進捗 →</a></div>
         <div class="funnel">
@@ -1898,12 +1909,6 @@ function renderDashboard(){
         </div>`}
     </div>
 
-    <style>
-      @media (max-width:1439px){ .kpi5{grid-template-columns:repeat(5,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr 1fr} }
-      @media (max-width:1279px){ .kpi5{grid-template-columns:repeat(3,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr} .viz3 > *:last-child{grid-column:1/-1} .dash-funnel{grid-template-columns:1fr} }
-      @media (max-width:899px){ .kpi5{grid-template-columns:repeat(2,minmax(0,1fr))} .viz3{grid-template-columns:1fr} }
-      @media (max-width:640px){ .kpi5{grid-template-columns:1fr} }
-    </style>
   `;
 
   // Row click → drawer
@@ -2015,7 +2020,7 @@ function renderCandidates(){
     </div>
 
     <!-- 応募者KPIサマリー（参考画像2 ステータス別） -->
-    <div style="display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px" class="cand-kpi">
+    <div class="cand-kpi">
       ${kpiRows.map(k=>{
         const bgColor = k.color==='navy'?'var(--v3-nav)':k.color==='blue'?'var(--v3-accent)':k.color==='amber'?'var(--v3-warn)':k.color==='purple'?'var(--v3-purple)':k.color==='teal'?'var(--v3-teal)':k.color==='green'?'var(--v3-ok)':'var(--v3-emerald)';
         return `<div class="kpi-compact" style="border-top:3px solid ${bgColor};${k.link?'cursor:pointer':''}" ${k.link?`onclick="location.hash='#/candidates${k.link}'"`:''}>
@@ -3239,7 +3244,7 @@ function renderAnalytics(){
     </div>
 
     <!-- 主要KPI（6項目） -->
-    <div style="display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px" class="ana-kpi">
+    <div class="ana-kpi">
       <div class="kpi accent-navy"><div class="k-label">期間応募数</div><div class="k-value">${totalApplied}<span class="k-unit">名</span></div><div class="k-sub">直近12ヶ月</div></div>
       <div class="kpi accent-blue"><div class="k-label">面接実施</div><div class="k-value">${totalInterviewed}<span class="k-unit">名</span></div><div class="k-sub">書類通過者</div></div>
       <div class="kpi accent-teal"><div class="k-label">内定承諾</div><div class="k-value">${totalAccepted}<span class="k-unit">名</span></div><div class="k-sub">承諾＋入社</div></div>
@@ -3249,7 +3254,7 @@ function renderAnalytics(){
     </div>
 
     <!-- 媒体別構成 + 達成率 -->
-    <div style="display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:14px" class="ana-viz2">
+    <div class="ana-viz2">
       <div class="card">
         <div class="card-head"><h3>応募経路別 構成比</h3></div>
         ${donutData.length===0 ? '<div class="empty">データなし</div>' : `
