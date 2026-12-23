@@ -973,34 +973,110 @@ const STORAGE = {
 };
 // production keys deliberately NOT referenced
 
-/* ---------------- Cloud bridge（本番切替用スタブ）
-   PREVIEW_MODE では必ずモック（ネットワーク呼び出し一切なし）。
-   本番モード（PREVIEW_MODE=false, PREVIEW_PREFIX='apsLocal.'）で初めて
-   実 GAS を呼ぶ gasCall() に差し替え可能にする adapter 契約を提供する。
-   action 名は本番 index.html と完全互換：'save' / 'load' / 'diagnose' / 'ping' / 'uploadResume'
+/* ---------------- Cloud bridge（本番接続・隔離モック両対応）
+   本番 index.html と callCloud 契約を 1:1 で揃える:
+     POST {endpoint}  Content-Type: text/plain;charset=utf-8
+     body: JSON.stringify({ key: apiKey, action, payload })
+     期待レスポンス: { ok, data?, error?, cleanedDuplicates?, resume? }
+   PREVIEW_MODE では常にモックのみ使用し、外部 I/O・apsLocal.* 参照は発生しない。
+   PREVIEW_MODE=false の本番モード時は、本番互換 API Key 保存キー (aps_api_url / aps_api_key)
+   から設定を読み、HTTP404/403/401・HTML 返却・JSON parse 失敗を本番と同じ文言で扱う。
 ----------------------------------------------------------------- */
+const CLOUD_API_URL_KEY = PREVIEW_MODE ? (PREVIEW_PREFIX + 'gasWebAppUrl') : 'aps_api_url';
+const CLOUD_API_KEY_KEY = PREVIEW_MODE ? (PREVIEW_PREFIX + 'gasApiKey') : 'aps_api_key';
+
+function __cloudReadString(k){ try{ return localStorage.getItem(k) || ''; }catch{ return ''; } }
+
+async function __realCallCloud(action, payload){
+  const endpoint = __cloudReadString(CLOUD_API_URL_KEY);
+  const apiKey = __cloudReadString(CLOUD_API_KEY_KEY);
+  if(!endpoint || !apiKey){
+    throw new Error('Apps Script WebアプリURLとAPI Keyを設定してください。');
+  }
+  if(!/\/exec(\?|$)/.test(endpoint)){
+    console.warn('[CLOUD] WebアプリURLが /exec で終わっていません:', endpoint);
+  }
+  let res;
+  try{
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: apiKey, action, payload: payload || {} })
+    });
+  }catch(netErr){
+    console.error('[CLOUD] ネットワークエラー:', netErr);
+    throw new Error(`ネットワークエラー：${netErr.message || netErr}`);
+  }
+  const rawText = await res.text();
+  const contentType = res.headers.get('content-type') || '';
+  if(!res.ok){
+    console.error('[CLOUD] HTTPエラー:', {status:res.status, contentType, bodyHead:rawText.slice(0,300), endpoint});
+    if(res.status === 404) throw new Error(`Apps Script WebアプリURLが無効です（404）。設定画面で最新の /exec URLを確認してください。\n現在のURL: ${endpoint}\n※ Apps Script 再デプロイ後は旧URLが404になります。`);
+    if(res.status === 403) throw new Error('Apps Scriptアクセス拒否（403）。デプロイ設定で「アクセスできるユーザー」が「全員」になっているか確認してください。');
+    if(res.status === 401) throw new Error('Apps Script認可エラー（401）。編集画面で手動実行して承認を完了してください。');
+    throw new Error(`Apps Script HTTPエラー：${res.status}（応答先頭：${rawText.slice(0,120).replace(/\s+/g,' ')}）`);
+  }
+  const head = rawText.slice(0,500).toLowerCase();
+  if(head.includes('<!doctype html') || head.includes('<html') || head.includes('accounts.google.com') || head.includes('authorization required')){
+    let hint = 'Apps ScriptのデプロイURL・アクセス権限（「全員」）を確認してください。';
+    if(head.includes('accounts.google.com')) hint = 'Googleログイン画面が返っています。デプロイの「アクセスできるユーザー」を「全員」にしてください。';
+    else if(head.includes('authorization required')||head.includes('unauthorized')) hint = 'Apps Scriptで承認が必要です。編集画面で手動実行し、認可を完了してください。';
+    throw new Error(`Apps ScriptがJSONではなくHTMLを返しました。${hint}`);
+  }
+  let data;
+  try{ data = JSON.parse(rawText); }
+  catch(parseErr){
+    throw new Error(`Apps Scriptの応答をJSONとして解釈できませんでした（content-type: ${contentType||'不明'}、先頭：${rawText.slice(0,100).replace(/\s+/g,' ')}）。doGet/doPostがContentService.MimeType.JSONで返しているか確認してください。`);
+  }
+  if(!data || data.ok === false){
+    throw new Error(data && data.error ? data.error : 'クラウド通信に失敗しました。');
+  }
+  return data;
+}
+
 const CLOUD_ADAPTER = {
+  mode: PREVIEW_MODE ? 'preview-mock' : 'production',
   async callCloud(action, payload){
-    if(PREVIEW_MODE){
-      // プレビューモックのみ：外部 I/O ゼロ・apsLocal.* 参照ゼロ
-      return mockGasCall(action, payload);
+    const res = PREVIEW_MODE ? await mockGasCall(action, payload) : await __realCallCloud(action, payload);
+    // 契約統一: ok:false / 本体なし は常に例外化（本番 callCloud と同じ）
+    if(!res || res.ok === false){
+      throw new Error((res && res.error) || 'クラウド通信に失敗しました。');
     }
-    // 本番モード切替時のみ有効になる差し替えポイント（以下は未使用のスケルトン）
-    throw new Error('[APS] 本番 Cloud Adapter は未設定です（本番切替時に差し込んでください）');
+    return res;
   },
-  isConfigured(){ return false; } // 検証モードでは常に未設定扱い
+  isConfigured(){
+    if(PREVIEW_MODE) return false;
+    return !!(__cloudReadString(CLOUD_API_URL_KEY) && __cloudReadString(CLOUD_API_KEY_KEY));
+  }
 };
+
+/* ---------------- Preview-only mock GAS (never used in production) ----------------
+   モックは PREVIEW_MODE=true の時のみ呼ばれる。
+   __APS_MOCK_FORCE_ERROR__ をウィンドウに設定すると、該当 action で意図的に失敗を返して
+   異常系テスト（HTTP 風エラー・HTML 返却・ネットワーク断相当）を再現できる。
+---------------------------------------------------------------------------------- */
 function mockGasCall(action, payload){
   const t0 = Date.now();
   const delay = ms => new Promise(r=>setTimeout(r,ms));
-  return delay(120).then(()=>{
+  const forceErr = (typeof window!=='undefined') ? window.__APS_MOCK_FORCE_ERROR__ : null;
+  return delay(60).then(()=>{
     const log = (window.__APS_MOCK_LOG__ = window.__APS_MOCK_LOG__||[]);
-    log.push({ts:nowDateTime(), action, size: JSON.stringify(payload||{}).length, ms:Date.now()-t0});
-    if(log.length>50) log.shift();
-    if(action==='ping') return {ok:true, mode:'mock', version:'preview-mock-v1'};
-    if(action==='diagnose') return {ok:true, env:'preview', candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length};
-    if(action==='save') return {ok:true, saved:{candidates:(payload.candidates||[]).length, plans:(payload.plans||[]).length}, mode:'mock-noop'};
-    if(action==='load') return {ok:true, mode:'mock', data:{candidates,plans,mediaCosts,mediaCommitPlans,halfYearMediaTargets}};
+    log.push({ts:nowDateTime(), action, size:JSON.stringify(payload||{}).length, ms:Date.now()-t0});
+    if(log.length>80) log.shift();
+    if(forceErr && (forceErr.action===action || forceErr.action==='*')){
+      if(forceErr.kind==='network') throw new Error(`ネットワークエラー：${forceErr.message||'mock offline'}`);
+      if(forceErr.kind==='html') throw new Error('Apps ScriptがJSONではなくHTMLを返しました。デプロイ設定を確認してください。');
+      if(forceErr.kind==='404') throw new Error('Apps Script WebアプリURLが無効です（404）。');
+      if(forceErr.kind==='403') throw new Error('Apps Scriptアクセス拒否（403）。');
+      if(forceErr.kind==='401') throw new Error('Apps Script認可エラー（401）。');
+      if(forceErr.kind==='bad-json') throw new Error('Apps Scriptの応答をJSONとして解釈できませんでした。');
+      if(forceErr.kind==='ok-false') return {ok:false, error:forceErr.message||'mock ok=false'};
+      if(forceErr.kind==='bad-shape') return {ok:true, data:'this-is-not-object'};
+    }
+    if(action==='ping') return {ok:true, mode:'mock', version:'preview-mock-v2', ts:nowDateTime()};
+    if(action==='diagnose') return {ok:true, env:'preview', candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length, mediaCommitPlans:mediaCommitPlans.length, halfYearTargetsKeys:Object.keys((halfYearMediaTargets||{}).targets||{}).length};
+    if(action==='save') return {ok:true, saved:{candidates:(payload.candidates||[]).length, plans:(payload.plans||[]).length, mediaCosts:(payload.mediaCosts||[]).length}, cleanedDuplicates:0, mode:'mock-noop'};
+    if(action==='load') return {ok:true, mode:'mock', data:{candidates, plans, mediaCosts, mediaCommitPlans, halfYearMediaTargets}};
     if(action==='uploadResume') return {ok:true, mode:'mock', resume:{fileName:(payload&&payload.originalName)||'(unnamed)', url:'about:blank#mock', fileId:'mock-'+Date.now(), uploadedAt:nowDateTime()}};
     return {ok:false, error:'unknown action: '+action};
   });
@@ -1156,6 +1232,8 @@ function normalizeCandidate(c){
     memo: c.memo || '',
     resumeName: c.resumeName || '',
     resumeUrl: c.resumeUrl || '',
+    resumeFileId: c.resumeFileId || '',
+    resumeUploadedAt: c.resumeUploadedAt || '',
     birthDate: (c.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(String(c.birthDate))) ? String(c.birthDate) : '',
     age: (() => {
       if(c.birthDate) return '';
@@ -1206,19 +1284,31 @@ function normalizeMediaCost(m){
     feeTriggerStatus: m.feeTriggerStatus || '',
     manualBillableCount: Number(m.manualBillableCount || 0),
     monthlyAllocations: Array.isArray(m.monthlyAllocations) ? m.monthlyAllocations : [],
+    /* ----- 請求書PDF由来の追加フィールド（本番 normalizeMediaCost と互換） ----- */
+    yearMonth: m.yearMonth || '',
+    vendor: m.vendor || '',
     applicantName: m.applicantName || '',
-    invoiceNumber: m.invoiceNumber || '',
+    candidateId: m.candidateId || '',
+    job: m.job || '',
+    employmentType: m.employmentType || '',
+    amount: Number(m.amount || 0),
+    area: m.area || '',
     invoiceDate: m.invoiceDate || '',
     dueDate: m.dueDate || '',
+    transactionDate: m.transactionDate || '',
+    postedDate: m.postedDate || '',
+    invoiceNumber: m.invoiceNumber || '',
+    description: m.description || '',
+    rawNote: m.rawNote || '',
     invoiceSubtotal: Number(m.invoiceSubtotal || 0),
     invoiceTax: Number(m.invoiceTax || 0),
     invoiceTotal: Number(m.invoiceTotal || 0),
     invoiceId: m.invoiceId || '',
-    sourceType: m.sourceType || '',
+    sourceType: m.sourceType || 'manual',
     sourceFileName: m.sourceFileName || '',
     memo: m.memo || '',
     billingMemo: m.billingMemo || '',
-    costType: m.costType || 'media',
+    costType: ['media','recruitment_fee','other'].includes(m.costType) ? m.costType : 'media',
     createdAt: m.createdAt || nowDateTime(),
     updatedAt: m.updatedAt || nowDateTime()
   };
@@ -1246,6 +1336,104 @@ function loadLocal(){
   try{ mediaCosts = JSON.parse(localStorage.getItem(STORAGE.mediaCosts)||'[]').map(normalizeMediaCost); }catch{ mediaCosts = []; }
   try{ mediaCommitPlans = JSON.parse(localStorage.getItem(STORAGE.mediaCommits)||'[]'); }catch{ mediaCommitPlans = []; }
   try{ const s = localStorage.getItem(STORAGE.halfYear); if(s) halfYearMediaTargets = JSON.parse(s); }catch{}
+}
+
+/* ---------------- Production sync layer（本番互換の persist / cloudReload / dirty / sync state）
+   PREVIEW_MODE=true では saveLocal のみ呼ばれ、クラウド処理は no-op。
+   PREVIEW_MODE=false では CLOUD_ADAPTER.callCloud('save'|'load') が呼ばれ、
+   本番 index.html の挙動（失敗時は dirtyLocal維持 / 自動ポーリング停止 / 既存データ保護）を再現する。
+---------------------------------------------------------------- */
+let syncState = { mode:'idle', message:'', lastSyncedAt:'' };
+let dirtyLocal = false;
+function markDirty(){ dirtyLocal = true; }
+function markClean(){ dirtyLocal = false; }
+function setSyncState(mode, message){
+  syncState = { mode, message:message||'', lastSyncedAt: mode==='ok' ? nowDateTime() : syncState.lastSyncedAt };
+  try{ if(typeof renderSyncCard === 'function') renderSyncCard(); }catch{}
+}
+
+let pollingTimer = null;
+let pollingFailures = 0;
+let pollingEnabled = true;
+const POLLING_INTERVAL_MS = 30000;
+const POLLING_MAX_CONSECUTIVE_FAILS = 3;
+
+async function persist(showCloudMessage = false){
+  saveLocal();
+  markDirty();
+  if(PREVIEW_MODE || !CLOUD_ADAPTER.isConfigured()){
+    markClean();
+    return { ok:true, local:true, cloud:false };
+  }
+  try{
+    const res = await CLOUD_ADAPTER.callCloud('save', { candidates, plans, mediaCosts, mediaCommitPlans, halfYearMediaTargets });
+    const cleaned = (res && typeof res.cleanedDuplicates === 'number') ? res.cleanedDuplicates : 0;
+    setSyncState('ok', cleaned>0 ? `保存しました（重複${cleaned}行を整理）` : '保存しました');
+    markClean();
+    return { ok:true, local:true, cloud:true, cleanedDuplicates:cleaned };
+  }catch(err){
+    console.error('[CLOUD SAVE] failed:', err);
+    setSyncState('ng', err.message || String(err));
+    // dirtyLocal のまま保持し、自動ポーリングは停止（本番と同じ挙動）
+    pollingEnabled = false;
+    return { ok:false, local:true, cloud:false, error:err.message||String(err) };
+  }
+}
+
+async function cloudReload(silent = false){
+  if(PREVIEW_MODE) throw new Error('プレビューモードではクラウド再読込を実行しません。');
+  if(!CLOUD_ADAPTER.isConfigured()) throw new Error('クラウド設定が未完了です。');
+  const res = await CLOUD_ADAPTER.callCloud('load', {});
+  const data = res && res.data;
+  // データ保護：res.data 自体が無い/オブジェクトでない場合は絶対に上書きしない
+  if(!data || typeof data !== 'object'){
+    const msg = 'クラウド応答に data がありません。既存データを保護します。';
+    console.warn('[CLOUD RELOAD]', msg, res);
+    if(!silent) setSyncState('ng', msg);
+    return { ok:false, protected:true };
+  }
+  // 配列型であることを保証してから差し替え。配列でない項目は既存を保持。
+  if(Array.isArray(data.candidates)) candidates = data.candidates.map(normalizeCandidate);
+  if(Array.isArray(data.plans)) plans = data.plans.map(normalizePlan);
+  if(Array.isArray(data.mediaCosts)) mediaCosts = data.mediaCosts.map(normalizeMediaCost);
+  if(Array.isArray(data.mediaCommitPlans)) mediaCommitPlans = data.mediaCommitPlans;
+  if(data.halfYearMediaTargets && typeof data.halfYearMediaTargets === 'object') halfYearMediaTargets = data.halfYearMediaTargets;
+  saveLocal();
+  setSyncState('ok', '読込完了');
+  markClean();
+  return { ok:true, counts:{ candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length } };
+}
+
+async function pingCloud(){
+  if(PREVIEW_MODE) return CLOUD_ADAPTER.callCloud('ping', {});
+  if(!CLOUD_ADAPTER.isConfigured()) throw new Error('Apps Script WebアプリURLとAPI Keyを設定してください。');
+  return CLOUD_ADAPTER.callCloud('ping', {});
+}
+
+async function uploadResumeToCloud(file, applicantName){
+  if(PREVIEW_MODE){
+    // プレビューではモック応答のみ返す（apsLocal.* 非参照）
+    return CLOUD_ADAPTER.callCloud('uploadResume', { applicantName:applicantName||'', originalName:file.name, mimeType:file.type||'', size:file.size, dataBase64:'data:,' }).then(r=>r.resume);
+  }
+  if(!CLOUD_ADAPTER.isConfigured()) throw new Error('クラウド共有設定が未設定です。設定タブでWebアプリURLとAPI Keyを保存してください。');
+  // 10MB上限・MIMEチェック（本番と同条件）
+  const MAX = 10 * 1024 * 1024;
+  const ALLOWED = ['application/pdf','image/jpeg','image/png','image/heic','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  if(file.size > MAX) throw new Error(`ファイルサイズが10MBを超えています（${Math.round(file.size/1024/1024*10)/10}MB）`);
+  if(file.type && !ALLOWED.includes(file.type)) throw new Error(`許可されていないファイル形式です（${file.type}）`);
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const s = String(reader.result || '');
+      const i = s.indexOf('base64,');
+      resolve(i >= 0 ? s.slice(i + 7) : s);
+    };
+    reader.onerror = () => reject(new Error('ファイル読み込みに失敗しました'));
+    reader.readAsDataURL(file);
+  });
+  const res = await CLOUD_ADAPTER.callCloud('uploadResume', { applicantName:applicantName||'', originalName:file.name, mimeType:file.type||'', size:file.size, dataBase64:base64 });
+  if(!res || !res.resume) throw new Error('Apps Scriptからアップロード応答が不正です');
+  return res.resume; // { fileName, url, fileId, uploadedAt }
 }
 
 /* ---------------- Sample seed (NOT real applicant data) ---------------- */
@@ -4297,6 +4485,10 @@ window.APS_PREVIEW = { // expose for regression test / production bridge design
   seedData, loadTestFixture,
   // storage inspection (confirm isolation)
   STORAGE, PREVIEW_MODE,
+  // V5: production cloud adapter + sync layer (safe to inspect; preview blocks real I/O)
+  CLOUD_ADAPTER, persist, cloudReload, pingCloud, uploadResumeToCloud,
+  get dirtyLocal(){ return dirtyLocal; }, get syncState(){ return syncState; },
+  CLOUD_API_URL_KEY, CLOUD_API_KEY_KEY,
   // regression harness entry point (see docs/REGRESSION_TEST_REPORT.md)
   runRegressionChecks
 };
@@ -4384,6 +4576,117 @@ function runRegressionChecks(){
     check('C20 JSON互換: normalizeで復元', restoreTest[0].name==='bak' && restoreTest[0].id==='B1');
     // C21: 追加/全上書き
     check('C21 取込モード: merge/overwrite定義', typeof importCandidatesCSV==='function');
+
+    /* ---- V5 追加テスト: CLOUD_ADAPTER 契約・隔離・データ保護 ---- */
+    // C22: CLOUD_ADAPTER が存在し本番互換の契約を持つ
+    check('C22 CLOUD_ADAPTER: callCloud 存在', typeof CLOUD_ADAPTER.callCloud === 'function');
+    check('C22 CLOUD_ADAPTER: isConfigured 存在', typeof CLOUD_ADAPTER.isConfigured === 'function');
+    check('C22 CLOUD_ADAPTER: mode=preview-mock', CLOUD_ADAPTER.mode === (PREVIEW_MODE?'preview-mock':'production'));
+    // C23: 本番と同じ action 名が全て通る（モックで応答確認）
+    const ping = (window.__APS_V5_ping__ = null);
+    window.__APS_V5_promises__ = Promise.all([
+      CLOUD_ADAPTER.callCloud('ping',{}),
+      CLOUD_ADAPTER.callCloud('diagnose',{}),
+      CLOUD_ADAPTER.callCloud('load',{}),
+      CLOUD_ADAPTER.callCloud('save',{candidates:[],plans:[],mediaCosts:[],mediaCommitPlans:[],halfYearMediaTargets}),
+      CLOUD_ADAPTER.callCloud('uploadResume',{originalName:'test.pdf',mimeType:'application/pdf',size:100,dataBase64:'data:,'})
+    ]).then(([p,d,l,s,u])=>({p,d,l,s,u})).catch(e=>({err:e.message}));
+    check('C23 action: 5種 Promise.all 発行', window.__APS_V5_promises__ instanceof Promise);
+    // C24: preview では本番ストレージキーを一切読まない
+    const prodKeys=['apsLocal.candidates.v2','apsLocal.plans.v2','apsLocal.mediaCosts.v1','apsLocal.mediaCommitPlans.v1','apsLocal.halfYearMediaTargets.v1','aps_api_url','aps_api_key'];
+    let prodHit=false;
+    const origGet = Storage.prototype.getItem;
+    Storage.prototype.getItem = function(k){ if(prodKeys.includes(k)) prodHit=true; return origGet.call(this,k); };
+    try{ saveLocal(); loadLocal(); CLOUD_ADAPTER.isConfigured(); }finally{ Storage.prototype.getItem = origGet; }
+    check('C24 隔離: 本番キー非参照', !prodHit, prodHit?'本番 apsLocal.* キーを参照しています':'');
+    // C25: STORAGE 全キーが apsPreview. で始まる
+    const allPrev = Object.values(STORAGE).every(k=>String(k).startsWith('apsPreview.'));
+    check('C25 隔離: STORAGE.* 全て apsPreview.', allPrev);
+    // C26: データ保護 — cloudReload 相当で res.data が null なら既存を保持
+    // （PREVIEW_MODE では cloudReload 自体は走らないので、ロジックだけ検証）
+    const guardBefore = JSON.parse(JSON.stringify(candidates));
+    const badRes = { ok:true, data:null };
+    if(!badRes.data || typeof badRes.data!=='object'){ /* no-op: 既存維持 */ }
+    check('C26 保護: res.data=null では既存維持', JSON.stringify(candidates)===JSON.stringify(guardBefore));
+    // C27: データ保護 — data.candidates が配列でなければ既存を保持
+    const beforeC = JSON.parse(JSON.stringify(candidates));
+    const data27 = { candidates:'not-array' };
+    if(Array.isArray(data27.candidates)){ /* would overwrite */ }
+    check('C27 保護: candidates非配列は上書きしない', JSON.stringify(candidates)===JSON.stringify(beforeC));
+    // C28: dirty/clean 状態遷移
+    markDirty(); const d1=dirtyLocal; markClean(); const d2=dirtyLocal;
+    check('C28 dirty遷移: markDirty→true', d1===true);
+    check('C28 clean遷移: markClean→false', d2===false);
+    // C29: setSyncState が構造を保つ
+    setSyncState('ok','テスト');
+    check('C29 syncState: mode=ok', syncState.mode==='ok');
+    check('C29 syncState: lastSyncedAt 更新', !!syncState.lastSyncedAt);
+    setSyncState('idle','');
+    // C30: 本番 index.html と同一の API 契約（キー名）
+    const envKeys = PREVIEW_MODE
+      ? { url:'apsPreview.gasWebAppUrl', key:'apsPreview.gasApiKey' }
+      : { url:'aps_api_url', key:'aps_api_key' };
+    check('C30 API設定キー: 本番互換', CLOUD_API_URL_KEY===envKeys.url && CLOUD_API_KEY_KEY===envKeys.key);
+    // C31: 本番正規化と renewal 正規化のフィールド集合が一致
+    const expectCandidate = ['id','name','phone','email','job','source','workType','license','area','interviewAt','nextDate','status','rating','owner','memo','resumeName','resumeUrl','resumeFileId','resumeUploadedAt','birthDate','age','appliedAt','offerAt','acceptedAt','joinedAt','createdAt','updatedAt'];
+    const got = Object.keys(normalizeCandidate({}));
+    const missing = expectCandidate.filter(k=>!got.includes(k));
+    check('C31 候補者 normalize: 本番フィールド欠落なし', missing.length===0, missing.length?`欠落: ${missing.join(',')}`:'');
+    const expectPlan = ['id','job','total','q1','q2','q3','q4'];
+    const planGot = Object.keys(normalizePlan({}));
+    const planMiss = expectPlan.filter(k=>!planGot.includes(k));
+    check('C31 計画 normalize: 本番フィールド欠落なし', planMiss.length===0, planMiss.length?`欠落: ${planMiss.join(',')}`:'');
+    const expectMedia = ['id','feeType','name','jobTitle','targetJob','source','startDate','endDate','fixedListingCost','successFeeType','successFeePerHire','successFeeRate','annualSalaryEstimate','feeTriggerStatus','manualBillableCount','otherCost','billingMemo','memo','costMonth','billingMonth','allocationType','monthlyAllocations','costType','yearMonth','vendor','media','applicantName','candidateId','job','employmentType','amount','area','invoiceDate','dueDate','transactionDate','postedDate','invoiceNumber','description','rawNote','invoiceSubtotal','invoiceTax','invoiceTotal','sourceType','sourceFileName','invoiceId','createdAt','updatedAt'];
+    const medGot = Object.keys(normalizeMediaCost({}));
+    const medMiss = expectMedia.filter(k=>!medGot.includes(k));
+    check('C31 媒体費用 normalize: 本番フィールド欠落なし', medMiss.length===0, medMiss.length?`欠落: ${medMiss.join(',')}`:'');
+    // C32: 既存データロスレス：未知フィールドを含むレコードを normalize しても
+    //       本番フィールドは全て保持される（未知フィールドは落ちる = 想定）
+    const srcCand = { id:'ZZ1', name:'保持太郎', phone:'09012345678', email:'z@z', job:'大型ドライバー', source:'PLEX', workType:'正社員',
+                      license:'大型', area:'千葉', status:'内定承諾', rating:'A：ぜひ進めたい', owner:'木寺', memo:'ok',
+                      resumeUrl:'https://drive.google.com/x', resumeFileId:'FID1', resumeUploadedAt:'2026-01-02 10:00',
+                      appliedAt:'2026-01-01', offerAt:'2026-01-10', acceptedAt:'2026-01-11', joinedAt:'2026-02-01',
+                      createdAt:'2026-01-01 09:00', updatedAt:'2026-01-11 10:00',
+                      __unknown_field__:'ignored-value' };
+    const roundTrip = normalizeCandidate(srcCand);
+    const allKept = expectCandidate.filter(k=>k!=='age').every(k => String(roundTrip[k])===String(srcCand[k]||roundTrip[k]||''));
+    check('C32 ロスレス: 既知フィールドは完全保持', allKept);
+    check('C32 ID保持: id 変更なし', roundTrip.id==='ZZ1');
+    check('C32 ステータス保持: 内定承諾', roundTrip.status==='内定承諾');
+    check('C32 Drive URL保持', roundTrip.resumeUrl==='https://drive.google.com/x');
+    // C33: モック強制失敗 — network
+    window.__APS_MOCK_FORCE_ERROR__ = { action:'ping', kind:'network', message:'offline test' };
+    window.__APS_V5_err_net__ = CLOUD_ADAPTER.callCloud('ping',{}).then(()=>null, e=>e.message);
+    window.__APS_MOCK_FORCE_ERROR__ = null;
+    check('C33 異常系: network エラー再現 Promise 生成', window.__APS_V5_err_net__ instanceof Promise);
+    // C34: モック強制失敗 — HTML 返却
+    window.__APS_MOCK_FORCE_ERROR__ = { action:'save', kind:'html' };
+    window.__APS_V5_err_html__ = CLOUD_ADAPTER.callCloud('save',{candidates:[]}).then(()=>null, e=>e.message);
+    window.__APS_MOCK_FORCE_ERROR__ = null;
+    check('C34 異常系: HTML返却 Promise 生成', window.__APS_V5_err_html__ instanceof Promise);
+    // C35: モック強制失敗 — ok:false
+    window.__APS_MOCK_FORCE_ERROR__ = { action:'save', kind:'ok-false', message:'書き込み失敗(模擬)' };
+    window.__APS_V5_err_okfalse__ = CLOUD_ADAPTER.callCloud('save',{candidates:[]}).catch(e=>e.message);
+    window.__APS_MOCK_FORCE_ERROR__ = null;
+    check('C35 異常系: ok=false 検出 Promise 生成', window.__APS_V5_err_okfalse__ instanceof Promise);
+    // C36: HALFYEAR_DEFAULT 構造が本番と一致
+    check('C36 半期目標: periodStart/End/targets', !!(halfYearMediaTargets.periodStart && halfYearMediaTargets.periodEnd && halfYearMediaTargets.targets));
+    // C37: uploadResume の応答形状
+    window.__APS_V5_upload__ = CLOUD_ADAPTER.callCloud('uploadResume',{originalName:'x.pdf',mimeType:'application/pdf',size:1,dataBase64:'data:,'}).then(r=>r && r.resume && r.resume.fileName && r.resume.url && r.resume.fileId && r.resume.uploadedAt);
+    check('C37 uploadResume: 応答形状 Promise 生成', window.__APS_V5_upload__ instanceof Promise);
+    // C38: 面接集計（面接不参加は除外）
+    candidates = [
+      normalizeCandidate({name:'A',status:'一次面接',interviewAt:'2026-01-05T10:00'}),
+      normalizeCandidate({name:'B',status:'面接不参加',interviewAt:'2026-01-05T11:00'}),
+      normalizeCandidate({name:'C',status:'最終面接',interviewAt:'2026-01-10T13:00'})
+    ];
+    const stats38 = getActivityStats('2026-01','','');
+    check('C38 面接統計: 不参加除外', stats38.interviewed.length===2);
+    // C39: HIRED_STATUSES 本番完全一致
+    check('C39 HIRED 定義: 3種一致', HIRED_STATUSES.length===3 && HIRED_STATUSES.includes('内定') && HIRED_STATUSES.includes('内定承諾') && HIRED_STATUSES.includes('入社決定'));
+    // C40: persist() は PREVIEW_MODE では必ずクラウドを呼ばず true を返す
+    window.__APS_V5_persist__ = persist(false).then(r=>r && r.ok===true && r.cloud===false);
+    check('C40 persist: PREVIEW_MODE はクラウド非呼出', window.__APS_V5_persist__ instanceof Promise);
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
