@@ -32,7 +32,11 @@ echo "出力候補: ${OUT_DIR} (問題なければ複製)"
 echo
 
 files=()
+# --from-fetch で呼ばれた場合は HEAD-editor / deployed-v* 配下も含める
 while IFS= read -r -d '' f; do
+  # __meta.json / __manifest.txt / __scan_flagged.txt は検査対象外
+  bn=$(basename "$f")
+  case "$bn" in __meta.json|__manifest.txt|__scan_flagged.txt) continue;; esac
   files+=("$f")
 done < <(find "$RAW_DIR" -type f \( -name "*.gs" -o -name "*.html" -o -name "*.json" -o -name "*.md" -o -name "*.txt" \) -print0)
 
