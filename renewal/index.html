@@ -677,7 +677,8 @@ table.data tbody tr.row-selected td{color:var(--v3-ink)}
 .cand-kpi{display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px}
 .ana-kpi{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px}
 .ana-viz2{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-bottom:14px}
-@media (max-width:1279px){ .kpi5{grid-template-columns:repeat(3,minmax(0,1fr))} .viz3{grid-template-columns:1fr 1fr} .viz3 > *:last-child{grid-column:1/-1} .dash-funnel{grid-template-columns:1fr} }
+@media (max-width:1439px){ .viz3{grid-template-columns:1fr 1fr} .viz3 > *:last-child{grid-column:1/-1} }
+@media (max-width:1279px){ .kpi5{grid-template-columns:repeat(3,minmax(0,1fr))} .dash-funnel{grid-template-columns:1fr} }
 @media (max-width:899px){ .kpi5{grid-template-columns:repeat(2,minmax(0,1fr))} .viz3{grid-template-columns:1fr} .dash-funnel{grid-template-columns:1fr} }
 @media (max-width:640px){ .kpi5{grid-template-columns:1fr} }
 
@@ -771,7 +772,7 @@ table.data tbody tr.row-selected td{color:var(--v3-ink)}
 .donut-legend .dl-label{color:var(--v3-ink);font-weight:600;font-size:12.5px;white-space:nowrap;overflow:visible;min-width:0;letter-spacing:-.01em}
 .donut-legend .dl-count{color:var(--v3-ink);font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;padding-left:8px}
 .donut-legend .dl-pct{color:var(--v3-ink-weak);font-size:12px;font-variant-numeric:tabular-nums;font-weight:600;min-width:38px;text-align:right}
-@media (max-width:1279px){ .donut-wrap{grid-template-columns:1fr;gap:12px;justify-items:center;text-align:left} .donut-legend{width:100%} }
+@media (max-width:639px){ .donut-wrap{grid-template-columns:1fr;gap:12px;justify-items:center;text-align:left} .donut-legend{width:100%} }
 
 /* V4: ゲージ大型化＋数値を近接配置 */
 .gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
@@ -4242,6 +4243,12 @@ function init(){
       if(!e.target.closest('.sidebar') && !e.target.closest('#topbarHamburger')){
         $('app').classList.remove('sidebar-open');
       }
+    }
+  });
+  // ESCキーでサイドバー・ドロワーを閉じる
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){
+      if($('app').classList.contains('sidebar-open')){ $('app').classList.remove('sidebar-open'); }
     }
   });
   // Drawer close
