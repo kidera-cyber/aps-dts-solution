@@ -3642,6 +3642,22 @@ function saveAnalyticsFilter(state){
   try{ localStorage.setItem(STORAGE.analyticsFilter, JSON.stringify(state||{})); }catch{}
 }
 /* 期間切替: 6オプション + 任意期間。戻り値 = 連続する YYYY-MM 配列（終端含む） */
+/* V5.4: 'all' は既存データの最古日 (応募日 / 面接日 / 内定日 / 承諾日 /
+   入社日 / 採用費用計上月) から今月までを集計対象とする。
+   データが無い場合は 直近6ヶ月 を返す。
+   表示制限 (ex: 直近24ヶ月) によるデータ除外はしない。*/
+function _analyticsOldestYM(){
+  let oldest = null;
+  const consider = s => { if(!s) return; const p = String(s).slice(0,7); if(!/^\d{4}-\d{2}$/.test(p)) return; if(!oldest || p < oldest) oldest = p; };
+  (typeof candidates !== 'undefined' ? candidates : []).forEach(c => {
+    consider(c.appliedAt); consider(c.interviewAt); consider(c.offerAt);
+    consider(c.acceptedAt); consider(c.joinedAt); consider(c.createdAt);
+  });
+  (typeof mediaCosts !== 'undefined' ? mediaCosts : []).forEach(m => {
+    consider(m.month); consider(m.costMonth); consider(m.startDate); consider(m.endDate);
+  });
+  return oldest;
+}
 function monthsForAnalyticsPeriod(state){
   const now = new Date();
   const ymOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -3656,10 +3672,20 @@ function monthsForAnalyticsPeriod(state){
     for(let i=0;i<12;i++){ const d=new Date(year,3+i,1); months.push(ymOf(d)); }
     return months;
   };
+  const expandYM = (fromYM, toYM) => {
+    const months=[];
+    const [fy,fm] = fromYM.split('-').map(Number);
+    const [ty,tm] = toYM.split('-').map(Number);
+    let d = new Date(fy, fm-1, 1);
+    const end = new Date(ty, tm-1, 1);
+    while(d <= end){ months.push(ymOf(d)); d.setMonth(d.getMonth()+1); if(months.length>600) break; }
+    return months;
+  };
   switch(state.period){
     case 'last3': return stepBack(3);
     case 'last6': return stepBack(6);
     case 'last12': return stepBack(12);
+    case 'last24': return stepBack(24);
     case 'fy_this': {
       const thisFY = (now.getMonth()>=3) ? now.getFullYear() : now.getFullYear()-1;
       return fiscalRange(thisFY);
@@ -3670,17 +3696,13 @@ function monthsForAnalyticsPeriod(state){
     }
     case 'custom': {
       if(!state.from || !state.to) return stepBack(6);
-      const months=[];
-      const [fy,fm] = state.from.split('-').map(Number);
-      const [ty,tm] = state.to.split('-').map(Number);
-      let d = new Date(fy, fm-1, 1);
-      const end = new Date(ty, tm-1, 1);
-      while(d <= end){ months.push(ymOf(d)); d.setMonth(d.getMonth()+1); if(months.length>60) break; }
-      return months;
+      return expandYM(state.from, state.to);
     }
     case 'all': {
-      // 既存の全期間互換: 直近 24ヶ月
-      return stepBack(24);
+      // データ最古日から今月まで。データなしなら直近6ヶ月
+      const oldest = _analyticsOldestYM();
+      if(!oldest) return stepBack(6);
+      return expandYM(oldest, ymOf(now));
     }
     default: return stepBack(6);
   }
@@ -3984,9 +4006,10 @@ function renderAnalytics(){
         <option value="last3" ${st.period==='last3'?'selected':''}>直近3か月</option>
         <option value="last6" ${st.period==='last6'?'selected':''}>直近6か月</option>
         <option value="last12" ${st.period==='last12'?'selected':''}>直近12か月</option>
+        <option value="last24" ${st.period==='last24'?'selected':''}>直近24か月</option>
         <option value="fy_this" ${st.period==='fy_this'?'selected':''}>当年度（4月〜）</option>
         <option value="fy_prev" ${st.period==='fy_prev'?'selected':''}>前年度</option>
-        <option value="all" ${st.period==='all'?'selected':''}>全期間（直近24ヶ月）</option>
+        <option value="all" ${st.period==='all'?'selected':''}>全期間（最古日〜今月）</option>
         <option value="custom" ${st.period==='custom'?'selected':''}>任意期間</option>
       </select>
       ${st.period==='custom' ? `
@@ -4007,6 +4030,12 @@ function renderAnalytics(){
       </select>
       <button class="btn btn-ghost btn-small" id="anaReset" title="フィルターをリセット">リセット</button>
       <span class="ta-note">対象：${periodLabelFor(st)}</span>
+    </div>
+    <div style="font-size:11.5px;color:var(--v3-ink-faint);margin:-8px 2px 14px;line-height:1.55">
+      <strong style="color:var(--v3-ink-weak)">集計基準：</strong>
+      応募数＝<code>appliedAt</code> の月、面接数＝<code>interviewAt</code> の月（不参加を除く）、
+      内定数＝<code>offerAt</code> の月、承諾数＝<code>acceptedAt</code> の月、入社数＝<code>joinedAt</code> の月、
+      費用＝採用費用レコードの計上月。異なる月にまたがるイベントは各月に計上されます（応募コホート追跡ではありません）。
     </div>
 
     <!-- 主要KPI 3項目 -->
@@ -5348,6 +5377,159 @@ function runRegressionChecks(){
       return 'その他';
     });
     check('C50 職種カテゴリ: 中型/大型/事務/その他/その他', JSON.stringify(classified) === JSON.stringify(['中型','大型','事務','その他','その他']));
+
+    // ====================================================================
+    // V5.4: Analytics 期間フィルター / 集計整合性 検証
+    // ====================================================================
+    // 多期間に跨る合成フィクスチャ (base: 2026-12 今月、2026-10/06/2025-12/2024-11/
+    // 2026-04 年度境界、イベント月ズレ、将来面接・費用)
+    const _now = new Date();
+    const _ymOffset = (back)=>{ const d = new Date(_now.getFullYear(), _now.getMonth()-back, 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; };
+    candidates = [
+      // 1: 今月応募・今月面接・今月承諾 (last3/last6/last12/last24/all/fy_this すべてに該当)
+      normalizeCandidate({name:'V54-T1', job:'中型ドライバー', source:'indeed',
+        appliedAt:`${_ymOffset(0)}-05`, interviewAt:`${_ymOffset(0)}-10`, offerAt:`${_ymOffset(0)}-12`,
+        acceptedAt:`${_ymOffset(0)}-15`, status:'内定承諾'}),
+      // 2: 3ヶ月前応募 (last3 境界)
+      normalizeCandidate({name:'V54-T2', job:'大型ドライバー', source:'PLEX',
+        appliedAt:`${_ymOffset(3)}-10`}),
+      // 3: 6ヶ月前応募 (last6 境界)
+      normalizeCandidate({name:'V54-T3', job:'運行管理者', source:'Guidable',
+        appliedAt:`${_ymOffset(6)}-15`}),
+      // 4: 12ヶ月前応募 (last12 境界)
+      normalizeCandidate({name:'V54-T4', job:'事務スタッフ', source:'リファラル',
+        appliedAt:`${_ymOffset(12)}-15`}),
+      // 5: 24ヶ月より前の応募 (last24 範囲外、'all' では含む)
+      normalizeCandidate({name:'V54-T5', job:'中型ドライバー', source:'XMile',
+        appliedAt:`${_ymOffset(30)}-15`}),
+      // 6: 応募日と面接日が異なる月 (応募=今月、面接=前月→event-month 分離)
+      normalizeCandidate({name:'V54-T6', job:'中型ドライバー', source:'indeed',
+        appliedAt:`${_ymOffset(0)}-01`, interviewAt:`${_ymOffset(1)}-25`, status:'面接済'}),
+      // 7: 応募日と承諾日が異なる年度 (応募=今年度の秋 / 承諾=前年度の3月に遡及させない。ここは今年度で統一)
+      normalizeCandidate({name:'V54-T7', job:'大型ドライバー', source:'ドラピタ',
+        appliedAt:'2026-04-01', acceptedAt:'2027-03-30', status:'内定承諾'}),
+      // 8: 将来の面接 (未来月)
+      normalizeCandidate({name:'V54-T8', job:'中型ドライバー', source:'indeed',
+        appliedAt:`${_ymOffset(0)}-20`, interviewAt:`${_ymOffset(-2)}-10`}),
+      // 9: 年度境界 (3月末 / 4月頭の応募)
+      normalizeCandidate({name:'V54-T9a', job:'運行管理者', source:'indeed', appliedAt:'2026-03-31'}),
+      normalizeCandidate({name:'V54-T9b', job:'運行管理者', source:'indeed', appliedAt:'2026-04-01'}),
+      // 10: 空 appliedAt は どの期間にも入らない
+      normalizeCandidate({name:'V54-T10', job:'その他', source:''})
+    ];
+    plans=[]; mediaCosts=[
+      // 現在月の掲載費
+      normalizeMediaCost({media:'Indeed', source:'indeed', feeType:'掲載課金型', fixedListingCost:300000, costMonth:`${_ymOffset(0)}`}),
+      // 前年度の費用
+      normalizeMediaCost({media:'PLEX', source:'PLEX', feeType:'成功報酬型', fixedListingCost:1000000, applicantName:'V54-T4', manualBillableCount:1, costMonth:'2025-10'}),
+      // 将来月の費用 (計上月=未来)
+      normalizeMediaCost({media:'Guidable', source:'Guidable', feeType:'掲載課金型', fixedListingCost:200000, costMonth:`${_ymOffset(-3)}`})
+    ];
+
+    // V54-01 期間フィルター: 'last3' は 直近3ヶ月だけ
+    const _l3 = monthsForAnalyticsPeriod({period:'last3'});
+    check('V54-01 last3: 3ヶ月返却', _l3.length===3);
+    check('V54-01 last3: 末尾=今月', _l3[2]===_ymOffset(0));
+    // V54-02 期間フィルター: 'last24' は 24ヶ月
+    const _l24 = monthsForAnalyticsPeriod({period:'last24'});
+    check('V54-02 last24: 24ヶ月返却', _l24.length===24);
+    // V54-03 'all' はデータ最古日起点
+    const _all = monthsForAnalyticsPeriod({period:'all'});
+    check('V54-03 all: 最古月 '+(_all[0]||'')+' = 2024-xx (24ヶ月より前の T5 を含む)', _all[0] && _all[0] < _ymOffset(24));
+    check('V54-04 all: 末尾=今月', _all[_all.length-1]===_ymOffset(0));
+    check('V54-05 all > last24: データが多いほど all の方が長い', _all.length > 24);
+
+    // V54-06 応募数カウント: last3 は 1 (T1) + T6 (T6=今月応募) + T8 (=今月応募) = 3
+    //        ただし今月の date-day 位置で included。appliedAt は "-05","-01","-20" で今月
+    const _inPeriod = (ym, months)=>months.includes(ym);
+    const _apCount = (p)=>{
+      const ms = new Set(monthsForAnalyticsPeriod({period:p}));
+      return candidates.filter(c=>c.appliedAt && ms.has(c.appliedAt.slice(0,7))).length;
+    };
+    check('V54-06 last3 応募: =3件 (T1+T6+T8)', _apCount('last3')===3);
+    check('V54-07 last6 応募: last3 + T2 = 4件', _apCount('last6')===4);
+    // last12 = 直近12ヶ月 (今月含めて12ヶ月遡及) なので _ymOffset(12) は含まれない。
+    // last6(4) + T3(6m) + T7/T9a/T9b(2026-04以内 / 2026-03末) = 8 件想定。
+    check('V54-08 last12 応募: last6 + 年度内候補 = 8件 (T4 は 境界外)', _apCount('last12')===8);
+    check('V54-09 last24 応募: last12 + T4(12m) = 9件', _apCount('last24')===9);
+    check('V54-10 all 応募: T5も含め 10件', _apCount('all')===10);
+
+    // V54-11 fy_this: 当年度 4月〜翌3月。T9b (2026-04-01) は今の月がそれ以降か以前かで変動
+    //   本テストは "fy_this 月数=12" のみ検証
+    check('V54-11 fy_this: 12ヶ月', monthsForAnalyticsPeriod({period:'fy_this'}).length===12);
+    check('V54-12 fy_prev: 12ヶ月', monthsForAnalyticsPeriod({period:'fy_prev'}).length===12);
+    check('V54-13 fy_this[0] endswith -04', monthsForAnalyticsPeriod({period:'fy_this'})[0].endsWith('-04'));
+    check('V54-14 fy_this[11] endswith -03', monthsForAnalyticsPeriod({period:'fy_this'})[11].endsWith('-03'));
+
+    // V54-15 custom 任意期間
+    const _cst = monthsForAnalyticsPeriod({period:'custom', from:'2026-01', to:'2026-06'});
+    check('V54-15 custom 2026-01〜2026-06: 6ヶ月', _cst.length===6);
+    check('V54-16 custom 先頭=2026-01', _cst[0]==='2026-01');
+    check('V54-17 custom 末尾=2026-06', _cst[5]==='2026-06');
+
+    // V54-18 応募コホート追跡しない (event-month 集計):
+    //   T6 (apply=今月, interview=前月) は 応募は今月、面接は前月にカウント
+    const _stThis = getActivityStats(_ymOffset(0),'','');
+    const _stLast = getActivityStats(_ymOffset(1),'','');
+    check('V54-18a T6 apply は今月', _stThis.applied.some(c=>c.name==='V54-T6'));
+    check('V54-18b T6 interview は前月', _stLast.interviewed.some(c=>c.name==='V54-T6'));
+    check('V54-18c T6 interview は今月にはいない', !_stThis.interviewed.some(c=>c.name==='V54-T6'));
+
+    // V54-19 職種フィルター
+    const _byJob = (j, p)=>{ const ms=new Set(monthsForAnalyticsPeriod({period:p})); return candidates.filter(c=>c.appliedAt && ms.has(c.appliedAt.slice(0,7)) && (!j || c.job===j)).length; };
+    check('V54-19a 中型ドライバー last6 = T1 + T6 + T8 = 3', _byJob('中型ドライバー','last6')===3);
+    check('V54-19b 大型ドライバー last6 = T2 = 1', _byJob('大型ドライバー','last6')===1);
+    check('V54-19c 事務スタッフ last6 = 0', _byJob('事務スタッフ','last6')===0);
+    check('V54-19d その他 last6 = 0 (T10 は appliedAt なし)', _byJob('その他','last6')===0);
+    check('V54-19e 全職種 last6 = 4', _byJob('','last6')===4);
+
+    // V54-20 応募経路フィルター (大文字小文字無視で比較: getActivityStats と同じ流儀)
+    const _nm = x => normalizeMediaName(x||'').toLowerCase();
+    const _bySrc = (s, p)=>{ const ms=new Set(monthsForAnalyticsPeriod({period:p})); return candidates.filter(c=>c.appliedAt && ms.has(c.appliedAt.slice(0,7)) && (!s || _nm(c.source)===_nm(s))).length; };
+    check('V54-20a indeed last6 = T1 + T6 + T8 = 3', _bySrc('indeed','last6')===3);
+    check('V54-20b PLEX last6 = T2 = 1', _bySrc('PLEX','last6')===1);
+    check('V54-20c Guidable last24 = T3 = 1', _bySrc('Guidable','last24')===1);
+    check('V54-20d 空経路 "" = 全件返す (フィルター無効)', _bySrc('','last6')===4);
+
+    // V54-21 職種×経路 複合フィルター
+    const _by2 = (j, s, p)=>{ const ms=new Set(monthsForAnalyticsPeriod({period:p})); return candidates.filter(c=>c.appliedAt && ms.has(c.appliedAt.slice(0,7)) && (!j||c.job===j) && (!s||_nm(c.source)===_nm(s))).length; };
+    check('V54-21a 中型×indeed last6 = 3', _by2('中型ドライバー','indeed','last6')===3);
+    check('V54-21b 中型×PLEX last6 = 0', _by2('中型ドライバー','PLEX','last6')===0);
+    check('V54-21c 大型×ドラピタ all >=1 (T7)', _by2('大型ドライバー','ドラピタ','all')>=1);
+
+    // V54-22 0件ケース
+    check('V54-22 0件フィルター: 事務×XMile last6 = 0', _by2('事務スタッフ','XMile','last6')===0);
+
+    // V54-23 金額整合性: 今月の採用費 = Indeed掲載300,000
+    const _costThis = computeMonthCosts(mediaCosts, _ymOffset(0));
+    check('V54-23 今月費用 ad=300,000', _costThis.ad===300000);
+    check('V54-24 今月費用 fee=0', _costThis.fee===0);
+    check('V54-25 今月費用 total=300,000', _costThis.total===300000);
+
+    // V54-26 前年度の費用(2025-10) = PLEX成功報酬1,000,000
+    const _cost2510 = computeMonthCosts(mediaCosts, '2025-10');
+    check('V54-26 2025-10 fee=1,000,000', _cost2510.fee===1000000);
+
+    // V54-27 将来月の費用 (3ヶ月後) = Guidable掲載200,000 (未来も計上月ベースで加算される)
+    const _costFut = computeMonthCosts(mediaCosts, _ymOffset(-3));
+    check('V54-27 未来月 ad=200,000', _costFut.ad===200000);
+
+    // V54-28 単価の0除算: 応募0名 → 単価 null/Infinity ではなく「算出不可」ハンドリング
+    const _emptyStats = getActivityStats('2099-01','','');
+    const _unitCost = _emptyStats.applied.length>0 ? 500000/_emptyStats.applied.length : null;
+    check('V54-28 応募0時の応募単価: null (算出不可)', _unitCost===null);
+
+    // V54-29 月跨ぎ合算: last3 の総費用 = Σ(3ヶ月分) ≥ 300,000
+    const _monthsL3 = monthsForAnalyticsPeriod({period:'last3'});
+    const _sumL3 = _monthsL3.reduce((s,ym)=>s+computeMonthCosts(mediaCosts,ym).total,0);
+    check('V54-29 last3 合計費用 >= 300,000', _sumL3>=300000);
+
+    // V54-30 媒体名正規化
+    check('V54-30 Indeed/indeed 同一視', normalizeMediaName('Indeed')===normalizeMediaName('indeed'));
+
+    // V54-31 未知フィールド保全 (V5.1-B 継続)
+    const _withUnknown = normalizeCandidate({name:'X', appliedAt:'2026-12-01', unknownField1:'KEEP', nested:{a:1}});
+    check('V54-31 未知フィールド保持', _withUnknown.unknownField1==='KEEP');
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
