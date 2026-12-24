@@ -2027,11 +2027,15 @@ function computeMonthCosts(list, ym){
   let listing=0, success=0, other=0, ad=0, fee=0;
   const seen=new Set();
   list.forEach(m => {
+    // V7.2 fix: compute cost BEFORE marking seen, so zero-cost rows (same invoice,
+    // different costMonth lines of a multi-month invoice) don't poison the signature
+    // set and starve the real line of the same invoice. This matches
+    // getPeriodCostBreakdown's order (which is already correct).
+    const c=getMediaMonthlyCost(m,ym);
+    if((c.listing+c.successFee+c.other)===0) return;
     const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
     if(sigs.some(s=>seen.has(s))) return;
     sigs.forEach(s=>seen.add(s));
-    const c=getMediaMonthlyCost(m,ym);
-    if((c.listing+c.successFee+c.other)===0) return;
     listing+=c.listing; success+=c.successFee; other+=c.other;
     const rowTotal=c.listing+c.successFee+c.other;
     const isFee=m.costType==='recruitment_fee'||['成功報酬型','掲載＋成功報酬型'].includes(m.feeType)||normalizeMediaKey(m.source||m.name||'','')==='PLEX';
@@ -5908,7 +5912,7 @@ function showInvoiceConfirm(parsed){
     <div class="field-row"><label>メモ</label><textarea data-k="memo">${escapeHTML(parsed.memo||'(PDF解析結果)')}</textarea></div>
     <div class="notice warn" style="margin-top:12px;font-size:12px">解析結果に誤りがないか確認し、必要なら手修正してから保存してください。既存の同じ請求書番号と重複する場合は上書きされます。</div>
   `;
-  openModal('解析結果の確認', body, ()=>{
+  openModal('解析結果の確認', body, async ()=>{
     const d=modalRead();
     const dupIdx=d.invoiceNumber ? mediaCosts.findIndex(m=>m.invoiceNumber===d.invoiceNumber) : -1;
     if(dupIdx>=0){
@@ -5919,7 +5923,14 @@ function showInvoiceConfirm(parsed){
       const nm=normalizeMediaCost({...d, fixedListingCost:d.fixedListingCost||d.invoiceTotal||0, sourceType:'pdf', createdAt:nowDateTime(), updatedAt:nowDateTime()});
       mediaCosts.unshift(nm);
     }
-    saveLocal(); closeModal(); handleRoute(); toast('費用を登録しました','success');
+    saveLocal();
+    const r = await persist(true);
+    closeModal(); handleRoute();
+    if(!PREVIEW_MODE && CLOUD_ADAPTER.isConfigured() && !CLOUD_ADAPTER.isReadOnly()){
+      toast(r && r.ok && r.cloud ? '費用を登録し、クラウドに保存しました' : '費用を登録しましたが、クラウド保存に失敗しました。設定画面で再送信してください。', r && r.ok && r.cloud ? 'success' : 'warn');
+    } else {
+      toast('費用を登録しました','success');
+    }
   }, {saveLabel:'保存する'});
 }
 
@@ -6291,9 +6302,20 @@ async function importMediaCSV(f, mode){
       if(!confirm(`【全上書き】既存 ${mediaCosts.length} 件を削除し、${imp.length} 件に置換します。実行しますか？`)) return;
       mediaCosts=imp;
     } else {
+      // merge: 同一 id の既存行は imp の内容で上書き、他 id は保持
       mediaCosts=[...imp, ...mediaCosts.filter(m=>!imp.some(x=>x.id===m.id))];
     }
-    saveLocal(); handleRoute(); toast(`媒体費用 ${imp.length}件 を${mode==='overwrite'?'全上書き':'追加/更新'}取込`, 'success');
+    saveLocal();
+    const r = await persist(true);
+    handleRoute();
+    if(!PREVIEW_MODE && CLOUD_ADAPTER.isConfigured() && !CLOUD_ADAPTER.isReadOnly()){
+      toast(r && r.ok && r.cloud
+        ? `媒体費用 ${imp.length}件 を${mode==='overwrite'?'全上書き':'追加/更新'}取込し、クラウドに保存しました`
+        : `媒体費用 ${imp.length}件を取込みましたが、クラウド保存に失敗しました。設定画面で再送信してください。`,
+        r && r.ok && r.cloud ? 'success' : 'warn');
+    } else {
+      toast(`媒体費用 ${imp.length}件 を${mode==='overwrite'?'全上書き':'追加/更新'}取込`, 'success');
+    }
   }catch(e){ console.error(e); toast('媒体CSV取込エラー: '+e.message,'danger'); }
 }
 async function importJSON(f){
@@ -6301,14 +6323,24 @@ async function importJSON(f){
   try{
     const text = await readFileText(f);
     const o = JSON.parse(text);
-    if(!confirm(`JSONバックアップを取り込みます。プレビューデータを上書きします（本番は無影響）。実行しますか？\n\n候補者 ${(o.candidates||[]).length}件 / 計画 ${(o.plans||[]).length}件 / 媒体 ${(o.mediaCosts||[]).length}件`)) return;
+    const isProd = !PREVIEW_MODE && CLOUD_ADAPTER.isConfigured() && !CLOUD_ADAPTER.isReadOnly();
+    const scopeMsg = isProd
+      ? 'ローカルおよびクラウドに保存されます（他 PC からも同じデータが見えるようになります）'
+      : 'プレビューデータを上書きします';
+    if(!confirm(`JSONバックアップを取り込みます。${scopeMsg}。実行しますか？\n\n候補者 ${(o.candidates||[]).length}件 / 計画 ${(o.plans||[]).length}件 / 媒体費用 ${(o.mediaCosts||[]).length}件 / 媒体コミット ${(o.mediaCommitPlans||[]).length}件`)) return;
     candidates = (o.candidates||[]).map(normalizeCandidate);
     plans = (o.plans||[]).map(normalizePlan);
     mediaCosts = (o.mediaCosts||[]).map(normalizeMediaCost);
     if(Array.isArray(o.mediaCommitPlans)) mediaCommitPlans = o.mediaCommitPlans;
     if(o.halfYearMediaTargets) halfYearMediaTargets = o.halfYearMediaTargets;
-    saveLocal(); handleRoute();
-    toast('JSON取込完了（プレビューのみ）', 'success');
+    saveLocal();
+    const r = await persist(true);
+    handleRoute();
+    if(isProd){
+      toast(r && r.ok && r.cloud ? 'JSON取込 + クラウド保存 完了' : 'JSON取込は完了しましたが、クラウド保存に失敗しました。設定画面で再送信してください。', r && r.ok && r.cloud ? 'success' : 'warn');
+    } else {
+      toast('JSON取込完了（ローカルのみ）', 'success');
+    }
   }catch(e){ console.error(e); toast('JSON取込エラー: '+e.message, 'danger'); }
 }
 function exportMonthlyReportCSV(ym){
@@ -7264,6 +7296,61 @@ function runRegressionChecks(){
     check('V71-15 round-trip media', _rt.media==='Indeed');
     // Restore
     v71SaveFilterState(_origState);
+
+    /* V7.2 Invoice import integrity tests */
+    // V72-01 computeMonthCosts: multi-month invoice (same invoiceNumber, different costMonth)
+    // Must NOT drop the real line due to zero-cost row poisoning seen.
+    candidates=[]; plans=[]; mediaCommitPlans=[];
+    mediaCosts = [
+      normalizeMediaCost({id:'mp1', source:'PLEX月額', name:'PLEX月額', feeType:'その他', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'INV-TEST-MULTI', otherCost:100000}),
+      normalizeMediaCost({id:'mp2', source:'PLEX月額', name:'PLEX月額', feeType:'その他', allocationType:'単月計上', costMonth:'2026-10', invoiceNumber:'INV-TEST-MULTI', otherCost:100000})
+    ];
+    const _c9  = computeMonthCosts(mediaCosts, '2026-09');
+    const _c10 = computeMonthCosts(mediaCosts, '2026-10');
+    check('V72-01 multi-month invoice: Sep line included', _c9.other===100000, 'other='+_c9.other);
+    check('V72-01 multi-month invoice: Oct line included (bug fix)', _c10.other===100000, 'other='+_c10.other);
+
+    // V72-02 Dedup within same month is still enforced
+    mediaCosts = [
+      normalizeMediaCost({id:'d1', source:'PLEX月額', feeType:'その他', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'INV-DUP', otherCost:50000}),
+      normalizeMediaCost({id:'d2', source:'PLEX月額', feeType:'その他', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'INV-DUP', otherCost:50000})
+    ];
+    const _cDup = computeMonthCosts(mediaCosts, '2026-09');
+    check('V72-02 same-month same-invoice counted once', _cDup.other===50000, 'other='+_cDup.other);
+
+    // V72-03 PLEX success (成功報酬型): fixedListingCost routed to successFee bucket
+    mediaCosts = [
+      normalizeMediaCost({id:'ps1', source:'PLEX', feeType:'成功報酬型', allocationType:'単月計上', costMonth:'2026-10', invoiceNumber:'INV-PS1', applicantName:'テスト太郎', fixedListingCost:1000000})
+    ];
+    const _cPs = computeMonthCosts(mediaCosts, '2026-10');
+    check('V72-03 PLEX success: fixedListingCost → successFee bucket', _cPs.success===1000000 && _cPs.listing===0, `success=${_cPs.success} listing=${_cPs.listing}`);
+
+    // V72-04 Indeed per-line distinct invoiceNumber: 3 lines, 3 rows, no collapse
+    mediaCosts = [
+      normalizeMediaCost({id:'i1', source:'Indeed', feeType:'掲載課金型', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'HR-X-L1', jobTitle:'中型', fixedListingCost:150000}),
+      normalizeMediaCost({id:'i2', source:'Indeed', feeType:'掲載課金型', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'HR-X-L2', jobTitle:'大型', fixedListingCost:100000}),
+      normalizeMediaCost({id:'i3', source:'Indeed', feeType:'掲載課金型', allocationType:'単月計上', costMonth:'2026-09', invoiceNumber:'HR-X-L3', jobTitle:'アルバイト', fixedListingCost:80000})
+    ];
+    const _cI = computeMonthCosts(mediaCosts, '2026-09');
+    check('V72-04 Indeed 3 lines preserved', _cI.listing===330000, 'listing='+_cI.listing);
+
+    // V72-05 Re-import same signature set: sum unchanged (idempotency)
+    const _before = computeMonthCosts(mediaCosts, '2026-09').listing;
+    // Simulate re-import: push duplicates with same IDs (imp merge replaces)
+    const _reimport = mediaCosts.map(m => normalizeMediaCost({...m}));
+    mediaCosts = [..._reimport, ...mediaCosts.filter(m=>!_reimport.some(x=>x.id===m.id))];
+    const _after = computeMonthCosts(mediaCosts, '2026-09').listing;
+    check('V72-05 re-import idempotent (listing unchanged)', _before===_after, `before=${_before} after=${_after}`);
+    check('V72-05 re-import no row-count increase', mediaCosts.length===3, 'rows='+mediaCosts.length);
+
+    // V72-06 getPeriodCostBreakdown + computeMonthCosts sum consistency (the discrepancy we hit)
+    mediaCosts = [
+      normalizeMediaCost({id:'m9', source:'PLEX月額', feeType:'その他', costMonth:'2026-09', invoiceNumber:'INV-M', otherCost:100000}),
+      normalizeMediaCost({id:'m10', source:'PLEX月額', feeType:'その他', costMonth:'2026-10', invoiceNumber:'INV-M', otherCost:100000})
+    ];
+    const _brk = getPeriodCostBreakdown('2026-09-01','2026-10-31',{});
+    const _manualSum = computeMonthCosts(mediaCosts,'2026-09').total + computeMonthCosts(mediaCosts,'2026-10').total;
+    check('V72-06 period breakdown == sum of monthly (both 100K+100K=200K)', _brk.combined.total===200000 && _manualSum===200000, `brk=${_brk.combined.total} manualSum=${_manualSum}`);
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
