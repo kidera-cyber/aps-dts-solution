@@ -112,7 +112,7 @@
 
 ### 4-A. Path A（論理テスト、Claude 単独実施、合格）
 
-テスト用スプレッドシート `1u6mn9X2zPbTBMUC7bA9OHPCcA7u2o4V4lKCt5rt-7u8` に `mediaCommitPlans` (Array) と `halfYearMediaTargets` (Object) のサンプル行を書き込み、修正版 GAS の loadData を Python で simulate:
+テスト用スプレッドシート（別途オーナーローカルに ID 管理）に `mediaCommitPlans` (Array) と `halfYearMediaTargets` (Object) のサンプル行を書き込み、修正版 GAS の loadData を Python で simulate:
 
 | # | テスト | 結果 |
 |---|---|---|
@@ -255,7 +255,7 @@
 ## 13. テスト用資産の後処理
 
 承認・反映完了後、以下を trash 可能（ユーザー判断）:
-- テスト用スプレッドシート `DTS採用管理APS_V76_TEST_2026-12-24 [isolated-test-copy]` (本番データのコピーを含む)
+- テスト用スプレッドシート `DTS採用管理APS_V76_TEST_2026-12-24 [isolated-test-copy]`（My Drive 直下、オーナー専用、本番データのコピーを含む）
 - 本バックアップ `aps_full_backup_v76-pre.SECRET.json`（60 日程度の保管推奨）
 
 Claude では自動で trash しません。
