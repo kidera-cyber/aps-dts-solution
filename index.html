@@ -499,6 +499,26 @@ html,body{background:var(--v3-app-bg);color:var(--v3-ink)}
 .topbar .page-title{color:var(--v3-ink);font-weight:700;font-size:15.5px}
 .sync-pill{background:var(--v3-surface-2);border-color:var(--v3-line);color:var(--v3-ink-weak);font-size:11.5px}
 .sync-pill.off .dot{background:var(--v3-warn)}
+/* V7.3 dynamic badges */
+.mode-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--v3-line);background:var(--v3-surface-2);color:var(--v3-ink-weak)}
+.mode-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--v3-ink-faint)}
+.mode-badge.mode-prod{background:#E6F6EE;color:#136D3A;border-color:#A8E0BF}
+.mode-badge.mode-prod .dot{background:#2EAE60}
+.mode-badge.mode-preview{background:#FEF3C7;color:#8A5A00;border-color:#FDE68A}
+.mode-badge.mode-preview .dot{background:#F59E0B}
+.mode-badge.mode-readonly{background:#F3EAFE;color:#5B21B6;border-color:#DDD0FB}
+.mode-badge.mode-readonly .dot{background:#8B5CF6}
+.mode-badge.mode-warn{background:#FEF3C7;color:#8A5A00;border-color:#FDE68A}
+.mode-badge.mode-warn .dot{background:#F59E0B}
+.sync-pill.ok{background:#E6F6EE;color:#136D3A;border-color:#A8E0BF}
+.sync-pill.ok .dot{background:#2EAE60}
+.sync-pill.warn{background:#FEF3C7;color:#8A5A00;border-color:#FDE68A}
+.sync-pill.warn .dot{background:#F59E0B}
+.sync-pill.ng{background:#FDE7E7;color:#8A1C1C;border-color:#F5B9B9}
+.sync-pill.ng .dot{background:#D9353A}
+.sync-pill.off{background:var(--v3-surface-2);color:var(--v3-ink-weak);border-color:var(--v3-line)}
+.sync-pill.off .dot{background:var(--v3-ink-faint)}
+/* kept for legacy classes if any still ref it */
 .preview-badge{background:var(--v3-warn-soft);color:var(--v3-warn-ink);border-color:#FDE68A;font-weight:700}
 .topbar-btn{background:var(--v3-surface);border-color:var(--v3-line);color:var(--v3-ink-mid);font-weight:600}
 .topbar-btn:hover{background:var(--v3-surface-2);border-color:var(--v3-ink-faint)}
@@ -1181,10 +1201,13 @@ table.data th{padding:10px 14px;font-size:12px}
         <div class="page-title" id="pgText">ダッシュボード</div>
       </div>
       <div class="spacer"></div>
-      <span class="preview-badge" title="検証用環境です。入力・編集したデータは本番システムには反映されません">検証モード</span>
-      <span class="sync-pill off" id="syncPill" title="検証モードではクラウド同期を行いません">
+      <!-- V7.3: dynamic — updated by updateTopBar() from init() and setSyncState() -->
+      <span class="mode-badge" id="modeBadge" title="起動中…">
+        <span class="dot"></span><span id="modeBadgeText">起動中…</span>
+      </span>
+      <span class="sync-pill off" id="syncPill" title="">
         <span class="dot"></span>
-        <span id="syncText">クラウド同期：停止中</span>
+        <span id="syncText">—</span>
       </span>
       <!-- DEV-ONLY REMOVED: preview-buttons -->
       <!-- DEV-STRIPPED: preview-buttons -->
@@ -1675,6 +1698,23 @@ function saveLocal(){
     localStorage.setItem(STORAGE.mediaCommits, JSON.stringify(mediaCommitPlans));
     localStorage.setItem(STORAGE.halfYear, JSON.stringify(halfYearMediaTargets));
   }catch(e){ console.error('[PREVIEW] saveLocal failed:', e); }
+  // V7.3: in production, any raw saveLocal (CRUD drawer save, inline edit, etc.)
+  // leaves data unsynced. Mark persistent dirty so the top bar and Settings card
+  // reflect reality until persist() succeeds. persist() and cloudReload() both
+  // call markClean() on success. Preview mode never has cloud, so stay clean.
+  if(typeof PREVIEW_MODE !== 'undefined' && !PREVIEW_MODE && typeof dirtyLocal !== 'undefined'){
+    try{ _saveLocalMarkDirty(); }catch{}
+  }
+}
+// V7.3: separated helper so saveLocal can be called before markDirty's deps exist
+function _saveLocalMarkDirty(){
+  // Only mark dirty if we have cloud configured — otherwise it's noise
+  if(typeof CLOUD_ADAPTER === 'undefined') return;
+  if(!CLOUD_ADAPTER.isConfigured()) return;
+  if(CLOUD_ADAPTER.isReadOnly()) return;
+  dirtyLocal = true;
+  try{ _persistDirtyFlag(); }catch{}
+  try{ updateTopBar(); }catch{}
 }
 function loadLocal(){
   try{ candidates = JSON.parse(localStorage.getItem(STORAGE.candidates)||'[]').map(normalizeCandidate); }catch{ candidates = []; }
@@ -1691,11 +1731,78 @@ function loadLocal(){
 ---------------------------------------------------------------- */
 let syncState = { mode:'idle', message:'', lastSyncedAt:'' };
 let dirtyLocal = false;
-function markDirty(){ dirtyLocal = true; }
-function markClean(){ dirtyLocal = false; }
+/* V7.3: persistent dirty flag — survives page reloads so a persist() failure
+   on PC A is still visible when PC A reopens the app later. Scoped to the
+   active storage namespace (apsLocal.* in prod, apsPreview.* in preview).
+   Set when saveLocal writes without a successful cloud save; cleared on
+   successful cloud save/load or when PREVIEW_MODE (cloud is no-op). */
+const DIRTY_FLAG_KEY = (PREVIEW_PREFIX || 'apsLocal.') + 'dirty.v1';
+const LAST_SYNC_KEY  = (PREVIEW_PREFIX || 'apsLocal.') + 'lastSync.v1';
+function _persistDirtyFlag(){ try{ localStorage.setItem(DIRTY_FLAG_KEY, dirtyLocal ? '1' : '0'); }catch{} }
+function _loadDirtyFlag(){ try{ dirtyLocal = localStorage.getItem(DIRTY_FLAG_KEY) === '1'; }catch{ dirtyLocal = false; } }
+function _persistLastSync(ts){ try{ if(ts) localStorage.setItem(LAST_SYNC_KEY, ts); }catch{} }
+function _loadLastSync(){ try{ return localStorage.getItem(LAST_SYNC_KEY) || ''; }catch{ return ''; } }
+function markDirty(){ dirtyLocal = true; _persistDirtyFlag(); updateTopBar(); }
+function markClean(){ dirtyLocal = false; _persistDirtyFlag(); updateTopBar(); }
 function setSyncState(mode, message){
   syncState = { mode, message:message||'', lastSyncedAt: mode==='ok' ? nowDateTime() : syncState.lastSyncedAt };
+  if(mode==='ok') _persistLastSync(syncState.lastSyncedAt);
   try{ if(typeof renderSyncCard === 'function') renderSyncCard(); }catch{}
+  updateTopBar();
+}
+
+/* V7.3: updateTopBar — reflects actual runtime mode + sync state.
+   The top-bar HTML used to hard-code "検証モード" / "クラウド同期：停止中"
+   regardless of PREVIEW_MODE, so a production page displayed
+   "検証モード" even when writes went to real GAS. This function is the
+   single source of truth for the mode badge + sync pill. */
+function updateTopBar(){
+  const bdg = document.getElementById('modeBadge');
+  const bdgTxt = document.getElementById('modeBadgeText');
+  const pill = document.getElementById('syncPill');
+  const pillTxt = document.getElementById('syncText');
+  if(!bdg || !bdgTxt || !pill || !pillTxt) return; // DOM not ready yet
+  let modeText, modeClass, modeTitle;
+  if(PREVIEW_MODE){
+    modeText='プレビューモード'; modeClass='mode-preview';
+    modeTitle='検証用環境（apsPreview.* のみに影響、GAS は呼び出しません）';
+  } else if(CLOUD_ADAPTER.isReadOnly()){
+    modeText='読み取り専用モード'; modeClass='mode-readonly';
+    modeTitle='書込系actionは拒否されます（apps/設定 aps_cloud_mode=read_only）';
+  } else if(!CLOUD_ADAPTER.isConfigured()){
+    modeText='クラウド未設定'; modeClass='mode-warn';
+    modeTitle='設定画面で Apps Script WebApp URL と API Key を登録してください';
+  } else {
+    modeText='本番モード'; modeClass='mode-prod';
+    modeTitle='本番 apsLocal.* + Apps Script クラウドに接続';
+  }
+  bdg.className = 'mode-badge ' + modeClass;
+  bdgTxt.textContent = modeText;
+  bdg.title = modeTitle;
+
+  let pClass='off', pText='—', pTitle='';
+  const lastSync = syncState.lastSyncedAt || _loadLastSync();
+  if(PREVIEW_MODE){
+    pClass='off'; pText='クラウド同期：なし（検証）';
+    pTitle='プレビューではGASを呼びません';
+  } else if(CLOUD_ADAPTER.isReadOnly()){
+    pClass='off'; pText='読み取り専用（保存なし）';
+  } else if(!CLOUD_ADAPTER.isConfigured()){
+    pClass='warn'; pText='クラウド未設定';
+    pTitle='設定画面で WebApp URL / API Key を登録してください';
+  } else {
+    const s = syncState;
+    if(s.mode==='checking'){ pClass='warn'; pText='接続確認中…'; }
+    else if(s.mode==='saving'){ pClass='warn'; pText='保存中…'; }
+    else if(s.mode==='loading'){ pClass='warn'; pText='読込中…'; }
+    else if(s.mode==='ng'){ pClass='ng'; pText='同期エラー' + (s.message?('：'+s.message.slice(0,48)):''); pTitle=s.message||''; }
+    else if(dirtyLocal){ pClass='warn'; pText='クラウド未反映（未保存ローカル）'; pTitle='ローカル変更がクラウドに送信されていません。設定画面の「クラウドへ保存」で送信してください。'; }
+    else if(s.mode==='ok'){ pClass='ok'; pText = 'クラウド保存済み' + (lastSync?(' ('+lastSync+')'):''); }
+    else { pClass='ok'; pText = 'クラウド同期中' + (lastSync?(' 最終同期 '+lastSync):''); }
+  }
+  pill.className = 'sync-pill ' + pClass;
+  pillTxt.textContent = pText;
+  pill.title = pTitle;
 }
 
 let pollingTimer = null;
@@ -1703,6 +1810,36 @@ let pollingFailures = 0;
 let pollingEnabled = true;
 const POLLING_INTERVAL_MS = 30000;
 const POLLING_MAX_CONSECUTIVE_FAILS = 3;
+
+/* V7.3: Background polling — refreshes from cloud every POLLING_INTERVAL_MS
+   when safe. Skips while dirtyLocal is true (never clobbers unsaved local
+   data). Pauses after 3 consecutive failures. Only runs in production mode. */
+function startPolling(){
+  if(PREVIEW_MODE) return;
+  if(!CLOUD_ADAPTER.isConfigured()) return;
+  if(CLOUD_ADAPTER.isReadOnly()){
+    // read-only still benefits from refresh
+  }
+  stopPolling();
+  pollingEnabled = true; pollingFailures = 0;
+  pollingTimer = setInterval(async ()=>{
+    if(!pollingEnabled) return;
+    if(dirtyLocal) return; // never clobber unsaved local data
+    try{
+      await cloudReload(true /* silent */);
+      pollingFailures = 0;
+      try{ if(typeof handleRoute === 'function') handleRoute(); }catch{}
+    }catch(e){
+      pollingFailures++;
+      console.warn('[POLL] cloudReload failed', pollingFailures, e.message);
+      if(pollingFailures >= POLLING_MAX_CONSECUTIVE_FAILS){
+        pollingEnabled = false;
+        setSyncState('ng', `自動同期を停止しました（連続${pollingFailures}回失敗）。設定画面で手動再読込してください。`);
+      }
+    }
+  }, POLLING_INTERVAL_MS);
+}
+function stopPolling(){ if(pollingTimer){ clearInterval(pollingTimer); pollingTimer = null; } }
 
 async function persist(showCloudMessage = false){
   saveLocal();
@@ -2927,7 +3064,9 @@ function openCandidateDrawer(id){
       return `
         <div class="notice info" style="font-size:12px;margin-bottom:10px">
           PDF／Word／画像（JPG, PNG）に対応。最大10MBまで。<br>
-          <strong>検証モードでは、選択したファイルはブラウザ内のみに一時保存されます</strong>（本番モードでは Google Drive へアップロードされます）。
+          ${PREVIEW_MODE
+            ? '<strong>検証モードでは、選択したファイルはブラウザ内のみに一時保存されます</strong>（本番モードでは Google Drive へアップロードされます）。'
+            : '選択したファイルはこのブラウザ内のみに一時保存されます（Google Drive 連携は未接続）。'}
         </div>
         ${fld('履歴書ファイルを選択', `<input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" style="width:100%;padding:8px 10px;border:1px dashed var(--prm-line);border-radius:6px;background:#fff">
           <div id="resumeFileStatus" class="muted" style="font-size:12px;margin-top:6px">${c.resumeName ? '現在の履歴書：'+escapeHTML(c.resumeName) : 'ファイルが選択されていません'}</div>`)}
@@ -2976,7 +3115,7 @@ function openCandidateDrawer(id){
           const nameEl=document.querySelector('[data-k="resumeName"]');
           if(nameEl){ nameEl.value=f.name; }
           c.resumeName=f.name;
-          fs.innerHTML=`✓ 取込完了：${escapeHTML(f.name)}（${(f.size/1024).toFixed(1)} KB）<br><small>検証モードのため、ブラウザ内のみに一時保存されました</small>`;
+          fs.innerHTML=`✓ 取込完了：${escapeHTML(f.name)}（${(f.size/1024).toFixed(1)} KB）<br><small>${PREVIEW_MODE?'検証モードのため、ブラウザ内のみに一時保存されました':'このブラウザ内のみに一時保存されました（Google Drive 連携は未接続）'}</small>`;
           fs.style.color='var(--prm-green-ink)';
         }catch(e){ fs.textContent='エラー：'+e.message; fs.style.color='var(--prm-red-ink)'; }
       });
@@ -5940,8 +6079,59 @@ function renderSettings(){
         <dt>採用計画</dt><dd>${plans.length} 件（<code>${STORAGE.plans}</code>）</dd>
         <dt>媒体費用</dt><dd>${mediaCosts.length} 件（<code>${STORAGE.mediaCosts}</code>）</dd>
         <dt>半年目標</dt><dd>${Object.keys(halfYearMediaTargets.targets||{}).length} 媒体（<code>${STORAGE.halfYear}</code>）</dd>
+        <dt>未保存ローカル (dirty)</dt><dd>${dirtyLocal ? '<span class="chip" style="background:#FEF3C7;color:#8A5A00">あり（クラウド未反映）</span>' : '<span class="chip" style="background:#E6F6EE;color:#136D3A">なし</span>'}</dd>
       </div>
     </div>
+
+    <!-- V7.3: Cloud sync controls — only meaningful outside PREVIEW_MODE.
+         Keeps existing aps_api_url / aps_api_key storage keys untouched.
+         Shows current values masked; typing a new value + Save overwrites.
+         "読取専用モード解除" button only appears when aps_cloud_mode is read_only
+         and not build-time locked (renewal-readonly build injects __APS_READONLY_LOCKED__). -->
+    ${PREVIEW_MODE ? '' : (()=>{
+      const url = (()=>{ try{ return localStorage.getItem(CLOUD_API_URL_KEY) || ''; }catch{ return ''; }})();
+      const key = (()=>{ try{ return localStorage.getItem(CLOUD_API_KEY_KEY) || ''; }catch{ return ''; }})();
+      const mask = (s)=> !s ? '(未設定)' : (s.length > 24 ? s.slice(0,10) + '…' + s.slice(-6) : s.replace(/./g,'•'));
+      const roFlag = (()=>{ try{ return localStorage.getItem('aps_cloud_mode')==='read_only'; }catch{ return false; }})();
+      const roLocked = CLOUD_ADAPTER.isReadOnlyLocked();
+      const roState = CLOUD_ADAPTER.isReadOnly();
+      const lastSync = _loadLastSync() || syncState.lastSyncedAt || '(まだ同期していません)';
+      return `
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><h3>クラウド同期（Apps Script）</h3>
+          <small class="muted">GAS WebApp URL / API Key の設定・接続確認・手動再読込・手動保存</small>
+        </div>
+        <div class="kv" style="margin-bottom:12px">
+          <dt>現在のモード</dt><dd id="syncCardMode">${roState ? '読み取り専用モード' : (CLOUD_ADAPTER.isConfigured() ? '本番モード（接続済）' : 'クラウド未設定')}</dd>
+          <dt>最終同期日時</dt><dd id="syncCardLast">${lastSync}</dd>
+          <dt>WebApp URL</dt><dd id="syncCardUrl"><code>${escapeHTML(url || '(未設定)')}</code></dd>
+          <dt>API Key</dt><dd id="syncCardKey"><code>${escapeHTML(mask(key))}</code></dd>
+          <dt>自動ポーリング</dt><dd id="syncCardPoll">${pollingTimer ? (pollingEnabled ? '動作中（30秒間隔）' : '停止中（失敗により自動停止）') : '停止中'}</dd>
+          <dt>同期状態</dt><dd id="syncCardState">${syncState.mode}${syncState.message?('：'+escapeHTML(syncState.message)):''}</dd>
+        </div>
+        <div class="stack" style="gap:10px">
+          <div>
+            <label style="font-size:12px;color:var(--v3-ink-weak);display:block;margin-bottom:4px">Apps Script WebApp URL（<code>/exec</code> で終わるもの）</label>
+            <input type="text" id="gasUrlInput" class="input" placeholder="https://script.google.com/.../exec" value="${escapeHTML(url)}" style="width:100%;font-family:monospace;font-size:12px">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--v3-ink-weak);display:block;margin-bottom:4px">API Key（GAS 側で設定した共有キー）</label>
+            <input type="password" id="gasKeyInput" class="input" placeholder="API Key" value="${escapeHTML(key)}" style="width:100%;font-family:monospace;font-size:12px">
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnSaveCloudConfig">設定を保存</button>
+            <button class="btn btn-ghost" id="btnPingCloud">接続確認（ping）</button>
+            <button class="btn btn-ghost" id="btnReloadNow">クラウドから再読込</button>
+            <button class="btn btn-ghost" id="btnSaveNow" ${roState?'disabled title="読み取り専用モードのため保存できません"':''}>クラウドへ保存</button>
+          </div>
+          <pre id="cloudCtrlResult" class="mono" style="padding:10px;background:var(--v3-surface-2);border-radius:6px;font-size:11px;min-height:40px;max-height:200px;overflow:auto;margin:0"> </pre>
+          ${roFlag ? `<div class="notice warn" style="margin-top:4px">
+            <strong>読み取り専用フラグ検出</strong>：<code>aps_cloud_mode=read_only</code> が設定されています${roLocked?'（build時ロック）':''}。書き込み操作は全て拒否されます。
+            ${roLocked?'':'<br><button class="btn btn-warn btn-small" id="btnDisableReadOnly" style="margin-top:6px">読み取り専用を解除（書込許可）</button>'}
+          </div>` : ''}
+        </div>
+      </div>`;
+    })()}
     <!-- DEV-ONLY REMOVED: isolation-diagnostics -->
     <!-- DEV-ONLY REMOVED: regression-card -->
     <!-- DEV-STRIPPED: regression-card -->
@@ -5977,6 +6167,89 @@ function renderSettings(){
         </tr>`).join('')}</tbody>
       </table></div>`;
   });
+
+  /* V7.3: cloud control handlers */
+  const _ctrl = document.getElementById('cloudCtrlResult');
+  function _ctrlWrite(msg, cls){ if(!_ctrl) return; _ctrl.textContent = msg; _ctrl.style.color = cls==='ng' ? '#D9353A' : (cls==='ok' ? '#136D3A' : ''); }
+  const _btnSaveCfg = document.getElementById('btnSaveCloudConfig');
+  if(_btnSaveCfg) _btnSaveCfg.addEventListener('click', async ()=>{
+    const url = (document.getElementById('gasUrlInput').value||'').trim();
+    const key = (document.getElementById('gasKeyInput').value||'').trim();
+    if(!url || !key){ _ctrlWrite('✗ URL と API Key の両方を入力してください。', 'ng'); return; }
+    if(!/\/exec(\?|$)/.test(url)){ _ctrlWrite('✗ WebApp URL は /exec で終わる必要があります。', 'ng'); return; }
+    try{
+      localStorage.setItem(CLOUD_API_URL_KEY, url);
+      localStorage.setItem(CLOUD_API_KEY_KEY, key);
+      _ctrlWrite('✓ 設定を保存しました。接続確認を実行してください。', 'ok');
+      updateTopBar();
+    }catch(e){ _ctrlWrite('✗ 保存エラー：'+e.message, 'ng'); }
+  });
+  const _btnPing = document.getElementById('btnPingCloud');
+  if(_btnPing) _btnPing.addEventListener('click', async ()=>{
+    _ctrlWrite('→ ping 中…');
+    setSyncState('checking','ping中');
+    try{
+      const res = await pingCloud();
+      _ctrlWrite('✓ ping 応答：\n'+JSON.stringify(res, null, 2).slice(0,1500), 'ok');
+      setSyncState('ok','接続確認成功');
+    }catch(e){ _ctrlWrite('✗ ping 失敗：\n'+e.message, 'ng'); setSyncState('ng', e.message); }
+  });
+  const _btnReload = document.getElementById('btnReloadNow');
+  if(_btnReload) _btnReload.addEventListener('click', async ()=>{
+    if(dirtyLocal){
+      if(!confirm('未保存のローカル変更があります。クラウドから再読込すると未保存分は失われます。実行しますか？')) return;
+    }
+    _ctrlWrite('→ クラウドから読込中…');
+    setSyncState('loading','読込中');
+    try{
+      const res = await cloudReload(false);
+      _ctrlWrite(`✓ 読込完了：\n候補者 ${res.counts.candidates} 件 / 計画 ${res.counts.plans} 件 / 媒体費用 ${res.counts.mediaCosts} 件 / コミット ${res.counts.mediaCommitPlans} 件 / 半年目標 ${res.counts.halfYearTargetsKeys} 媒体\n適用: ${res.appliedKeys.join(', ')||'(なし)'}\n保護: ${res.protectedKeys.join(', ')||'(なし)'}`, 'ok');
+      try{ handleRoute(); }catch{}
+      if(!pollingTimer) startPolling();
+    }catch(e){ _ctrlWrite('✗ 読込失敗：\n'+e.message, 'ng'); }
+  });
+  const _btnSaveNow = document.getElementById('btnSaveNow');
+  if(_btnSaveNow && !_btnSaveNow.disabled) _btnSaveNow.addEventListener('click', async ()=>{
+    _ctrlWrite('→ クラウドへ保存中（候補者/計画/媒体費用/コミット/半年目標 5配列）…');
+    setSyncState('saving','保存中');
+    try{
+      const res = await persist(true);
+      if(res.ok && res.cloud){
+        _ctrlWrite(`✓ 保存完了（クラウド反映）。${res.cleanedDuplicates?('重複'+res.cleanedDuplicates+'行をクラウド側で整理。'):''}\n現在のローカル件数: 候補者 ${candidates.length} / 計画 ${plans.length} / 媒体費用 ${mediaCosts.length} / コミット ${mediaCommitPlans.length}`, 'ok');
+        if(!pollingTimer) startPolling();
+      } else {
+        _ctrlWrite(`✗ 保存失敗：${res.error||'不明なエラー'}\nローカルは保全されています（dirty のまま）。原因を確認してから再試行してください。`, 'ng');
+      }
+    }catch(e){ _ctrlWrite('✗ 保存失敗：\n'+e.message, 'ng'); }
+  });
+  const _btnDisableRO = document.getElementById('btnDisableReadOnly');
+  if(_btnDisableRO) _btnDisableRO.addEventListener('click', ()=>{
+    if(!confirm('読み取り専用モードを解除して書き込みを許可しますか？\n\n※ この設定は通常、過去の検証作業で残留した localStorage のフラグです。解除すると、以後の操作（CSV 取込、編集など）がクラウドに保存されるようになります。')) return;
+    try{
+      CLOUD_ADAPTER.setReadOnly(false);
+      _ctrlWrite('✓ 読み取り専用を解除しました。ページを再読込してください。', 'ok');
+      toast('読み取り専用を解除しました。ページを再読込してください。', 'success');
+      setTimeout(()=>location.reload(), 1200);
+    }catch(e){ _ctrlWrite('✗ 解除失敗：'+e.message+'（build時ロック済みの可能性）', 'ng'); }
+  });
+}
+
+/* V7.3: renderSyncCard — called by setSyncState to refresh the sync card KV
+   on the Settings page without re-rendering the whole page. Safe to call
+   even when the card isn't mounted (returns early). */
+function renderSyncCard(){
+  const m = document.getElementById('syncCardMode');
+  if(!m) return;
+  const url = (()=>{ try{ return localStorage.getItem(CLOUD_API_URL_KEY) || ''; }catch{ return ''; }})();
+  const key = (()=>{ try{ return localStorage.getItem(CLOUD_API_KEY_KEY) || ''; }catch{ return ''; }})();
+  const mask = (s)=> !s ? '(未設定)' : (s.length > 24 ? s.slice(0,10) + '…' + s.slice(-6) : s.replace(/./g,'•'));
+  const roState = CLOUD_ADAPTER.isReadOnly();
+  m.textContent = roState ? '読み取り専用モード' : (CLOUD_ADAPTER.isConfigured() ? '本番モード（接続済）' : 'クラウド未設定');
+  const l = document.getElementById('syncCardLast'); if(l) l.textContent = _loadLastSync() || syncState.lastSyncedAt || '(まだ同期していません)';
+  const u = document.getElementById('syncCardUrl'); if(u) u.innerHTML = '<code>'+escapeHTML(url||'(未設定)')+'</code>';
+  const k = document.getElementById('syncCardKey'); if(k) k.innerHTML = '<code>'+escapeHTML(mask(key))+'</code>';
+  const p = document.getElementById('syncCardPoll'); if(p) p.textContent = pollingTimer ? (pollingEnabled ? '動作中（30秒間隔）' : '停止中（失敗により自動停止）') : '停止中';
+  const s = document.getElementById('syncCardState'); if(s) s.textContent = syncState.mode + (syncState.message?('：'+syncState.message):'');
 }
 
 /* ============================================================================
@@ -6219,6 +6492,7 @@ function exportMonthlyReportCSV(ym){
    ============================================================================ */
 function init(){
   loadLocal();
+  _loadDirtyFlag(); // V7.3: restore persistent dirty state
   /* V5.1-H: 本番モード(PREVIEW_MODE=false)では seedData を自動投入しない。
      検証用データが本番 apsLocal.* を汚染する事故を防ぐため、本番では
      空状態のまま起動し、ユーザーが明示的に 設定画面 → クラウドから再読込
@@ -6226,6 +6500,36 @@ function init(){
   if(PREVIEW_MODE && candidates.length===0 && plans.length===0 && mediaCosts.length===0){
     seedData();
     loadLocal();
+  }
+  /* V7.3: top-bar must reflect real mode as soon as DOM is ready */
+  try{ updateTopBar(); }catch{}
+  /* V7.3: auto cloudReload on boot (production only, when safe).
+     Safety rules:
+       - Never run in PREVIEW_MODE
+       - Never run when cloud not configured
+       - Never run in read-only mode without refresh (actually we allow read-only reload)
+       - Never clobber unsaved local data: if dirtyLocal persisted true, hold off
+         and surface a banner so the user decides (via Settings "クラウドへ保存" or
+         "クラウドから再読込（ローカル破棄）")
+     Successful first load starts 30-s polling. */
+  if(!PREVIEW_MODE && CLOUD_ADAPTER.isConfigured()){
+    (async ()=>{
+      if(dirtyLocal){
+        // Do NOT auto-reload; keep local data visible, let user push to cloud first
+        setSyncState('ng', 'ローカル未反映データがあります。設定画面で「クラウドへ保存」または「ローカルを破棄してクラウドから再読込」を選択してください。');
+        try{ handleRoute(); updateTopBar(); }catch{}
+        return;
+      }
+      try{
+        setSyncState('loading', 'クラウドから読み込み中…');
+        await cloudReload(false);
+        try{ handleRoute(); }catch{}
+        startPolling();
+      }catch(e){
+        console.error('[INIT] cloudReload failed', e);
+        setSyncState('ng', e.message || String(e));
+      }
+    })();
   }
   // Sidebar collapse (PC: 幅縮小 / Mobile: 開閉ドロワー)
   if(localStorage.getItem(STORAGE.sidebar)==='1' && window.innerWidth>=900) $('app').classList.add('sidebar-collapsed');
