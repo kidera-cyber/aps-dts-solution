@@ -4008,7 +4008,7 @@ function v71BuildCostAgg(months, filters){
     // Need per-type breakdown — re-derive from filtered via getMediaMonthlyCost pass
     // V7.5 fix: compute cost BEFORE marking seen (mirrors the V7.2 fix in
     // computeMonthCosts). Previously zero-cost rows (same-invoice, different-month
-    // multi-month invoices like PLEX月額 INV-0000069749) poisoned `seen` with
+    // multi-month invoices like a multi-month 月額 charge) poisoned `seen` with
     // invn:X@ym and starved the real same-invoice line of the same ym, dropping
     // 100K from "その他" and the period total.
     let listing=0, success=0, other=0; const seen=new Set();
