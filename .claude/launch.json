@@ -17,6 +17,11 @@
     {
       "name": "aps-live-production",
       "url": "https://kidera-cyber.github.io/aps-dts-solution/"
+    },
+    {
+      "name": "aps-v71-preview",
+      "url": "http://127.0.0.1:8799",
+      "port": 8799
     }
   ]
 }

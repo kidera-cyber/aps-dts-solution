@@ -1032,6 +1032,73 @@ table.data th{padding:10px 14px;font-size:12px}
 }
 
 /* ============================================================================
+   V7.1 Cost Management Dashboard — scope: #/cost page only.
+   Extends V7 tokens.
+   ============================================================================ */
+.v71-filter-bar{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--v7-line);border-radius:10px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,0.03)}
+.v71-filter-bar label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--v7-ink-weak);font-weight:600}
+.v71-filter-bar label>span{letter-spacing:0.02em}
+.v71-filter-bar select,.v71-filter-bar input[type=month]{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--v7-line);border-radius:6px;background:#fff;color:var(--v7-ink);min-width:140px}
+
+.v71-kpi-primary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.v71-kpi-xl{background:#fff;border:1px solid var(--v7-line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.v71-kpi-xl .v7-kpi-label{font-size:12px;color:var(--v7-ink-weak);font-weight:600;letter-spacing:0.01em}
+.v71-kpi-xl .v7-kpi-value{font-size:30px;font-weight:800;color:var(--v7-ink);letter-spacing:-0.01em;line-height:1.1}
+.v71-kpi-xl .v7-kpi-value .muted{font-size:18px;color:var(--v7-ink-weak);font-weight:600}
+.v71-kpi-xl .v7-kpi-compare{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--v7-ink-weak);margin-top:auto}
+
+.v71-kpi-sub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.v71-kpi-sub{background:#f8fafc;border:1px solid var(--v7-line-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.v71-kpi-sub span{font-size:11px;color:var(--v7-ink-weak);font-weight:600}
+.v71-kpi-sub strong{font-size:16px;font-weight:700;color:var(--v7-ink)}
+.v71-kpi-sub .muted{color:var(--v7-ink-weak);font-size:12px;font-weight:600}
+
+.v7-text-good{color:var(--v7-green) !important}
+
+/* Stacked bar legend */
+.v7-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--v7-ink-weak);padding:8px 4px 2px}
+.v7-leg-item{display:inline-flex;align-items:center;gap:4px}
+.v7-leg-dot{display:inline-block;width:10px;height:10px;border-radius:2px}
+.v7-chart-note{font-size:11px;color:var(--v7-ink-weak);padding-top:6px;line-height:1.5}
+
+/* Outlook bar */
+.v71-outlook-bar{display:flex;width:100%;height:36px;border-radius:8px;overflow:hidden;background:#eef2f7;border:1px solid var(--v7-line-soft);margin:14px 0 10px}
+.v71-ob-actual{background:var(--v7-navy);transition:width .4s}
+.v71-ob-forecast{background:linear-gradient(45deg,#bfdbfe 0 8px,#93c5fd 8px 16px);transition:width .4s}
+.v71-outlook-stats{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.v71-outlook-stats .muted{color:var(--v7-ink-weak)}
+.v71-ob-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.v71-ob-key-act{background:var(--v7-navy)}
+.v71-ob-key-fc{background:linear-gradient(45deg,#bfdbfe 0 4px,#93c5fd 4px 8px)}
+.v71-ob-total{margin-top:4px;padding-top:6px;border-top:1px solid var(--v7-line-soft);font-size:14px}
+
+/* Ranking list */
+.v71-rank-list{display:flex;flex-direction:column;gap:8px}
+.v71-rank-row{display:grid;grid-template-columns:28px 1fr 2fr auto auto;align-items:center;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--v7-line-soft);border-radius:8px;cursor:pointer;transition:all .15s}
+.v71-rank-row:hover{background:#f1f5f9;border-color:var(--v7-blue)}
+.v71-rank-idx{font-weight:700;color:var(--v7-ink-weak);font-size:14px;text-align:center}
+.v71-rank-nm{font-weight:600;color:var(--v7-ink);font-size:13px}
+.v71-rank-bar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden}
+.v71-rank-fill{height:100%;border-radius:999px;transition:width .4s}
+.v71-rank-val{font-weight:700;color:var(--v7-ink);font-size:13px;min-width:90px;text-align:right}
+.v71-rank-pct{color:var(--v7-ink-weak);font-size:12px;min-width:50px;text-align:right}
+
+.v71-half-remain{font-size:11.5px;color:var(--v7-ink-weak);padding-left:4px;margin-top:4px}
+.v71-half-remain strong{color:var(--v7-ink);font-weight:700}
+.v71-detail-table{font-size:12.5px}
+.v71-detail-table .nowrap{white-space:nowrap}
+
+/* V7.1 print adjustments */
+@media print{
+  .v71-filter-bar{display:none !important}
+  .v71-kpi-primary{grid-template-columns:repeat(3,1fr) !important}
+  .v71-kpi-sub-grid{grid-template-columns:repeat(4,1fr) !important}
+  .v71-rank-row{break-inside:avoid;page-break-inside:avoid}
+  .v71-kpi-xl .v7-kpi-value{font-size:16pt}
+  .v7-report .v71-outlook-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ============================================================================
    V5.3 Analytics redesign — scope: only the analytics page sections below use
    these classes. Chart SVGs never exceed natural dimensions anymore.
    ============================================================================ */
@@ -3688,89 +3755,683 @@ function openMediaEdit(id){
 /* ============================================================================
    PAGE: 採用費用管理
    ============================================================================ */
-function renderCosts(){
-  const today=todayISO();
-  const period=getPeriodCostBreakdown(halfYearMediaTargets.periodStart, halfYearMediaTargets.periodEnd, {asOfDate:today});
-  const thisMonth=computeMonthCosts(mediaCosts, todayYM());
-  const allKeys=Object.keys(halfYearMediaTargets.targets||{});
-  const perMedia = allKeys.map(k=>getHalfYearMediaProgress(k,{currentYm:todayYM()}));
-  // Monthly cost trend for the period
-  const months=[];
-  const [sy,sm]=halfYearMediaTargets.periodStart.split('-').map(Number);
-  const [ey,em]=halfYearMediaTargets.periodEnd.split('-').map(Number);
-  let cur=new Date(sy,sm-1,1); const endD=new Date(ey,em-1,1);
-  while(cur<=endD){
-    const ym=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;
-    const cm=computeMonthCosts(mediaCosts, ym);
-    months.push({ym, ...cm});
-    cur.setMonth(cur.getMonth()+1);
+/* ============================================================================
+   V7.1 Cost Management Dashboard — helpers (pure, data-driven)
+   ============================================================================ */
+function v71FilterState(){
+  try{
+    const raw=localStorage.getItem('apsLocal.costFilter.v1')
+          || localStorage.getItem('apsPreview.costFilter.v1')
+          || localStorage.getItem('apsReadonly.costFilter.v1');
+    if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') return Object.assign({period:'halfyear',media:'',job:'',workType:'',feeType:'',bucket:'',from:'',to:''},o); }
+  }catch{}
+  return {period:'halfyear',media:'',job:'',workType:'',feeType:'',bucket:'',from:'',to:''};
+}
+function v71SaveFilterState(s){
+  try{
+    const key = (typeof PREVIEW_PREFIX!=='undefined' && PREVIEW_PREFIX) ? (PREVIEW_PREFIX+'costFilter.v1') : 'apsLocal.costFilter.v1';
+    localStorage.setItem(key, JSON.stringify(s||{}));
+  }catch{}
+}
+function v71MonthsForPeriod(state){
+  const now=new Date();
+  const ymOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const back=n=>{ const a=[]; for(let i=n-1;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); a.push(ymOf(d)); } return a; };
+  const expand=(a,b)=>{
+    const [fy,fm]=a.split('-').map(Number), [ty,tm]=b.split('-').map(Number);
+    const out=[]; let d=new Date(fy,fm-1,1); const e=new Date(ty,tm-1,1);
+    while(d<=e){ out.push(ymOf(d)); d.setMonth(d.getMonth()+1); if(out.length>600) break; }
+    return out;
+  };
+  const fiscal=y=>{ const out=[]; for(let i=0;i<12;i++){ const d=new Date(y,3+i,1); out.push(ymOf(d)); } return out; };
+  switch(state.period){
+    case 'thisMonth': return [ymOf(now)];
+    case 'lastMonth': { const d=new Date(now.getFullYear(),now.getMonth()-1,1); return [ymOf(d)]; }
+    case 'last3': return back(3);
+    case 'last6': return back(6);
+    case 'last12': return back(12);
+    case 'halfyear': {
+      const h=halfYearMediaTargets||{};
+      if(h.periodStart&&h.periodEnd) return expand(h.periodStart.slice(0,7), h.periodEnd.slice(0,7));
+      return back(6);
+    }
+    case 'fy_this': { const y=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1; return fiscal(y); }
+    case 'fy_prev': { const y=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1; return fiscal(y-1); }
+    case 'all': {
+      const olds=_analyticsOldestYM();
+      if(!olds) return back(6);
+      return expand(olds, ymOf(now));
+    }
+    case 'custom': {
+      if(!state.from||!state.to) return back(6);
+      return expand(state.from.slice(0,7), state.to.slice(0,7));
+    }
+    default: return back(6);
   }
+}
+function v71PeriodLabel(state){
+  const m=v71MonthsForPeriod(state);
+  if(!m.length) return '—';
+  return `${m[0]} 〜 ${m[m.length-1]}（${m.length}ヶ月）`;
+}
+function v71BuildCostAgg(months, filters){
+  // Aggregate costs by month using existing computeMonthCosts/getMediaMonthlyCost,
+  // but filter mediaCosts by media/job/workType/feeType BEFORE the computation.
+  // This preserves computeMonthCosts internal signature handling.
+  filters=filters||{};
+  const asOfYm = todayYM();
+  const filtered = mediaCosts.filter(m=>{
+    if(filters.media && normalizeMediaKey(m.source||m.name||'','')!==filters.media && normalizeMediaName(m.source||m.name||'')!==filters.media) return false;
+    if(filters.job && m.jobTitle!==filters.job) return false;
+    if(filters.workType && m.workType && m.workType!==filters.workType) return false;
+    if(filters.feeType && m.feeType!==filters.feeType) return false;
+    return true;
+  });
+  const perMonth = months.map(ym=>{
+    const c = computeMonthCosts(filtered, ym);
+    // Need per-type breakdown — re-derive from filtered via getMediaMonthlyCost pass
+    let listing=0, success=0, other=0; const seen=new Set();
+    filtered.forEach(m=>{
+      const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
+      if(sigs.some(s=>seen.has(s))) return;
+      sigs.forEach(s=>seen.add(s));
+      const cc=getMediaMonthlyCost(m,ym);
+      listing += Number(cc.listing||0); success += Number(cc.successFee||0); other += Number(cc.other||0);
+    });
+    const isActual = isActualYm(ym, asOfYm);
+    const isCurrent = (ym===todayYM());
+    return {ym, isActual, isCurrent, listing, success, other, total: listing+success+other, ad:c.ad, fee:c.fee};
+  });
+  const sumBy = key => perMonth.reduce((s,m)=>s+(m[key]||0),0);
+  const actualTotal = perMonth.filter(m=>m.isActual).reduce((s,m)=>s+m.total,0);
+  const forecastTotal = perMonth.filter(m=>!m.isActual).reduce((s,m)=>s+m.total,0);
+  return {
+    months, perMonth, filters,
+    listing: sumBy('listing'), success: sumBy('success'), other: sumBy('other'),
+    total: sumBy('total'),
+    ad: sumBy('ad'), fee: sumBy('fee'),
+    actualTotal, forecastTotal
+  };
+}
+function v71AllMediaSet(months, filters){
+  // Union of medias from: mediaCosts in months, candidate activity in months,
+  // halfYearMediaTargets, mediaCommitPlans in months. Returns display names.
+  const set = new Set();
+  const addSrc = s=>{ const n=normalizeMediaName(String(s||'').trim()); if(n) set.add(n); };
+  const inMonths = ym => months.includes(ym);
+  mediaCosts.forEach(m=>{
+    const ym = m.costMonth || '';
+    if(inMonths(ym)) addSrc(m.source||m.name||'');
+  });
+  candidates.forEach(c=>{
+    const ymApplied = parseJpAppliedDate(c.appliedAt); if(ymApplied && inMonths(ymApplied.slice(0,7))) addSrc(c.source);
+    const ymAcc = parseJpAppliedDate(c.acceptedAt); if(ymAcc && inMonths(ymAcc.slice(0,7))) addSrc(c.source);
+    const ymJoin = parseJpAppliedDate(c.joinedAt); if(ymJoin && inMonths(ymJoin.slice(0,7))) addSrc(c.source);
+    const ymOff = parseJpAppliedDate(c.offerAt); if(ymOff && inMonths(ymOff.slice(0,7))) addSrc(c.source);
+  });
+  Object.keys((halfYearMediaTargets||{}).targets||{}).forEach(k=>{ if(k) set.add(k); });
+  (Array.isArray(mediaCommitPlans)?mediaCommitPlans:[]).forEach(mp=>{ if(inMonths(mp.month)) addSrc(mp.media); });
+  // Filter by selected media name
+  const out = [...set].filter(x=>x);
+  if(filters && filters.media){
+    return out.filter(x=>x===filters.media);
+  }
+  return out;
+}
+function v71MediaROI(months, mediaSet){
+  // For each media name, compute period cost (via computeMonthCosts over filtered subset) + candidate outcomes
+  const asOfYm = todayYM();
+  const inMonths = ym => ym && months.includes(ym);
+  return mediaSet.map(name=>{
+    // Candidate outcomes attributed to this media (normalize match), events occurring within months
+    const matchCand = c => normalizeMediaName(c.source||'')===name;
+    let applied=0, interviewed=0, offered=0, accepted=0, joined=0;
+    candidates.filter(matchCand).forEach(c=>{
+      if(c.appliedAt){ const p=parseJpAppliedDate(c.appliedAt); if(p&&inMonths(p.slice(0,7))) applied++; }
+      if(c.interviewAt && c.status!==NO_SHOW_STATUS){ const p=parseJpAppliedDate(c.interviewAt); if(p&&inMonths(p.slice(0,7))) interviewed++; }
+      if(c.offerAt){ const p=parseJpAppliedDate(c.offerAt); if(p&&inMonths(p.slice(0,7))) offered++; }
+      if(c.acceptedAt){ const p=parseJpAppliedDate(c.acceptedAt); if(p&&inMonths(p.slice(0,7))) accepted++; }
+      if(c.joinedAt){ const p=parseJpAppliedDate(c.joinedAt); if(p&&inMonths(p.slice(0,7))) joined++; }
+    });
+    // Costs: filter mediaCosts by name, sum over months
+    const matchCost = m => normalizeMediaName(m.source||m.name||'')===name;
+    const mcSubset = mediaCosts.filter(matchCost);
+    let listing=0, success=0, other=0, total=0, actualTotal=0, forecastTotal=0;
+    months.forEach(ym=>{
+      const seen=new Set();
+      mcSubset.forEach(m=>{
+        const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
+        if(sigs.some(s=>seen.has(s))) return;
+        sigs.forEach(s=>seen.add(s));
+        const cc=getMediaMonthlyCost(m,ym);
+        const t = Number(cc.listing||0)+Number(cc.successFee||0)+Number(cc.other||0);
+        if(t===0) return;
+        listing += Number(cc.listing||0); success += Number(cc.successFee||0); other += Number(cc.other||0); total += t;
+        if(isActualYm(ym, asOfYm)) actualTotal += t; else forecastTotal += t;
+      });
+    });
+    // Half-year target (if any)
+    const halfTarget = (halfYearMediaTargets && halfYearMediaTargets.targets) ? Number(halfYearMediaTargets.targets[name]||0) : 0;
+    // Commit target within months
+    const commitTarget = (Array.isArray(mediaCommitPlans)?mediaCommitPlans:[])
+      .filter(mp=>months.includes(mp.month) && (normalizeMediaName(mp.media||'')===name || mp.media===name))
+      .reduce((s,mp)=>s+Number(mp.target||0),0);
+    const unit = den => den>0 ? Math.round(total/den) : null;
+    return {
+      name, applied, interviewed, offered, accepted, joined,
+      listing, success, other, total, actualTotal, forecastTotal,
+      halfTarget, commitTarget,
+      cpa: unit(applied), cpi: unit(interviewed), cpac: unit(accepted), cpj: unit(joined),
+      halfRate: halfTarget>0 ? Math.round(accepted/halfTarget*1000)/10 : null,
+      halfShort: halfTarget>0 ? Math.max(0, halfTarget - accepted) : null
+    };
+  }).sort((a,b)=>{
+    if(b.total!==a.total) return b.total-a.total;
+    if(b.accepted!==a.accepted) return b.accepted-a.accepted;
+    return b.applied-a.applied;
+  });
+}
+function v71ExecSummary(agg, mediaROI, months){
+  const bullets=[];
+  const curYm=todayYM();
+  const idxCur=months.indexOf(curYm);
+  const mCur = idxCur>=0 ? agg.perMonth[idxCur] : null;
+  const mPrev = idxCur>0 ? agg.perMonth[idxCur-1] : null;
+  // 1. 当月 vs 前月
+  if(mCur && mPrev){
+    const diff = mCur.total - mPrev.total;
+    if(mPrev.total===0 && mCur.total>0){
+      bullets.push({tone:'neutral', icon:'ℹ', text:`当月費用は ¥${mCur.total.toLocaleString()}。前月は費用計上なし。`});
+    } else if(diff>0){
+      bullets.push({tone:'warn', icon:'▲', text:`当月費用 ¥${mCur.total.toLocaleString()} が前月 ¥${mPrev.total.toLocaleString()} から ¥${Math.abs(diff).toLocaleString()} 増加しています。`});
+    } else if(diff<0){
+      bullets.push({tone:'good', icon:'▼', text:`当月費用 ¥${mCur.total.toLocaleString()} が前月から ¥${Math.abs(diff).toLocaleString()} 減少しました。`});
+    }
+  } else if(mCur){
+    bullets.push({tone:'neutral', icon:'ℹ', text:`当月費用 ¥${mCur.total.toLocaleString()}（期間内の前月比較不可）。`});
+  }
+  // 2. 媒体集中
+  if(agg.total>0 && mediaROI.length>0){
+    const top = mediaROI[0];
+    const share = Math.round(top.total/agg.total*1000)/10;
+    if(share>=60){
+      bullets.push({tone:'warn', icon:'⚠', text:`費用の ${share}% が ${top.name} に集中（¥${top.total.toLocaleString()}）。配分見直しの余地があります。`});
+    } else {
+      bullets.push({tone:'good', icon:'◎', text:`費用トップ媒体は ${top.name}（${share}% / ¥${top.total.toLocaleString()}）。`});
+    }
+  }
+  // 3. 費用ゼロ入社検出
+  const zeroIncomeMedia = mediaROI.filter(m=>m.total>0 && m.joined===0 && m.accepted===0);
+  if(zeroIncomeMedia.length>0){
+    const names = zeroIncomeMedia.slice(0,3).map(m=>m.name).join('、');
+    bullets.push({tone:'warn', icon:'⚠', text:`費用計上あり・対象期間内の採用実績なし: ${names}${zeroIncomeMedia.length>3?' 他':''}（評価保留）。`});
+  }
+  // 4. 期間着地
+  if(agg.forecastTotal>0){
+    bullets.push({tone:'neutral', icon:'→', text:`今後の登録済み費用 ¥${agg.forecastTotal.toLocaleString()} を加えると、期間着地見込は ¥${(agg.actualTotal+agg.forecastTotal).toLocaleString()}（確定額ではありません）。`});
+  }
+  // 5. 半期目標残り人数
+  const halfRows = mediaROI.filter(m=>m.halfTarget>0);
+  if(halfRows.length>0){
+    const totalHalfTarget = halfRows.reduce((s,m)=>s+m.halfTarget,0);
+    const totalHalfAccepted = halfRows.reduce((s,m)=>s+m.accepted,0);
+    const remain = Math.max(0, totalHalfTarget - totalHalfAccepted);
+    if(remain>0) bullets.push({tone:'neutral', icon:'•', text:`半期目標（設定済み媒体合計 ${totalHalfTarget} 名）まで残り ${remain} 名。`});
+  }
+  if(bullets.length===0) bullets.push({tone:'neutral', icon:'ℹ', text:'対象期間の費用データが不足しているため、ハイライトを自動生成できません。'});
+  return bullets.slice(0,5);
+}
+function v71Evaluations(agg, mediaROI, months){
+  const items=[];
+  const curYm=todayYM();
+  const idxCur=months.indexOf(curYm);
+  // Pattern 1: cost up, output down
+  if(idxCur>0){
+    const mCur = agg.perMonth[idxCur], mPrev = agg.perMonth[idxCur-1];
+    if(mCur && mPrev && mCur.total>mPrev.total){
+      const sCur = getActivityStats(curYm,'',''); const sPrev = getActivityStats(months[idxCur-1],'','');
+      if(sCur.joined.length < sPrev.joined.length){
+        items.push({tone:'warn', text:`費用は前月より増加（¥${mCur.total.toLocaleString()} ← ¥${mPrev.total.toLocaleString()}）、一方で当月入社数は ${sCur.joined.length} 名で前月 ${sPrev.joined.length} 名を下回っています。要因確認推奨。`});
+      }
+    }
+  }
+  // Pattern 2: cost registered but no hire in period
+  mediaROI.filter(m=>m.total>0 && m.joined===0 && m.accepted===0).forEach(m=>{
+    items.push({tone:'warn', text:`${m.name}: 対象期間の費用 ¥${m.total.toLocaleString()} 計上あり、採用実績なし。計上月と採用タイミングの差を確認。`});
+  });
+  // Pattern 3: media concentration
+  if(agg.total>0){
+    const top = mediaROI[0];
+    const share = top.total/agg.total;
+    if(share>=0.6) items.push({tone:'warn', text:`${top.name} が期間費用の ${(share*100).toFixed(1)}% を占めます。配分リスクの検討推奨。`});
+  }
+  // Pattern 4: cost data missing
+  if(agg.total===0 && candidates.filter(c=>{const p=parseJpAppliedDate(c.appliedAt);return p&&months.includes(p.slice(0,7));}).length>0){
+    items.push({tone:'neutral', text:'対象期間に応募実績があるのに費用データが未登録のため、費用対効果の評価は保留（評価保留）。'});
+  }
+  // Pattern 5: forecast large
+  if(agg.actualTotal>0 && agg.forecastTotal >= agg.actualTotal){
+    items.push({tone:'neutral', text:`今後の登録済み費用 ¥${agg.forecastTotal.toLocaleString()} が実績 ¥${agg.actualTotal.toLocaleString()} を上回ります（登録済み予定、将来確定ではありません）。`});
+  }
+  // Pattern 6: half-year behind
+  mediaROI.filter(m=>m.halfRate!=null && m.halfRate<50).forEach(m=>{
+    items.push({tone:'warn', text:`${m.name}: 半期目標達成率 ${m.halfRate}%（残り ${m.halfShort} 名）。経過期間と合わせて評価を。`});
+  });
+  if(items.length===0) items.push({tone:'neutral', text:'現時点で自動検出された費用対効果上の課題はありません。'});
+  return items.slice(0,8);
+}
+function v71StackedBarChart(perMonth){
+  // Stacked bars (listing / success / other), actual=full color, forecast=hatched/pale, current=dark border
+  const w=760, h=260, pad={t:24,r:12,b:34,l:48};
+  const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const n=perMonth.length||1;
+  const barW = Math.max(14, Math.min(40, iw/n - 10));
+  const mx = Math.max(1, ...perMonth.map(m=>m.total));
+  const niceMax = Math.ceil(mx/5)*5 || 5;
+  const yScale = v => pad.t+ih-(v/niceMax)*ih;
+  const xStep = iw/n;
+  // Colors
+  const C = {listing:'#2563eb', success:'#0d9488', other:'#64748b'};
+  // Y grid
+  const grid = Array.from({length:4},(_,i)=>{
+    const v = Math.round(niceMax*(i+1)/4);
+    const y = yScale(v);
+    return `<line x1="${pad.l}" y1="${y}" x2="${pad.l+iw}" y2="${y}" stroke="var(--v3-line-soft)" stroke-dasharray="3 4"/><text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--v3-ink-weak)" font-weight="500">¥${(v>=10000?(v/10000).toFixed(0)+'万':v)}</text>`;
+  }).join('');
+  // Bars + x labels
+  const bars = perMonth.map((m,i)=>{
+    const cx = pad.l + xStep*(i+0.5);
+    const bx = cx - barW/2;
+    const isForecast = !m.isActual;
+    const isCurrent = m.isCurrent;
+    const op = isForecast ? 0.45 : 1;
+    let y0 = pad.t+ih;
+    const segs = [];
+    [['listing',m.listing,C.listing],['success',m.success,C.success],['other',m.other,C.other]].forEach(([k,v,c])=>{
+      if(v<=0) return;
+      const bh = (v/niceMax)*ih;
+      y0 -= bh;
+      segs.push(`<rect x="${bx.toFixed(1)}" y="${y0.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${c}" fill-opacity="${op}"><title>${m.ym} ${k}: ¥${v.toLocaleString()}</title></rect>`);
+    });
+    const outlineCur = isCurrent ? `<rect x="${(bx-1).toFixed(1)}" y="${(pad.t+ih-((m.total||0)/niceMax)*ih-1).toFixed(1)}" width="${(barW+2).toFixed(1)}" height="${(((m.total||0)/niceMax)*ih+2).toFixed(1)}" fill="none" stroke="#0f172a" stroke-width="1.5" rx="2"/>` : '';
+    const totalLabel = m.total>0 ? `<text x="${cx.toFixed(1)}" y="${(pad.t+ih-((m.total||0)/niceMax)*ih-6).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--v3-ink)" font-weight="600">¥${m.total>=10000?(m.total/10000).toFixed(0)+'万':m.total}</text>` : '';
+    const forecastBadge = isForecast ? `<text x="${cx.toFixed(1)}" y="${(pad.t+ih+28).toFixed(1)}" text-anchor="middle" font-size="9" fill="#b45309" font-weight="700">予定</text>` : '';
+    return `<g>${segs.join('')}${outlineCur}${totalLabel}<text x="${cx.toFixed(1)}" y="${(pad.t+ih+16).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--v3-ink-mid)">${m.ym.slice(5)}月</text>${forecastBadge}</g>`;
+  }).join('');
+  const legend = `
+    <span class="v7-leg-item"><span class="v7-leg-dot" style="background:${C.listing}"></span>広告・固定掲載</span>
+    <span class="v7-leg-item"><span class="v7-leg-dot" style="background:${C.success}"></span>成功報酬</span>
+    <span class="v7-leg-item"><span class="v7-leg-dot" style="background:${C.other}"></span>その他費用</span>
+    <span class="v7-leg-item"><span class="v7-leg-dot" style="background:#94a3b8;opacity:0.45"></span>将来予定（淡色）</span>
+    <span class="v7-leg-item"><span class="v7-leg-dot" style="background:transparent;border:1.5px solid #0f172a;border-radius:0"></span>当月</span>
+  `;
+  return `<div class="v7-chart-wrap"><svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${grid}${bars}</svg><div class="v7-legend">${legend}</div></div>`;
+}
+
+function renderCosts(){
+  const state = v71FilterState();
+  const months = v71MonthsForPeriod(state);
+  const filters = {media:state.media, job:state.job, workType:state.workType, feeType:state.feeType};
+  const agg = v71BuildCostAgg(months, filters);
+  const mediaSet = v71AllMediaSet(months, filters);
+  const mediaROI = v71MediaROI(months, mediaSet);
+  const summary = v71ExecSummary(agg, mediaROI, months);
+  const evals = v71Evaluations(agg, mediaROI, months);
+
+  // Current / prev month comparison
+  const curYm = todayYM();
+  const idxCur = months.indexOf(curYm);
+  const mCur = idxCur>=0 ? agg.perMonth[idxCur] : null;
+  const mPrev = idxCur>0 ? agg.perMonth[idxCur-1] : null;
+  const curMonthTotal = mCur ? mCur.total : 0;
+  const prevMonthTotal = mPrev ? mPrev.total : 0;
+  const curDiff = curMonthTotal - prevMonthTotal;
+  const curPct = prevMonthTotal>0 ? Math.round((curDiff/prevMonthTotal)*1000)/10 : null;
+
+  // Unit costs for period
+  let totalApplied=0,totalInterviewed=0,totalAccepted=0,totalJoined=0;
+  mediaROI.forEach(m=>{ totalApplied+=m.applied; totalInterviewed+=m.interviewed; totalAccepted+=m.accepted; totalJoined+=m.joined; });
+  const cpaPeriod = totalApplied>0 ? Math.round(agg.total/totalApplied) : null;
+  const cpiPeriod = totalInterviewed>0 ? Math.round(agg.total/totalInterviewed) : null;
+  const cpacPeriod = totalAccepted>0 ? Math.round(agg.total/totalAccepted) : null;
+  const cpjPeriod = totalJoined>0 ? Math.round(agg.total/totalJoined) : null;
+
+  // Composition donut
+  const typeComp = [
+    {label:'広告・固定掲載', value: agg.listing, color:'#2563eb'},
+    {label:'成功報酬', value: agg.success, color:'#0d9488'},
+    {label:'その他費用', value: agg.other, color:'#64748b'}
+  ].filter(x=>x.value>0);
+  const typeSum = typeComp.reduce((s,x)=>s+x.value,0);
+  // Media composition donut (top 10)
+  const donutColors = ['#1e3a8a','#2563eb','#0ea5e9','#06b6d4','#10b981','#84cc16','#f59e0b','#f97316','#ef4444','#a855f7'];
+  const mediaForDonut = mediaROI.filter(m=>m.total>0);
+  const donutMedia = mediaForDonut.slice(0,10).map((m,i)=>({label:m.name, value:m.total, color:donutColors[i]||'#94a3b8'}));
+  const donutMediaSum = donutMedia.reduce((s,x)=>s+x.value,0);
+
+  // Half-year target progress rows
+  const halfRows = mediaROI.filter(m=>m.halfTarget>0);
+
+  // Half-year period stats (for display in header)
+  const h = halfYearMediaTargets||{};
+
+  // Options for filter dropdowns
+  const periodOptions = [
+    ['thisMonth','当月'], ['lastMonth','前月'], ['last3','直近3ヶ月'], ['last6','直近6ヶ月'],
+    ['last12','直近12ヶ月'], ['halfyear','設定済み半期'], ['fy_this','当年度'], ['fy_prev','前年度'],
+    ['all','全期間'], ['custom','任意期間']
+  ];
+  const mediaOptionSet = new Set(mediaROI.map(m=>m.name));
+  mediaCosts.forEach(m=>{ const n=normalizeMediaName(m.source||m.name||''); if(n) mediaOptionSet.add(n); });
+  const mediaOptions = [...mediaOptionSet].sort();
+  const jobOptions = [...new Set([...plans.map(p=>p.job), ...candidates.map(c=>c.job)].filter(Boolean))].sort();
+  const workTypeOptions = [...new Set(mediaCosts.map(m=>m.workType).filter(Boolean))].sort();
+  const feeTypeOptions = ['掲載課金型','成功報酬型','掲載＋成功報酬型','その他'];
+
+  const diagItems = (()=>{
+    // Build per-item view by calling getPeriodCostBreakdown over the selected months (approx)
+    try{
+      const start = months[0]+'-01';
+      const end   = months[months.length-1]+'-28';
+      const brk = getPeriodCostBreakdown(start, end, filters.media ? {asOfDate: todayISO(), mediaKey: normalizeMediaKey(filters.media,'')} : {asOfDate: todayISO()});
+      return brk;
+    }catch(e){ return {items:[], duplicates:[], zeroExcluded:[]}; }
+  })();
+
   $('pageRoot').innerHTML = `
-    <div class="page-head">
-      <div><h1>採用費用管理</h1><div class="lead">
-        半年目標期間 ${escapeHTML(halfYearMediaTargets.periodStart)}〜${escapeHTML(halfYearMediaTargets.periodEnd)} ／
-        実績集計 ${escapeHTML(halfYearMediaTargets.periodStart)}〜${escapeHTML(today)}</div></div>
+  <div class="v7-report">
+
+    <!-- 第1段: ヘッダー + フィルター -->
+    <div class="page-head v7-report-head">
+      <div>
+        <div class="v7-print-only v7-print-brand">株式会社PAL ／ 採用管理APS</div>
+        <h1>採用費用管理</h1>
+        <div class="lead">対象期間 ${escapeHTML(v71PeriodLabel(state))} ／ 実績と予定を区別・費用構成・媒体別費用対効果</div>
+      </div>
       <div class="page-actions">
         <button class="btn btn-ghost" id="btnEditHalfYear">半期目標を編集</button>
         <button class="btn btn-primary" id="btnAddCost">＋ 費用を追加</button>
       </div>
     </div>
-    <div class="kpi-grid" style="margin-bottom:16px">
-      <div class="kpi accent-navy"><div class="k-label">期間累計（実績）</div><div class="k-value">${yenKpi(period.actual.total)}</div><div class="k-sub">PLEX ${formatMoney(period.actual.plex)} / 月額 ${formatMoney(period.actual.recurring)}</div></div>
-      <div class="kpi"><div class="k-label">未来月予定</div><div class="k-value" style="color:var(--prm-amber)">${yenKpi(period.forecast.total)}</div><div class="k-sub">${escapeHTML(today)} 以降の登録分</div></div>
-      <div class="kpi accent-blue"><div class="k-label">今月総費用</div><div class="k-value">${yenKpi(thisMonth.total)}</div><div class="k-sub">広告 ${formatMoney(thisMonth.ad)} / 紹介 ${formatMoney(thisMonth.fee)}</div></div>
-      <div class="kpi"><div class="k-label">期間見込</div><div class="k-value">${yenKpi(period.combined.total)}</div><div class="k-sub">実績＋予定</div></div>
+
+    <!-- フィルターバー -->
+    <div class="v71-filter-bar">
+      <label><span>期間</span>
+        <select id="v71Period">${periodOptions.map(([v,l])=>`<option value="${v}" ${state.period===v?'selected':''}>${l}</option>`).join('')}</select>
+      </label>
+      ${state.period==='custom' ? `
+        <label><span>開始</span><input type="month" id="v71From" value="${state.from||''}"></label>
+        <label><span>終了</span><input type="month" id="v71To" value="${state.to||''}"></label>
+      ` : ''}
+      <label><span>媒体</span>
+        <select id="v71Media"><option value="">すべて</option>${mediaOptions.map(x=>`<option value="${escapeHTML(x)}" ${state.media===x?'selected':''}>${escapeHTML(x)}</option>`).join('')}</select>
+      </label>
+      <label><span>職種</span>
+        <select id="v71Job"><option value="">すべて</option>${jobOptions.map(x=>`<option value="${escapeHTML(x)}" ${state.job===x?'selected':''}>${escapeHTML(x)}</option>`).join('')}</select>
+      </label>
+      ${workTypeOptions.length ? `<label><span>雇用形態</span>
+        <select id="v71WorkType"><option value="">すべて</option>${workTypeOptions.map(x=>`<option value="${escapeHTML(x)}" ${state.workType===x?'selected':''}>${escapeHTML(x)}</option>`).join('')}</select>
+      </label>` : ''}
+      <label><span>費用タイプ</span>
+        <select id="v71FeeType"><option value="">すべて</option>${feeTypeOptions.map(x=>`<option value="${escapeHTML(x)}" ${state.feeType===x?'selected':''}>${escapeHTML(x)}</option>`).join('')}</select>
+      </label>
     </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>媒体別 半年進捗</h3></div>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>媒体</th><th class="num">半年目標</th><th class="num">実績</th><th class="num">残り</th><th>達成率</th><th class="num">期間費用</th><th class="num">採用単価</th></tr></thead>
-        <tbody>${perMedia.map(p=>`
-          <tr><td class="strong">${escapeHTML(p.media)}</td>
-            <td class="num">${p.target}</td>
-            <td class="num" style="color:var(--prm-green)">${p.actual}</td>
-            <td class="num">${p.remaining}</td>
-            <td><div class="bar ${p.achievementRate>=70?'good':p.achievementRate>=30?'warn':'danger'}"><span style="width:${Math.min(100,p.achievementRate)}%"></span></div><small>${p.achievementRate}%</small></td>
-            <td class="num">${yen(p.periodCost)}</td>
-            <td class="num">${p.actual>0?yen(Math.round(p.periodCost/p.actual)):'-'}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
-    </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>月別費用推移（${halfYearMediaTargets.periodStart.slice(0,7)}〜${halfYearMediaTargets.periodEnd.slice(0,7)}）</h3></div>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>月</th><th class="num">広告費</th><th class="num">紹介手数料</th><th class="num">その他</th><th class="num">合計</th></tr></thead>
-        <tbody>${months.map(m=>`<tr><td>${escapeHTML(m.ym)}</td>
-          <td class="num">${yen(m.ad)}</td><td class="num">${yen(m.fee)}</td>
-          <td class="num">${yen(m.other||0)}</td><td class="num strong">${yen(m.total)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr style="background:var(--prm-sub-bg);font-weight:800">
-          <td>合計</td>
-          <td class="num">${yen(months.reduce((s,m)=>s+m.ad,0))}</td>
-          <td class="num">${yen(months.reduce((s,m)=>s+m.fee,0))}</td>
-          <td class="num">${yen(months.reduce((s,m)=>s+(m.other||0),0))}</td>
-          <td class="num">${yen(months.reduce((s,m)=>s+m.total,0))}</td>
-        </tr></tfoot>
-      </table></div>
-    </div>
-    <details class="card">
-      <summary style="cursor:pointer;font-weight:700">費用集計診断（計上 ${period.items.length}件 / 重複除外 ${period.duplicates.length}件 / 0円 ${period.zeroExcluded.length}件）</summary>
-      <div style="margin-top:12px" class="table-wrap">
-        <table class="data"><thead><tr><th>月</th><th>区分</th><th>媒体</th><th>費用タイプ</th><th>対象者/求人</th><th class="num">月合計</th></tr></thead>
-        <tbody>${period.items.map(it=>`<tr>
-          <td>${escapeHTML(it.month)}</td>
-          <td><span class="chip chip-${it.isActual?'green':'amber'}">${it.isActual?'実績':'予定'}</span></td>
-          <td>${escapeHTML(it.mediaKey)}</td>
-          <td>${escapeHTML(it.feeType)}</td>
-          <td>${escapeHTML(it.applicantName||it.jobTitle||'-')}</td>
-          <td class="num">${yen(it.total)}</td>
-        </tr>`).join('')}</tbody></table>
+
+    <!-- 第2段: Executive Summary -->
+    <section class="v7-section v7-exec" aria-label="採用費用サマリー">
+      <div class="v7-section-head"><h2>採用費用 エグゼクティブサマリー</h2><span class="v7-section-sub">対象期間ハイライト（既存データからの条件分岐・自動生成）</span></div>
+      <ul class="v7-exec-list">
+        ${summary.map(b=>`<li class="v7-exec-item v7-tone-${b.tone}"><span class="v7-exec-ico">${b.icon}</span><span>${escapeHTML(b.text)}</span></li>`).join('')}
+      </ul>
+      <div class="v7-exec-note">数値から確認できない原因・採用成果の予測は含みません。登録済み将来費用は確定額ではありません。</div>
+    </section>
+
+    <!-- 第3段: 主要KPI -->
+    <section class="v7-section" aria-label="主要KPI">
+      <div class="v7-section-head"><h2>主要KPI</h2><span class="v7-section-sub">対象期間ベース</span></div>
+      <div class="v71-kpi-primary">
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">当月 採用費用</div>
+          <div class="v7-kpi-value">${mCur?('¥'+mCur.total.toLocaleString()):'<span class="muted">—</span>'}</div>
+          <div class="v7-kpi-compare">
+            <span class="v7-kpi-prev">前月 ${mPrev?('¥'+mPrev.total.toLocaleString()):'—'}</span>
+            ${mPrev && prevMonthTotal>0 ? v7DiffBadge(curDiff, (curDiff>=0?'+':'')+curPct+'%', false) : (mCur && mCur.total>0 ? `<span class="v7-badge neutral">+¥${mCur.total.toLocaleString()} 増</span>` : '<span class="v7-badge neutral">—</span>')}
+          </div>
+        </div>
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">対象期間 累計採用費用（実績）</div>
+          <div class="v7-kpi-value">¥${agg.actualTotal.toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">実績月のみ合算（計上基準）</span></div>
+        </div>
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">今後の登録済み費用</div>
+          <div class="v7-kpi-value" style="color:#b45309">¥${agg.forecastTotal.toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">翌月以降の登録予定（確定ではない）</span></div>
+        </div>
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">期間 着地見込</div>
+          <div class="v7-kpi-value">¥${(agg.actualTotal+agg.forecastTotal).toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">実績 + 登録済み予定</span></div>
+        </div>
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">内定承諾単価</div>
+          <div class="v7-kpi-value">${cpacPeriod!=null?('¥'+cpacPeriod.toLocaleString()):'<span class="muted">算出不可</span>'}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">期間費用 ÷ 期間内定承諾 ${totalAccepted}名</span></div>
+        </div>
+        <div class="v7-kpi-card v71-kpi-xl">
+          <div class="v7-kpi-label">入社単価</div>
+          <div class="v7-kpi-value">${cpjPeriod!=null?('¥'+cpjPeriod.toLocaleString()):'<span class="muted">算出不可</span>'}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">期間費用 ÷ 期間入社 ${totalJoined}名</span></div>
+        </div>
       </div>
-      ${period.duplicates.length?`<div class="notice warn" style="margin-top:12px"><strong>重複除外：</strong>同一請求書番号などの重複を ${period.duplicates.length} 件検出し、計上から除外しました。</div>`:''}
-      ${period.zeroExcluded.length?`<div class="notice info" style="margin-top:8px"><strong>0円データ：</strong>${period.zeroExcluded.length} 件は金額0円のため集計対象外です。</div>`:''}
+      <div class="v71-kpi-sub-grid">
+        <div class="v71-kpi-sub"><span>広告・固定掲載</span><strong>¥${agg.listing.toLocaleString()}</strong></div>
+        <div class="v71-kpi-sub"><span>成功報酬</span><strong>¥${agg.success.toLocaleString()}</strong></div>
+        <div class="v71-kpi-sub"><span>その他費用</span><strong>¥${agg.other.toLocaleString()}</strong></div>
+        <div class="v71-kpi-sub"><span>応募単価</span><strong>${cpaPeriod!=null?'¥'+cpaPeriod.toLocaleString():'<span class="muted">算出不可</span>'}</strong></div>
+        <div class="v71-kpi-sub"><span>面接単価</span><strong>${cpiPeriod!=null?'¥'+cpiPeriod.toLocaleString():'<span class="muted">算出不可</span>'}</strong></div>
+        <div class="v71-kpi-sub"><span>期間応募</span><strong>${totalApplied} 名</strong></div>
+        <div class="v71-kpi-sub"><span>期間内定承諾</span><strong class="v7-text-good">${totalAccepted} 名</strong></div>
+        <div class="v71-kpi-sub"><span>期間入社</span><strong class="v7-text-good">${totalJoined} 名</strong></div>
+      </div>
+      <div class="v7-exec-note">※ 「計上実績」は請求書の支払完了ではなく、費用計上月（costMonth）を基準とした集計です。「登録済み予定」は入力済みの将来月費用で、将来確定費用ではありません。分母 0 の単価は「算出不可」と表示します。</div>
+    </section>
+
+    <!-- 第4段: 月別推移 + 費用構成比 -->
+    <section class="v7-section v7-grid-2">
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>月別 採用費用推移（実績/予定 区別）</h3></div>
+        ${agg.perMonth.length===0?'<div class="empty">対象期間なし</div>':v71StackedBarChart(agg.perMonth)}
+        <div class="v7-chart-note">棒の色別に 広告・固定掲載 / 成功報酬 / その他費用 を積上げ。将来月は淡色・下部に「予定」ラベル。当月は黒枠。</div>
+      </div>
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>対象期間 費用タイプ構成比</h3></div>
+        ${typeSum===0 ? '<div class="empty">対象期間に費用計上なし</div>' : `
+          <div class="v7-donut-wrap">
+            ${svgDonut(typeComp, {size:200, thickness:36, centerValue:'¥'+Math.round(typeSum/10000)+'万', centerLabel:'期間総費用'})}
+            <div class="v7-donut-legend">
+              ${typeComp.map(d=>{
+                const pct = Math.round(d.value/typeSum*1000)/10;
+                return `<div class="v7-dn-row"><span class="v7-dn-dot" style="background:${d.color}"></span><span class="v7-dn-nm">${escapeHTML(d.label)}</span><span class="v7-dn-val">¥${d.value.toLocaleString()}</span><span class="v7-dn-pct">${pct}%</span></div>`;
+              }).join('')}
+            </div>
+          </div>`}
+      </div>
+    </section>
+
+    <!-- 第5段: 着地見込 + 媒体別費用ランキング -->
+    <section class="v7-section v7-grid-2">
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>対象期間 着地見込（実績 vs 予定）</h3></div>
+        ${agg.total===0?'<div class="empty">期間費用なし</div>':(()=>{
+          const combined = agg.actualTotal + agg.forecastTotal;
+          const actPct = combined>0 ? (agg.actualTotal/combined*100) : 0;
+          const fcPct = combined>0 ? (agg.forecastTotal/combined*100) : 0;
+          return `
+            <div class="v71-outlook-bar" title="実績 ¥${agg.actualTotal.toLocaleString()} ／ 予定 ¥${agg.forecastTotal.toLocaleString()}">
+              <div class="v71-ob-actual" style="width:${actPct.toFixed(1)}%" title="計上実績 ¥${agg.actualTotal.toLocaleString()}"></div>
+              <div class="v71-ob-forecast" style="width:${fcPct.toFixed(1)}%" title="登録済み予定 ¥${agg.forecastTotal.toLocaleString()}"></div>
+            </div>
+            <div class="v71-outlook-stats">
+              <div><span class="v71-ob-key v71-ob-key-act"></span>計上実績 <strong>¥${agg.actualTotal.toLocaleString()}</strong> <span class="muted">(${actPct.toFixed(1)}%)</span></div>
+              <div><span class="v71-ob-key v71-ob-key-fc"></span>登録済み予定 <strong>¥${agg.forecastTotal.toLocaleString()}</strong> <span class="muted">(${fcPct.toFixed(1)}%)</span></div>
+              <div class="v71-ob-total">期間着地見込 <strong>¥${combined.toLocaleString()}</strong></div>
+            </div>
+            <div class="v7-chart-note">予算データは本システムに登録されていません。予算消化率・残予算・予算超過見込は表示しません（架空の予算を設定しないため）。</div>`;
+        })()}
+      </div>
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>対象期間 媒体別 費用ランキング</h3></div>
+        ${mediaForDonut.length===0?'<div class="empty">対象期間に費用計上なし</div>':`
+          <div class="v71-rank-list">
+            ${mediaForDonut.slice(0,10).map((m,i)=>{
+              const pct = agg.total>0 ? m.total/agg.total*100 : 0;
+              return `<div class="v71-rank-row" data-media="${escapeHTML(m.name)}">
+                <span class="v71-rank-idx">${i+1}</span>
+                <span class="v71-rank-nm">${escapeHTML(m.name)}</span>
+                <div class="v71-rank-bar"><div class="v71-rank-fill" style="width:${pct.toFixed(1)}%;background:${donutColors[i]||'#94a3b8'}"></div></div>
+                <span class="v71-rank-val">¥${m.total.toLocaleString()}</span>
+                <span class="v71-rank-pct">${pct.toFixed(1)}%</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="v7-chart-note">クリックで該当媒体を絞り込み。</div>`}
+      </div>
+    </section>
+
+    <!-- 第6段: 媒体別 採用成果 + 採用単価 -->
+    <section class="v7-section v7-grid-2">
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>対象期間 媒体別 採用成果</h3></div>
+        ${mediaROI.length===0?'<div class="empty">対象期間に媒体実績および費用登録なし</div>':`
+          <div class="table-wrap"><table class="data v7-table">
+            <thead><tr><th>媒体</th><th class="num">応募</th><th class="num">面接</th><th class="num">内定</th><th class="num">承諾</th><th class="num">入社</th></tr></thead>
+            <tbody>${mediaROI.map(m=>`<tr>
+              <td class="strong">${escapeHTML(m.name)}</td>
+              <td class="num">${m.applied}</td>
+              <td class="num">${m.interviewed}</td>
+              <td class="num">${m.offered}</td>
+              <td class="num v7-text-good">${m.accepted}</td>
+              <td class="num v7-text-good">${m.joined}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>`}
+      </div>
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>対象期間 媒体別 単価比較</h3></div>
+        ${mediaROI.filter(m=>m.total>0).length===0 ? '<div class="empty">単価算出に必要な費用計上がありません</div>' : `
+          <div class="table-wrap"><table class="data v7-table">
+            <thead><tr><th>媒体</th><th class="num">総費用</th><th class="num">応募単価</th><th class="num">承諾単価</th><th class="num">入社単価</th></tr></thead>
+            <tbody>${mediaROI.filter(m=>m.total>0).map(m=>`<tr>
+              <td class="strong">${escapeHTML(m.name)}</td>
+              <td class="num">¥${m.total.toLocaleString()}</td>
+              <td class="num">${m.cpa!=null?'¥'+m.cpa.toLocaleString():'<span class="muted">算出不可</span>'}</td>
+              <td class="num">${m.cpac!=null?'¥'+m.cpac.toLocaleString():'<span class="muted">算出不可</span>'}</td>
+              <td class="num">${m.cpj!=null?'¥'+m.cpj.toLocaleString():'<span class="muted">算出不可</span>'}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          <div class="v7-chart-note">「承諾単価」= 期間費用 ÷ 期間承諾数。「入社単価」= 期間費用 ÷ 期間入社数。期間内の費用と成果を単純除算した指標であり、候補者単位のコホート単価ではありません。</div>`}
+      </div>
+    </section>
+
+    <!-- 第7段: 半期採用目標 進捗 -->
+    <section class="v7-section">
+      <div class="v7-card">
+        <div class="v7-card-head">
+          <h3>半期採用目標 進捗（${escapeHTML((h.periodStart||'').slice(0,7))} 〜 ${escapeHTML((h.periodEnd||'').slice(0,7))}）</h3>
+          <button class="btn btn-ghost btn-sm" id="btnEditHalfYearInline">編集</button>
+        </div>
+        ${halfRows.length===0?'<div class="empty">半期目標が登録されていません。右上の「半期目標を編集」から設定できます。</div>':`
+          <div class="v7-jobs-wrap">
+            ${halfRows.map(m=>{
+              const rate = m.halfRate;
+              const barWidth = rate==null?0:Math.min(100,rate);
+              const barClass = rate>=100?'good':(rate>=70?'':(rate>=40?'amber':'warn'));
+              return `
+              <div class="v7-job-row">
+                <div class="v7-job-head">
+                  <span class="v7-job-name">${escapeHTML(m.name)}</span>
+                  <span class="v7-job-stats">
+                    <span>応募 <strong>${m.applied}</strong></span>
+                    <span class="v7-text-good">承諾 <strong>${m.accepted}</strong></span>
+                    <span class="v7-text-good">入社 <strong>${m.joined}</strong></span>
+                    <span>期間費用 <strong>¥${m.total.toLocaleString()}</strong></span>
+                    <span>承諾単価 <strong>${m.cpac!=null?'¥'+m.cpac.toLocaleString():'<span class="muted">算出不可</span>'}</strong></span>
+                  </span>
+                </div>
+                <div class="v7-job-bar-row">
+                  <div class="v7-job-bar-track"><div class="v7-job-bar-fill ${barClass}" style="width:${barWidth}%"></div></div>
+                  <div class="v7-job-bar-val">${rate==null?'<span class="muted">目標未設定</span>':`${rate}% <span class="muted">(${m.accepted}/${m.halfTarget})</span>`}</div>
+                </div>
+                <div class="v71-half-remain">残り <strong>${m.halfShort!=null?m.halfShort:'-'}</strong> 名 ／ 累計費用 <strong>¥${m.actualTotal.toLocaleString()}</strong> ／ 今後予定 <strong>¥${m.forecastTotal.toLocaleString()}</strong></div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="v7-chart-note">「採用実績」は内定承諾数ベースの達成率です（既存 getHalfYearMediaProgress の定義と同じ候補母集団を V7.1 UI では期間内の内定承諾数で表示）。達成率の評価は固定閾値のため、残り人数・経過期間と合わせて判断してください。</div>`}
+      </div>
+    </section>
+
+    <!-- 第8段: 費用対効果 確認事項 -->
+    <section class="v7-section">
+      <div class="v7-card v7-eval v7-eval-warn">
+        <div class="v7-card-head"><h3>費用対効果 確認事項</h3></div>
+        <ul class="v7-eval-list">
+          ${evals.map(e=>`<li>${escapeHTML(e.text)}</li>`).join('')}
+        </ul>
+        <div class="v7-chart-note" style="margin-top:8px">※ 費用が高い媒体を「非効率」と断定していません。採用職種、採用人数、成功報酬の性質、選考期間の違いを踏まえた評価が必要です。評価材料が少ない場合は「評価保留」として扱っています。</div>
+      </div>
+    </section>
+
+    <!-- 第9段: 費用明細一覧 -->
+    <section class="v7-section">
+      <div class="v7-card">
+        <div class="v7-card-head"><h3>費用明細（対象期間内）</h3></div>
+        ${diagItems.items.length===0?'<div class="empty">対象期間に費用計上はありません</div>':`
+          <div class="table-wrap"><table class="data v7-table v71-detail-table">
+            <thead><tr>
+              <th>計上年月</th><th>区分</th><th>媒体</th><th>費用タイプ</th><th>対象職種/応募者</th>
+              <th>請求書№</th><th class="num">広告・固定</th><th class="num">成功報酬</th><th class="num">その他</th><th class="num">月合計</th>
+            </tr></thead>
+            <tbody>${diagItems.items.sort((a,b)=>b.month.localeCompare(a.month)||b.total-a.total).slice(0,200).map(it=>`<tr>
+              <td class="nowrap">${escapeHTML(it.month)}</td>
+              <td><span class="chip chip-${it.isActual?'green':'amber'}">${it.isActual?'計上実績':'予定'}</span></td>
+              <td class="strong">${escapeHTML(it.mediaKey)}</td>
+              <td>${escapeHTML(it.feeType||'-')}</td>
+              <td>${escapeHTML(it.applicantName||it.jobTitle||'-')}</td>
+              <td>${escapeHTML(it.invoiceNumber||'-')}</td>
+              <td class="num">${it.listing>0?'¥'+it.listing.toLocaleString():'-'}</td>
+              <td class="num">${it.successFee>0?'¥'+it.successFee.toLocaleString():'-'}</td>
+              <td class="num">${it.other>0?'¥'+it.other.toLocaleString():'-'}</td>
+              <td class="num strong">¥${it.total.toLocaleString()}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          ${diagItems.items.length>200?`<div class="v7-chart-note">最新 200 件のみ表示（全 ${diagItems.items.length} 件）。期間フィルターで絞り込んでください。</div>`:''}`}
+      </div>
+    </section>
+
+    <!-- 第10段: 費用集計診断 (折りたたみ) -->
+    <details class="v7-section v7-detail">
+      <summary><h3 style="display:inline">費用集計診断（計上 ${diagItems.items.length}件 / 重複除外 ${diagItems.duplicates.length}件 / 0円除外 ${diagItems.zeroExcluded.length}件）</h3></summary>
+      <div class="v7-card" style="margin-top:12px">
+        ${diagItems.duplicates.length?`<div class="notice warn" style="margin-bottom:12px"><strong>重複除外 ${diagItems.duplicates.length} 件：</strong>同一請求書番号・同一署名の重複を検出し、計上から除外しました（既存の判定ロジックは変更なし）。</div>`:'<div class="notice info" style="margin-bottom:12px">重複除外なし</div>'}
+        ${diagItems.zeroExcluded.length?`<div class="notice info"><strong>0円データ ${diagItems.zeroExcluded.length} 件：</strong>fixedListingCost / otherCost / manualBillableCount すべて 0 のためフォーム未入力に該当する可能性があります。意図した「正当な0円」データとの区別は媒体費用編集画面で確認可能です。</div>`:''}
+      </div>
     </details>
+
+  </div>
   `;
-  $('btnEditHalfYear').addEventListener('click', openHalfYearEdit);
-  $('btnAddCost').addEventListener('click', ()=>openMediaEdit(null));
+  // Filter wiring
+  const bindSel = (id, key) => { const el=$(id); if(el) el.addEventListener('change', e=>{ state[key]=e.target.value; v71SaveFilterState(state); renderCosts(); }); };
+  bindSel('v71Period','period'); bindSel('v71Media','media'); bindSel('v71Job','job'); bindSel('v71WorkType','workType'); bindSel('v71FeeType','feeType');
+  const vFrom=$('v71From'); if(vFrom) vFrom.addEventListener('change', e=>{ state.from=e.target.value; v71SaveFilterState(state); renderCosts(); });
+  const vTo=$('v71To'); if(vTo) vTo.addEventListener('change', e=>{ state.to=e.target.value; v71SaveFilterState(state); renderCosts(); });
+  // Media rank row click → filter
+  document.querySelectorAll('.v71-rank-row').forEach(r=>{
+    r.addEventListener('click', ()=>{ state.media = r.getAttribute('data-media'); v71SaveFilterState(state); renderCosts(); });
+  });
+  // Edit buttons
+  const bE = $('btnEditHalfYear'); if(bE) bE.addEventListener('click', openHalfYearEdit);
+  const bE2 = $('btnEditHalfYearInline'); if(bE2) bE2.addEventListener('click', openHalfYearEdit);
+  const bA = $('btnAddCost'); if(bA) bA.addEventListener('click', ()=>openMediaEdit(null));
 }
 function openHalfYearEdit(){
   const h=halfYearMediaTargets;
@@ -5841,7 +6502,8 @@ function runRegressionChecks(){
   const results=[];
   const check=(name, ok, detail)=>results.push({name, ok, detail:detail||''});
   const snapshot={candidates:JSON.parse(JSON.stringify(candidates)), plans:JSON.parse(JSON.stringify(plans)),
-    mediaCosts:JSON.parse(JSON.stringify(mediaCosts)), half:JSON.parse(JSON.stringify(halfYearMediaTargets))};
+    mediaCosts:JSON.parse(JSON.stringify(mediaCosts)), half:JSON.parse(JSON.stringify(halfYearMediaTargets)),
+    commits:JSON.parse(JSON.stringify(Array.isArray(mediaCommitPlans)?mediaCommitPlans:[]))};
   try{
     // C01: 空データ
     candidates=[]; plans=[]; mediaCosts=[];
@@ -6469,10 +7131,143 @@ function runRegressionChecks(){
     const _f = v7SvgFunnel([{label:'応募',value:10},{label:'面接',value:5},{label:'内定',value:2}]);
     check('V7-13 funnel has transfer %', _f.includes('50.0%') && _f.includes('40.0%'));
     check('V7-13 funnel first step has no transfer', _f.split('→').length-1 === 2);
+
+    /* V7.1 Cost Management Dashboard tests */
+    // V71-01 Period months (halfyear uses halfYearMediaTargets)
+    halfYearMediaTargets = {periodStart:'2026-07-01', periodEnd:'2026-12-31', targets:{}};
+    const _p1 = v71MonthsForPeriod({period:'halfyear'});
+    check('V71-01 halfyear returns 6 months', _p1.length===6 && _p1[0]==='2026-07' && _p1[5]==='2026-12');
+    check('V71-01 last3 returns 3 months', v71MonthsForPeriod({period:'last3'}).length===3);
+    check('V71-01 custom honors from/to', (()=>{ const m=v71MonthsForPeriod({period:'custom',from:'2026-09',to:'2026-11'}); return m.length===3 && m[0]==='2026-09' && m[2]==='2026-11'; })());
+    check('V71-01 thisMonth returns 1', v71MonthsForPeriod({period:'thisMonth'}).length===1);
+
+    // V71-02 Aggregation preserves computeMonthCosts results
+    candidates=[]; plans=[]; halfYearMediaTargets={periodStart:'2026-11-01',periodEnd:'2026-12-31',targets:{}};
+    mediaCosts=[
+      normalizeMediaCost({id:'mc1',source:'Indeed',name:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:50000}),
+      normalizeMediaCost({id:'mc2',source:'PLEX',name:'PLEX',feeType:'成功報酬型',allocationType:'単月計上',costMonth:'2026-12',applicantName:'A',manualBillableCount:1,successFeePerHire:300000})
+    ];
+    const _v71Agg = v71BuildCostAgg(['2026-11','2026-12'], {});
+    check('V71-02 agg totals 2 months', _v71Agg.perMonth.length===2);
+    check('V71-02 agg listing=50000', _v71Agg.listing===50000);
+    check('V71-02 agg success=300000', _v71Agg.success===300000);
+    check('V71-02 agg total=350000', _v71Agg.total===350000);
+
+    // V71-03 All media set union (cost + candidate + half-year + commit)
+    halfYearMediaTargets={periodStart:'2026-11-01',periodEnd:'2026-12-31',targets:{'Guidable':3}};
+    mediaCosts=[normalizeMediaCost({id:'mc1',source:'Indeed',name:'Indeed',costMonth:'2026-11',feeType:'掲載課金型',allocationType:'単月計上',fixedListingCost:10000})];
+    candidates=[normalizeCandidate({id:'c1',name:'テスト候補',source:'PLEX',appliedAt:'2026/11/5',status:'応募受付'})];
+    mediaCommitPlans=[{id:'mp1',media:'XMile',month:'2026-11',target:2}];
+    const _set = v71AllMediaSet(['2026-11','2026-12'], {});
+    check('V71-03 media set includes cost media (Indeed)', _set.includes('Indeed'));
+    check('V71-03 media set includes candidate media (PLEX)', _set.includes('PLEX'));
+    check('V71-03 media set includes commit media (XMile)', _set.includes('XMile'));
+    check('V71-03 media set includes half-year target media (Guidable)', _set.includes('Guidable'));
+
+    // V71-04 ROI computes unit costs or null (never 0 or Infinity)
+    candidates=[
+      normalizeCandidate({id:'c1',name:'A',source:'Indeed',appliedAt:'2026/11/1',status:'入社決定',acceptedAt:'2026/11/15',joinedAt:'2026/11/20'}),
+      normalizeCandidate({id:'c2',name:'B',source:'Indeed',appliedAt:'2026/11/2',status:'応募受付'})
+    ];
+    mediaCosts=[normalizeMediaCost({id:'mc1',source:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:100000})];
+    const _roi = v71MediaROI(['2026-11','2026-12'], ['Indeed']);
+    check('V71-04 ROI Indeed applied=2', _roi[0].applied===2);
+    check('V71-04 ROI Indeed accepted=1', _roi[0].accepted===1);
+    check('V71-04 ROI Indeed CPA=50000', _roi[0].cpa===50000);
+    check('V71-04 ROI Indeed CPJ=100000', _roi[0].cpj===100000);
+
+    // V71-05 Null unit cost when no outcomes (never 0, never Infinity)
+    mediaCosts=[normalizeMediaCost({id:'mc1',source:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:100000})];
+    candidates=[];
+    const _roi2 = v71MediaROI(['2026-11'], ['Indeed']);
+    check('V71-05 cost but zero outcomes: cpa=null', _roi2[0].cpa===null);
+    check('V71-05 cost but zero outcomes: cpj=null', _roi2[0].cpj===null);
+    check('V71-05 cost but zero outcomes: total preserved', _roi2[0].total===100000);
+
+    // V71-06 Half-year target unset → halfRate=null (NOT 0)
+    halfYearMediaTargets={periodStart:'2026-11-01',periodEnd:'2026-12-31',targets:{}};
+    mediaCosts=[normalizeMediaCost({id:'mc1',source:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:10000})];
+    candidates=[];
+    const _roi3 = v71MediaROI(['2026-11'], ['Indeed']);
+    check('V71-06 target unset → halfRate=null', _roi3[0].halfRate===null);
+    check('V71-06 target unset → halfTarget=0', _roi3[0].halfTarget===0);
+
+    // V71-07 Half-year target set → halfRate numeric even at 0 accepted
+    halfYearMediaTargets={periodStart:'2026-11-01',periodEnd:'2026-12-31',targets:{'Indeed':5}};
+    const _roi4 = v71MediaROI(['2026-11'], ['Indeed']);
+    check('V71-07 target set, zero accepted → halfRate=0', _roi4[0].halfRate===0);
+    check('V71-07 target set → halfShort=5', _roi4[0].halfShort===5);
+
+    // V71-08 Exec summary tone-coded, no fabrication
+    halfYearMediaTargets={periodStart:'2026-11-01',periodEnd:'2026-12-31',targets:{}};
+    mediaCosts=[]; candidates=[]; mediaCommitPlans=[];
+    const _emptyAgg = v71BuildCostAgg(['2026-11','2026-12'],{});
+    const _emptyROI = v71MediaROI(['2026-11','2026-12'],[]);
+    const _emptyES = v71ExecSummary(_emptyAgg, _emptyROI, ['2026-11','2026-12']);
+    check('V71-08 empty data: fallback bullet shown', _emptyES.length===1 && _emptyES[0].tone==='neutral');
+
+    // V71-09 Evaluation: cost-registered-no-hire flagged
+    mediaCosts=[normalizeMediaCost({id:'mc1',source:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:50000})];
+    candidates=[]; mediaCommitPlans=[];
+    const _agg2 = v71BuildCostAgg(['2026-11'],{});
+    const _roi5 = v71MediaROI(['2026-11'], ['Indeed']);
+    const _ev = v71Evaluations(_agg2,_roi5,['2026-11']);
+    check('V71-09 cost-registered-no-hire pattern flagged', _ev.some(e=>e.text.includes('Indeed')&&e.tone==='warn'));
+
+    // V71-10 Stacked bar chart string output includes all three series + current outline
+    const _perM = [
+      {ym:'2026-11',isActual:true,isCurrent:false,listing:50000,success:0,other:0,total:50000,ad:50000,fee:0},
+      {ym:'2026-12',isActual:true,isCurrent:true,listing:0,success:300000,other:5000,total:305000,ad:0,fee:300000}
+    ];
+    const _bar = v71StackedBarChart(_perM);
+    check('V71-10 chart contains SVG', _bar.includes('<svg'));
+    check('V71-10 chart marks forecast absent (all actual here)', !_bar.includes('>予定<'));
+    check('V71-10 chart marks current month outline', _bar.includes('stroke="#0f172a"'));
+
+    // V71-11 Forecast month (future) renders dim + "予定" label
+    const _futureYm = (()=>{ const d=new Date(); d.setMonth(d.getMonth()+3); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; })();
+    const _fcPerM = [{ym:_futureYm,isActual:false,isCurrent:false,listing:30000,success:0,other:0,total:30000,ad:30000,fee:0}];
+    const _barFC = v71StackedBarChart(_fcPerM);
+    check('V71-11 forecast month labeled "予定"', _barFC.includes('>予定<'));
+
+    // V71-12 Normalized media key matching for ROI (Indeed variants)
+    mediaCosts=[
+      normalizeMediaCost({id:'mc1',source:'indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:10000}),
+      normalizeMediaCost({id:'mc2',source:'インディード',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:20000})
+    ];
+    candidates=[];
+    const _mSet = v71AllMediaSet(['2026-11'],{});
+    const _roiNorm = v71MediaROI(['2026-11'], _mSet);
+    const _ind = _roiNorm.find(r=>r.name==='Indeed');
+    check('V71-12 Indeed name normalized to single row', _mSet.filter(x=>x==='Indeed').length===1);
+    check('V71-12 Indeed row combines both variants cost', _ind && _ind.total===30000);
+
+    // V71-13 Executive summary: media concentration >= 60% triggers warn
+    mediaCosts=[
+      normalizeMediaCost({id:'mc1',source:'Indeed',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:800000}),
+      normalizeMediaCost({id:'mc2',source:'XMile',feeType:'掲載課金型',allocationType:'単月計上',costMonth:'2026-11',fixedListingCost:200000})
+    ];
+    candidates=[];
+    const _concAgg = v71BuildCostAgg(['2026-11'],{});
+    const _concROI = v71MediaROI(['2026-11'], ['Indeed','XMile']);
+    const _concES = v71ExecSummary(_concAgg,_concROI,['2026-11']);
+    check('V71-13 >60% concentration flagged warn', _concES.some(b=>b.tone==='warn'&&b.text.includes('集中')));
+
+    // V71-14 Period label human-readable
+    check('V71-14 period label contains "ヶ月"', v71PeriodLabel({period:'last6'}).includes('ヶ月'));
+
+    // V71-15 Filter save/load round trip
+    const _origState = v71FilterState();
+    v71SaveFilterState({period:'last12',media:'Indeed',job:'',workType:'',feeType:'',bucket:'',from:'',to:''});
+    const _rt = v71FilterState();
+    check('V71-15 round-trip period', _rt.period==='last12');
+    check('V71-15 round-trip media', _rt.media==='Indeed');
+    // Restore
+    v71SaveFilterState(_origState);
   }catch(e){
     results.push({name:'EXCEPTION', ok:false, detail:e.message});
   }finally{
-    candidates=snapshot.candidates; plans=snapshot.plans; mediaCosts=snapshot.mediaCosts; halfYearMediaTargets=snapshot.half;
+    candidates=snapshot.candidates; plans=snapshot.plans; mediaCosts=snapshot.mediaCosts; halfYearMediaTargets=snapshot.half; mediaCommitPlans=snapshot.commits||[];
     saveLocal();
   }
   const pass=results.filter(r=>r.ok).length, fail=results.filter(r=>!r.ok).length;
