@@ -3884,12 +3884,19 @@ function v71BuildCostAgg(months, filters){
   const perMonth = months.map(ym=>{
     const c = computeMonthCosts(filtered, ym);
     // Need per-type breakdown — re-derive from filtered via getMediaMonthlyCost pass
+    // V7.5 fix: compute cost BEFORE marking seen (mirrors the V7.2 fix in
+    // computeMonthCosts). Previously zero-cost rows (same-invoice, different-month
+    // multi-month invoices like PLEX月額 INV-0000069749) poisoned `seen` with
+    // invn:X@ym and starved the real same-invoice line of the same ym, dropping
+    // 100K from "その他" and the period total.
     let listing=0, success=0, other=0; const seen=new Set();
     filtered.forEach(m=>{
+      const cc=getMediaMonthlyCost(m,ym);
+      const rowTotal = Number(cc.listing||0)+Number(cc.successFee||0)+Number(cc.other||0);
+      if(rowTotal===0) return;
       const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
       if(sigs.some(s=>seen.has(s))) return;
       sigs.forEach(s=>seen.add(s));
-      const cc=getMediaMonthlyCost(m,ym);
       listing += Number(cc.listing||0); success += Number(cc.successFee||0); other += Number(cc.other||0);
     });
     const isActual = isActualYm(ym, asOfYm);
@@ -3954,12 +3961,14 @@ function v71MediaROI(months, mediaSet){
     months.forEach(ym=>{
       const seen=new Set();
       mcSubset.forEach(m=>{
-        const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
-        if(sigs.some(s=>seen.has(s))) return;
-        sigs.forEach(s=>seen.add(s));
+        // V7.5 fix: same pattern as v71BuildCostAgg / computeMonthCosts —
+        // zero-cost rows must not mark `seen` or they'll poison the real same-invn/same-ym line.
         const cc=getMediaMonthlyCost(m,ym);
         const t = Number(cc.listing||0)+Number(cc.successFee||0)+Number(cc.other||0);
         if(t===0) return;
+        const sigs=getInvoiceSignatureKeys(m).map(k=>k+'@'+ym);
+        if(sigs.some(s=>seen.has(s))) return;
+        sigs.forEach(s=>seen.add(s));
         listing += Number(cc.listing||0); success += Number(cc.successFee||0); other += Number(cc.other||0); total += t;
         if(isActualYm(ym, asOfYm)) actualTotal += t; else forecastTotal += t;
       });
