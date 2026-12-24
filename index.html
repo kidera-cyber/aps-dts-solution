@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>採用管理APS（リニューアル版プレビュー）</title>
+<title>採用管理APS</title>
 <!-- PDF.js (CDN) — プレビューモードで請求書PDFのテキスト抽出に使用。ネット未接続時は手動ペースト運用に切替可 -->
 <!-- PDF.js 3.11.174: バージョン固定 + SRI(SHA-384) + crossorigin で本番ストレージ到達・改竄リスクを遮断 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
@@ -1188,9 +1188,9 @@ table.data th{padding:10px 14px;font-size:12px}
       <button class="collapse" id="btnCollapse" title="サイドバーを折畳む">≡</button>
     </div>
     <nav class="sidebar-nav" id="sideNav"></nav>
-    <div class="sidebar-foot">
-      <div>APS リニューアル版</div>
-      <div style="margin-top:4px">プレビュー（検証用）</div>
+    <div class="sidebar-foot" id="sidebarFoot">
+      <div>採用管理APS</div>
+      <div style="margin-top:4px" id="sidebarFootMode">—</div>
     </div>
   </aside>
   <div class="main">
@@ -1803,6 +1803,23 @@ function updateTopBar(){
   pill.className = 'sync-pill ' + pClass;
   pillTxt.textContent = pText;
   pill.title = pTitle;
+
+  // V7.4: sidebar foot mode label (was "APS リニューアル版 / プレビュー（検証用）")
+  const foot = document.getElementById('sidebarFootMode');
+  if(foot){
+    if(PREVIEW_MODE) foot.textContent = 'プレビュー環境';
+    else if(CLOUD_ADAPTER.isReadOnly()) foot.textContent = '読み取り専用環境';
+    else if(!CLOUD_ADAPTER.isConfigured()) foot.textContent = 'ローカル専用（クラウド未設定）';
+    else foot.textContent = '本番環境';
+  }
+  // V7.4: doc.title reflects mode so browser tab/bookmark is also unambiguous
+  try{
+    const base = '採用管理APS';
+    document.title = PREVIEW_MODE ? base+'（検証）'
+                   : CLOUD_ADAPTER.isReadOnly() ? base+'（読み取り専用）'
+                   : !CLOUD_ADAPTER.isConfigured() ? base+'（未設定）'
+                   : base;
+  }catch{}
 }
 
 let pollingTimer = null;
@@ -1869,7 +1886,15 @@ async function persist(showCloudMessage = false){
   }
 }
 
-async function cloudReload(silent = false){
+async function cloudReload(silent = false, opts){
+  opts = opts || {};
+  // V7.4: force=true means user explicitly chose to accept cloud's state even if
+  // cloud has fewer rows than local (destructive overwrite). Default false guards
+  // against a GAS save that succeeded but didn't actually persist a given array
+  // (observed: save returns ok, next load returns mediaCosts:[] → local 20 rows
+  // get wiped). When force=false, we treat "cloud empty && local non-empty" as
+  // a shrinkage anomaly and preserve local for that key.
+  const force = !!opts.force;
   if(PREVIEW_MODE) throw new Error('プレビューモードではクラウド再読込を実行しません。');
   if(!CLOUD_ADAPTER.isConfigured()) throw new Error('クラウド設定が未完了です。');
   const res = await CLOUD_ADAPTER.callCloud('load', {});
@@ -1884,37 +1909,33 @@ async function cloudReload(silent = false){
   /* V5.1-C: 5 データ配列すべて個別にガード
      各配列を独立に type check し、不正な場合はその配列だけ既存を保持（他の正常配列は適用）
      halfYearMediaTargets は配列ではなくオブジェクト（periodStart/End/targets）
+     V7.4: shrinkage guard — 任意配列で cloud=空 & local=非空 なら force 時のみ上書き
   */
   const protectedKeys = [];
   const appliedKeys = [];
-
-  if(Array.isArray(data.candidates)){
-    candidates = data.candidates.map(normalizeCandidate); appliedKeys.push('candidates');
-  }else if(data.candidates !== undefined){
-    console.warn('[CLOUD RELOAD] data.candidates が配列でないため既存を保持:', typeof data.candidates);
-    protectedKeys.push('candidates');
+  const shrinkageKeys = [];
+  function _applyArr(name, cloudArr, localArr, normFn, setter){
+    if(!Array.isArray(cloudArr)){
+      if(cloudArr !== undefined){
+        console.warn(`[CLOUD RELOAD] data.${name} が配列でないため既存を保持:`, typeof cloudArr);
+        protectedKeys.push(name);
+      }
+      return;
+    }
+    // V7.4: shrinkage guard
+    if(cloudArr.length === 0 && localArr && localArr.length > 0 && !force){
+      console.warn(`[CLOUD RELOAD] data.${name} が空だが local=${localArr.length}件あり → 既存を保護（force=true で強制上書き可）`);
+      shrinkageKeys.push(`${name}(local=${localArr.length})`);
+      protectedKeys.push(name);
+      return;
+    }
+    setter(normFn ? cloudArr.map(normFn) : cloudArr);
+    appliedKeys.push(name);
   }
-
-  if(Array.isArray(data.plans)){
-    plans = data.plans.map(normalizePlan); appliedKeys.push('plans');
-  }else if(data.plans !== undefined){
-    console.warn('[CLOUD RELOAD] data.plans が配列でないため既存を保持:', typeof data.plans);
-    protectedKeys.push('plans');
-  }
-
-  if(Array.isArray(data.mediaCosts)){
-    mediaCosts = data.mediaCosts.map(normalizeMediaCost); appliedKeys.push('mediaCosts');
-  }else if(data.mediaCosts !== undefined){
-    console.warn('[CLOUD RELOAD] data.mediaCosts が配列でないため既存を保持:', typeof data.mediaCosts);
-    protectedKeys.push('mediaCosts');
-  }
-
-  if(Array.isArray(data.mediaCommitPlans)){
-    mediaCommitPlans = data.mediaCommitPlans; appliedKeys.push('mediaCommitPlans');
-  }else if(data.mediaCommitPlans !== undefined){
-    console.warn('[CLOUD RELOAD] data.mediaCommitPlans が配列でないため既存を保持:', typeof data.mediaCommitPlans);
-    protectedKeys.push('mediaCommitPlans');
-  }
+  _applyArr('candidates', data.candidates, candidates, normalizeCandidate, v=>{ candidates = v; });
+  _applyArr('plans', data.plans, plans, normalizePlan, v=>{ plans = v; });
+  _applyArr('mediaCosts', data.mediaCosts, mediaCosts, normalizeMediaCost, v=>{ mediaCosts = v; });
+  _applyArr('mediaCommitPlans', data.mediaCommitPlans, mediaCommitPlans, null, v=>{ mediaCommitPlans = v; });
 
   // halfYearMediaTargets: オブジェクトで targets プロパティを持つことを要求
   if(data.halfYearMediaTargets && typeof data.halfYearMediaTargets === 'object'
@@ -1926,13 +1947,17 @@ async function cloudReload(silent = false){
     protectedKeys.push('halfYearMediaTargets');
   }
 
-  // 1 項目でも保護された場合は notice（既存データは消えていないが警告として残す）
-  if(protectedKeys.length > 0){
+  // V7.4: shrinkage warning takes precedence over "読込完了"
+  if(shrinkageKeys.length > 0){
+    const msg = `クラウド側が空、ローカル側に件数あり — 保護: ${shrinkageKeys.join(', ')}。設定画面「ローカルをクラウドへ保存」で送信してください。`;
+    if(!silent) setSyncState('ng', msg);
+    console.warn('[CLOUD RELOAD] shrinkage protection active:', shrinkageKeys);
+  } else if(protectedKeys.length > 0){
     if(!silent) setSyncState('ng', `一部データが不正形式のため保護されました: ${protectedKeys.join(', ')}`);
   }
 
   saveLocal();
-  if(appliedKeys.length > 0 && protectedKeys.length === 0){
+  if(appliedKeys.length > 0 && protectedKeys.length === 0 && shrinkageKeys.length === 0){
     setSyncState('ok', '読込完了');
     markClean();
   }
@@ -1940,7 +1965,15 @@ async function cloudReload(silent = false){
     ok: protectedKeys.length === 0,
     protectedKeys,
     appliedKeys,
-    counts: { candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length, mediaCommitPlans:mediaCommitPlans.length, halfYearTargetsKeys:Object.keys((halfYearMediaTargets||{}).targets||{}).length }
+    shrinkageKeys,
+    counts: { candidates:candidates.length, plans:plans.length, mediaCosts:mediaCosts.length, mediaCommitPlans:mediaCommitPlans.length, halfYearTargetsKeys:Object.keys((halfYearMediaTargets||{}).targets||{}).length },
+    cloudCounts: {
+      candidates: Array.isArray(data.candidates) ? data.candidates.length : null,
+      plans: Array.isArray(data.plans) ? data.plans.length : null,
+      mediaCosts: Array.isArray(data.mediaCosts) ? data.mediaCosts.length : null,
+      mediaCommitPlans: Array.isArray(data.mediaCommitPlans) ? data.mediaCommitPlans.length : null,
+      halfYearTargetsKeys: data.halfYearMediaTargets && data.halfYearMediaTargets.targets ? Object.keys(data.halfYearMediaTargets.targets).length : null
+    }
   };
 }
 
@@ -4221,18 +4254,18 @@ function renderCosts(){
         </div>
         <div class="v7-kpi-card v71-kpi-xl">
           <div class="v7-kpi-label">対象期間 累計採用費用（実績）</div>
-          <div class="v7-kpi-value">¥${agg.actualTotal.toLocaleString()}</div>
-          <div class="v7-kpi-compare"><span class="v7-kpi-prev">実績月のみ合算（計上基準）</span></div>
+          <div class="v7-kpi-value">${mediaCosts.length===0 ? '<span class="muted" style="font-size:16px">費用データ未登録</span>' : '¥'+agg.actualTotal.toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">${mediaCosts.length===0 ? '請求書CSV/PDFを取込むと計上されます' : '実績月のみ合算（計上基準）'}</span></div>
         </div>
         <div class="v7-kpi-card v71-kpi-xl">
           <div class="v7-kpi-label">今後の登録済み費用</div>
-          <div class="v7-kpi-value" style="color:#b45309">¥${agg.forecastTotal.toLocaleString()}</div>
-          <div class="v7-kpi-compare"><span class="v7-kpi-prev">翌月以降の登録予定（確定ではない）</span></div>
+          <div class="v7-kpi-value" style="color:#b45309">${mediaCosts.length===0 ? '<span class="muted" style="font-size:16px;color:var(--v3-ink-weak)">費用データ未登録</span>' : '¥'+agg.forecastTotal.toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">${mediaCosts.length===0 ? '—' : '翌月以降の登録予定（確定ではない）'}</span></div>
         </div>
         <div class="v7-kpi-card v71-kpi-xl">
           <div class="v7-kpi-label">期間 着地見込</div>
-          <div class="v7-kpi-value">¥${(agg.actualTotal+agg.forecastTotal).toLocaleString()}</div>
-          <div class="v7-kpi-compare"><span class="v7-kpi-prev">実績 + 登録済み予定</span></div>
+          <div class="v7-kpi-value">${mediaCosts.length===0 ? '<span class="muted" style="font-size:16px">費用データ未登録</span>' : '¥'+(agg.actualTotal+agg.forecastTotal).toLocaleString()}</div>
+          <div class="v7-kpi-compare"><span class="v7-kpi-prev">${mediaCosts.length===0 ? '—' : '実績 + 登録済み予定'}</span></div>
         </div>
         <div class="v7-kpi-card v71-kpi-xl">
           <div class="v7-kpi-label">内定承諾単価</div>
@@ -6121,8 +6154,13 @@ function renderSettings(){
           <div class="row" style="gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary" id="btnSaveCloudConfig">設定を保存</button>
             <button class="btn btn-ghost" id="btnPingCloud">接続確認（ping）</button>
-            <button class="btn btn-ghost" id="btnReloadNow">クラウドから再読込</button>
-            <button class="btn btn-ghost" id="btnSaveNow" ${roState?'disabled title="読み取り専用モードのため保存できません"':''}>クラウドへ保存</button>
+            <button class="btn btn-ghost" id="btnDiagCloud">ローカル vs クラウド 比較（破壊なし）</button>
+            <button class="btn btn-ghost" id="btnReloadNow">クラウドから再読込（安全）</button>
+            <button class="btn btn-warn" id="btnForceReloadNow">強制再読込（ローカル破棄）</button>
+            <button class="btn btn-primary" id="btnSaveNow" ${roState?'disabled title="読み取り専用モードのため保存できません"':''}>ローカルをクラウドへ保存</button>
+          </div>
+          <div class="notice" style="margin-top:6px;font-size:12px;color:var(--v3-ink-weak)">
+            「比較」はクラウドから読むだけでローカルを変更しません／「安全」モードはクラウド側が空でローカル側に件数がある場合は保護します／「強制」は確認ダイアログ後にローカルを破棄します。
           </div>
           <pre id="cloudCtrlResult" class="mono" style="padding:10px;background:var(--v3-surface-2);border-radius:6px;font-size:11px;min-height:40px;max-height:200px;overflow:auto;margin:0"> </pre>
           ${roFlag ? `<div class="notice warn" style="margin-top:4px">
@@ -6222,6 +6260,68 @@ function renderSettings(){
       }
     }catch(e){ _ctrlWrite('✗ 保存失敗：\n'+e.message, 'ng'); }
   });
+  // V7.4: non-destructive diagnostic — load from cloud, show counts, NEVER overwrite local
+  const _btnDiag = document.getElementById('btnDiagCloud');
+  if(_btnDiag) _btnDiag.addEventListener('click', async ()=>{
+    _ctrlWrite('→ クラウドから load（破壊なし）…');
+    try{
+      const res = await CLOUD_ADAPTER.callCloud('load', {});
+      const d = res && res.data;
+      if(!d || typeof d !== 'object'){
+        _ctrlWrite('✗ クラウド応答に data がありません：\n'+JSON.stringify(res, null, 2).slice(0,1500), 'ng');
+        return;
+      }
+      const cc = {
+        candidates: Array.isArray(d.candidates) ? d.candidates.length : 'N/A',
+        plans: Array.isArray(d.plans) ? d.plans.length : 'N/A',
+        mediaCosts: Array.isArray(d.mediaCosts) ? d.mediaCosts.length : 'N/A',
+        mediaCommitPlans: Array.isArray(d.mediaCommitPlans) ? d.mediaCommitPlans.length : 'N/A',
+        halfYearTargetsKeys: (d.halfYearMediaTargets && d.halfYearMediaTargets.targets) ? Object.keys(d.halfYearMediaTargets.targets).length : 'N/A'
+      };
+      const lc = {
+        candidates: candidates.length,
+        plans: plans.length,
+        mediaCosts: mediaCosts.length,
+        mediaCommitPlans: mediaCommitPlans.length,
+        halfYearTargetsKeys: Object.keys((halfYearMediaTargets||{}).targets||{}).length
+      };
+      const mcTotalCloud = Array.isArray(d.mediaCosts) ? d.mediaCosts.reduce((s,x)=> s + (Number(x.invoiceSubtotal)||0), 0) : null;
+      const mcTotalLocal = mediaCosts.reduce((s,x)=> s + (Number(x.invoiceSubtotal)||0), 0);
+      const flags = [];
+      ['candidates','plans','mediaCosts','mediaCommitPlans','halfYearTargetsKeys'].forEach(k=>{
+        if(lc[k] !== cc[k]) flags.push(`${k}: local=${lc[k]} vs cloud=${cc[k]}`);
+      });
+      const warn = [];
+      if(lc.mediaCosts > 0 && cc.mediaCosts === 0) warn.push('⚠ ローカルに mediaCosts 件あり / クラウド空 → 「ローカルをクラウドへ保存」で送信可能');
+      if(cc.mediaCosts > 0 && lc.mediaCosts === 0) warn.push('⚠ クラウドに mediaCosts 件あり / ローカル空 → 「クラウドから再読込」でローカルに反映可能');
+      _ctrlWrite(
+        '【ローカル vs クラウド 件数比較】\n'+
+        `              local  cloud\n`+
+        `candidates:      ${String(lc.candidates).padStart(4)}   ${String(cc.candidates).padStart(4)}\n`+
+        `plans:           ${String(lc.plans).padStart(4)}   ${String(cc.plans).padStart(4)}\n`+
+        `mediaCosts:      ${String(lc.mediaCosts).padStart(4)}   ${String(cc.mediaCosts).padStart(4)}   (税抜合計 local=¥${mcTotalLocal.toLocaleString()} / cloud=${mcTotalCloud!=null?'¥'+mcTotalCloud.toLocaleString():'N/A'})\n`+
+        `mediaCommitPlans:${String(lc.mediaCommitPlans).padStart(4)}   ${String(cc.mediaCommitPlans).padStart(4)}\n`+
+        `halfYearTargets: ${String(lc.halfYearTargetsKeys).padStart(4)}   ${String(cc.halfYearTargetsKeys).padStart(4)}\n`+
+        (flags.length ? '\n差分: '+flags.join(' / ')+'\n' : '\n全配列一致\n')+
+        (warn.length ? '\n'+warn.join('\n')+'\n' : '')+
+        '\n（この操作ではローカルを一切変更していません）',
+        flags.length ? 'warn' : 'ok'
+      );
+    }catch(e){ _ctrlWrite('✗ 比較失敗：\n'+e.message, 'ng'); }
+  });
+  // V7.4: destructive force-reload — bypasses shrinkage guard
+  const _btnForce = document.getElementById('btnForceReloadNow');
+  if(_btnForce) _btnForce.addEventListener('click', async ()=>{
+    const cur = `現在のローカル件数:\n  候補者 ${candidates.length} / 計画 ${plans.length} / 媒体費用 ${mediaCosts.length} / コミット ${mediaCommitPlans.length}`;
+    if(!confirm(`【強制再読込】クラウドの内容でローカルを完全に上書きします。\nクラウド側が空なら、ローカルも空になります。\n\n${cur}\n\n本当に実行しますか？`)) return;
+    _ctrlWrite('→ 強制再読込中（shrinkage guard を無効化）…');
+    setSyncState('loading','強制読込中');
+    try{
+      const res = await cloudReload(false, { force: true });
+      _ctrlWrite(`✓ 強制読込完了：\n候補者 ${res.counts.candidates} 件 / 計画 ${res.counts.plans} 件 / 媒体費用 ${res.counts.mediaCosts} 件 / コミット ${res.counts.mediaCommitPlans} 件 / 半年目標 ${res.counts.halfYearTargetsKeys} 媒体\n適用: ${res.appliedKeys.join(', ')||'(なし)'}\n保護: ${res.protectedKeys.join(', ')||'(なし)'}`, 'ok');
+      try{ handleRoute(); }catch{}
+    }catch(e){ _ctrlWrite('✗ 強制読込失敗：\n'+e.message, 'ng'); }
+  });
   const _btnDisableRO = document.getElementById('btnDisableReadOnly');
   if(_btnDisableRO) _btnDisableRO.addEventListener('click', ()=>{
     if(!confirm('読み取り専用モードを解除して書き込みを許可しますか？\n\n※ この設定は通常、過去の検証作業で残留した localStorage のフラグです。解除すると、以後の操作（CSV 取込、編集など）がクラウドに保存されるようになります。')) return;
@@ -6265,16 +6365,24 @@ function downloadFile(filename, content, mime){
   const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
 }
+// V7.4: filename prefix reflects actual runtime namespace, not the hard-coded
+// "aps_preview_". Prod output -> "aps_", preview -> "aps_preview_",
+// read-only -> "aps_readonly_". Keeps backward-compatible when rolled back.
+function _exportPrefix(){
+  if(typeof PREVIEW_MODE !== 'undefined' && PREVIEW_MODE) return 'aps_preview_';
+  if(typeof CLOUD_ADAPTER !== 'undefined' && CLOUD_ADAPTER.isReadOnly()) return 'aps_readonly_';
+  return 'aps_';
+}
 function exportCandidatesCSV(){
   const rows=[CAND_HEADERS, ...candidates.map(c=>CAND_KEYS.map(k=>c[k]??''))];
   const csv=rows.map(r=>r.map(csvEscape).join(',')).join('\n');
-  downloadFile(`aps_preview_candidates_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
+  downloadFile(`${_exportPrefix()}candidates_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
   toast(`応募者CSVを出力（${candidates.length}件）`, 'success');
 }
 function exportPlansCSV(){
   const rows=[PLAN_HEADERS, ...plans.map(p=>PLAN_KEYS.map(k=>p[k]??''))];
   const csv=rows.map(r=>r.map(csvEscape).join(',')).join('\n');
-  downloadFile(`aps_preview_plans_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
+  downloadFile(`${_exportPrefix()}plans_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
   toast(`採用計画CSVを出力（${plans.length}件）`, 'success');
 }
 function exportMediaCSV(){
@@ -6282,12 +6390,12 @@ function exportMediaCSV(){
   const headers=['id','費用タイプ','媒体','求人タイトル','対象者','経路','計上月','請求日','支払期日','請求書番号','掲載金額','その他','税抜','税額','税込','費用種別','メモ'];
   const rows=[headers, ...mediaCosts.map(m=>keys.map(k=>m[k]??''))];
   const csv=rows.map(r=>r.map(csvEscape).join(',')).join('\n');
-  downloadFile(`aps_preview_media_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
+  downloadFile(`${_exportPrefix()}media_${todayISO()}.csv`, '\ufeff'+csv, 'text/csv;charset=utf-8;');
   toast(`媒体費用CSVを出力（${mediaCosts.length}件）`, 'success');
 }
 function exportJSON(){
   const payload = { candidates, plans, mediaCosts, mediaCommitPlans, halfYearMediaTargets, _exportedAt: nowDateTime(), _previewMode:true };
-  downloadFile(`aps_preview_backup_${todayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  downloadFile(`${_exportPrefix()}backup_${todayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
   toast('JSONバックアップを出力', 'success');
 }
 function parseCsv(text){
