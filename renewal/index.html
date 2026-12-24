@@ -5752,11 +5752,19 @@ function renderReport(){
 let importMode = 'merge'; // merge | overwrite
 function renderData(){
   const pdfReady = !!window.pdfjsLib;
+  // V7.2: dynamic banner — reflect actual runtime mode (prev. shown "プレビューモード" always)
+  const _isProd = !PREVIEW_MODE && CLOUD_ADAPTER.isConfigured() && !CLOUD_ADAPTER.isReadOnly();
+  const _isRO   = !PREVIEW_MODE && CLOUD_ADAPTER.isReadOnly();
+  const _banner = PREVIEW_MODE
+    ? `<div class="notice info" style="margin-bottom:16px"><strong>プレビューモード</strong>：この画面での操作は <code>apsPreview.*</code> ストレージにのみ影響し、本番 <code>apsLocal.*</code> には書き込みません。クラウド同期（GAS）は呼び出しません。</div>`
+    : _isRO
+      ? `<div class="notice warn" style="margin-bottom:16px"><strong>読取専用モード</strong>：取込・初期化・保存系の操作はローカルおよびクラウド（GAS）には反映されません。</div>`
+      : _isProd
+        ? `<div class="notice info" style="margin-bottom:16px"><strong>本番モード</strong>：取込・編集はローカル (<code>apsLocal.*</code>) とクラウド (GAS) の両方に反映され、他 PC からも同じデータが見えるようになります。<br>※ 二重登録を避けるため、同じCSV/JSON/PDFを他のPCでも取込まないでください（本アプリは請求書番号・ID単位で重複を自動排除します）。</div>`
+        : `<div class="notice warn" style="margin-bottom:16px"><strong>ローカル専用モード</strong>：クラウド未設定のため、この PC のローカルストレージ (<code>apsLocal.*</code>) のみに保存されます。他 PC とは共有されません。</div>`;
   $('pageRoot').innerHTML = `
     <div class="page-head"><div><h1>データ管理</h1><div class="lead">CSV取込・出力、PDF請求書解析、JSONバックアップ、データ初期化</div></div></div>
-    <div class="notice info" style="margin-bottom:16px">
-      <strong>プレビューモード</strong>：この画面での操作は <code>apsPreview.*</code> ストレージにのみ影響し、本番 <code>apsLocal.*</code> には書き込みません。クラウド同期（GAS）は呼び出しません。
-    </div>
+    ${_banner}
 
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>取込モード</h3></div>
@@ -6088,11 +6096,15 @@ function renderSettings(){
   const previewFound=previewKeys.map(k=>({k, hasValue:localStorage.getItem(k)!==null}));
   $('pageRoot').innerHTML = `
     <div class="page-head"><div><h1>システム設定</h1><div class="lead">クラウド同期・自動更新・プレビュー隔離</div></div></div>
-    <div class="notice warn" style="margin-bottom:16px">
-      <strong>プレビューモード</strong>では本番 GAS WebApp URL / API Key を読み書きしません。本番の同期設定は本番 <code>/</code> の設定画面を使用してください。
-    </div>
+    ${PREVIEW_MODE
+      ? `<div class="notice warn" style="margin-bottom:16px"><strong>プレビューモード</strong>では本番 GAS WebApp URL / API Key を読み書きしません。本番の同期設定は本番 <code>/</code> の設定画面を使用してください。</div>`
+      : (CLOUD_ADAPTER.isReadOnly()
+          ? `<div class="notice warn" style="margin-bottom:16px"><strong>読取専用モード</strong>：GAS からの取得のみ有効です。保存系の設定変更はクラウドには反映されません。</div>`
+          : (CLOUD_ADAPTER.isConfigured()
+              ? `<div class="notice info" style="margin-bottom:16px"><strong>本番モード</strong>：GAS WebApp に接続済みです。設定変更はこの PC のローカル設定に保存されます。</div>`
+              : `<div class="notice warn" style="margin-bottom:16px"><strong>未設定</strong>：クラウド同期先 (GAS WebApp URL / API Key) が未設定です。設定後、他 PC とデータ同期が可能になります。</div>`))}
     <div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>プレビューストレージ状態</h3></div>
+      <div class="card-head"><h3>ローカルストレージ状態</h3></div>
       <div class="kv">
         <dt>候補者</dt><dd>${candidates.length} 件（<code>${STORAGE.candidates}</code>）</dd>
         <dt>採用計画</dt><dd>${plans.length} 件（<code>${STORAGE.plans}</code>）</dd>
@@ -6100,6 +6112,7 @@ function renderSettings(){
         <dt>半年目標</dt><dd>${Object.keys(halfYearMediaTargets.targets||{}).length} 媒体（<code>${STORAGE.halfYear}</code>）</dd>
       </div>
     </div>
+    <!-- @dev:begin isolation-diagnostics -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>隔離検証（ライブ）</h3></div>
       <div class="kv">
@@ -6110,6 +6123,7 @@ function renderSettings(){
         <dt>API Key</dt><dd><span class="chip chip-green">なし</span></dd>
       </div>
     </div>
+    <!-- @dev:end -->
     <!-- @dev:begin regression-card -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>回帰テスト</h3></div>
@@ -6123,6 +6137,7 @@ function renderSettings(){
     </div>
     <!-- @dev:end -->
     <!-- @dev:placeholder regression-card -->
+    <!-- @dev:begin cloud-diag-mock -->
     <div class="card" style="margin-bottom:16px">
       <div class="card-head"><h3>クラウド接続診断（モック）</h3>
         <small class="muted">本番切替時の互換性を事前に確認します</small></div>
@@ -6150,6 +6165,7 @@ function renderSettings(){
         <dt>対応アクション</dt><dd><code>ping</code> / <code>diagnose</code> / <code>load</code> / <code>save</code> / <code>uploadResume</code>（本番と同じ契約）</dd>
       </div>
     </div>
+    <!-- @dev:end -->
   `;
   document.querySelectorAll('[data-cloud-test]').forEach(b=>b.addEventListener('click', async ()=>{
     const action = b.dataset.cloudTest;
