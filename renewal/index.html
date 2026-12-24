@@ -7789,6 +7789,33 @@ function runRegressionChecks(){
     const _manualSum = computeMonthCosts(mediaCosts,'2026-09').total + computeMonthCosts(mediaCosts,'2026-10').total;
     check('V72-06 period breakdown == sum of monthly (both 100K+100K=200K)', _brk.combined.total===200000 && _manualSum===200000, `brk=${_brk.combined.total} manualSum=${_manualSum}`);
 
+    // V75-01 v71BuildCostAgg must see BOTH rows of a shared-invoice multi-month entry
+    // (regression test for the seen-poisoning bug fixed in V7.5)
+    mediaCosts = [
+      normalizeMediaCost({id:'m9',  source:'PLEX月額', feeType:'その他', costMonth:'2026-09', invoiceNumber:'INV-SHARED', otherCost:100000}),
+      normalizeMediaCost({id:'m10', source:'PLEX月額', feeType:'その他', costMonth:'2026-10', invoiceNumber:'INV-SHARED', otherCost:100000})
+    ];
+    const _v75Agg = v71BuildCostAgg(['2026-09','2026-10'], {});
+    check('V75-01 v71BuildCostAgg sums both shared-invn rows (200K)', _v75Agg.total===200000, `got=${_v75Agg.total}`);
+    check('V75-01 v71BuildCostAgg per-type other sums to 200K',      _v75Agg.other===200000, `got=${_v75Agg.other}`);
+
+    // V75-02 v71MediaROI reports the same 200K for the shared-invoice PLEX月額
+    const _v75Set = v71AllMediaSet(['2026-09','2026-10'], {});
+    const _v75Roi = v71MediaROI(['2026-09','2026-10'], _v75Set);
+    const _plex月額 = _v75Roi.find(r=>r.name==='PLEX月額' || r.name==='PLEX月額 (その他)');
+    check('V75-02 v71MediaROI PLEX月額 total==200K', _plex月額 && _plex月額.total===200000, `found=${!!_plex月額} total=${_plex月額?.total}`);
+
+    // V75-03 cross-aggregator consistency on the shared-invoice case: all 3 aggregators agree
+    const _v75Brk = getPeriodCostBreakdown('2026-09-01','2026-10-31',{});
+    const _v75Cmc = computeMonthCosts(mediaCosts,'2026-09').total + computeMonthCosts(mediaCosts,'2026-10').total;
+    check('V75-03 getPeriodCostBreakdown == v71BuildCostAgg == sum(computeMonthCosts)',
+          _v75Brk.combined.total===_v75Agg.total && _v75Agg.total===_v75Cmc,
+          `brk=${_v75Brk.combined.total} agg=${_v75Agg.total} cmc=${_v75Cmc}`);
+
+    // V75-04 forecast/actual split via period breakdown is complete (no row drops)
+    check('V75-04 breakdown items count == 2 (no drops)', _v75Brk.items.length===2, `got=${_v75Brk.items.length}`);
+    check('V75-04 breakdown duplicates == 0 (no false dupes)', _v75Brk.duplicates.length===0, `got=${_v75Brk.duplicates.length}`);
+
     /* V7.3 top-bar + cloud sync UI tests */
     // V73-01 updateTopBar exists and runs without throwing
     check('V73-01 updateTopBar function exists', typeof updateTopBar === 'function');
